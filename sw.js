@@ -1,4 +1,4 @@
-const CACHE="camino-texture-20261221";
+const CACHE="camino-arcana-20261222";
 const ASSETS=['./','./index.html','./sw.js'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
