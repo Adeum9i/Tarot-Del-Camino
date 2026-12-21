@@ -1,4 +1,4 @@
-const CACHE='tarot-del-camino-majorlux-v1';
+const CACHE='tarot-del-camino-ambient-v1';
 const ASSETS=['./','./index.html','./sw.js'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
