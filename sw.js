@@ -1,4 +1,4 @@
-const CACHE='camino-arcana-birthday-8';
+const CACHE='camino-arcana-pips-9';
 const ASSETS=['./index.html','./camino.css?v=8','./camino.js?v=7','./landscape.png','./amethyst.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE)
