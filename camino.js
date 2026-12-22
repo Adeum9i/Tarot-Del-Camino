@@ -14,9 +14,11 @@ home=function(){
  ${row('readMenu',tr('Begin a reading','Iniciar lectura'),'✧')}
  ${row('collection',tr('Crystal collection','Colección de cristales'),'◇')}
  ${row('showJournal',tr('Your journal','Tu diario'),'✎')}
+ ${row('openMysticGames',tr('Mystic Games','Juegos Místicos'),'✦')}
  ${row('settings',tr('Voice & settings','Voz y ajustes'),'♫')}`);
  document.body.classList.add('landing')
 };
+window.openMysticGames=()=>location.href='games.html?lang='+encodeURIComponent(lang);
 window.dailyFlip=()=>start(0);
 modes[6]=['Quick Flip','Carta rápida'];contexts[6]=contexts[0];
 modes[7]=['Celtic Cross','Cruz celta'];
