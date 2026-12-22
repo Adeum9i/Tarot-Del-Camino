@@ -13,12 +13,17 @@ home=function(){
  <h3>${tr('Explore your path','Explora tu camino')}</h3>
  ${row('readMenu',tr('Begin a reading','Iniciar lectura'),'✧')}
  ${row('collection',tr('Crystal collection','Colección de cristales'),'◇')}
+ <h3 id="games">${tr('Mystic Games','Juegos Místicos')}</h3>
+ ${row('matchGame','Crystal Match','<i style="width:36px;height:36px;background:url(jewels.png) 0 0/300%"></i>')}
+ ${row('quizGame','Tarot Master',cardArt())}
+ <h3>${tr('Personal','Personal')}</h3>
  ${row('showJournal',tr('Your journal','Tu diario'),'✎')}
- ${row('openMysticGames',tr('Mystic Games','Juegos Místicos'),'✦')}
  ${row('settings',tr('Voice & settings','Voz y ajustes'),'♫')}`);
  document.body.classList.add('landing')
 };
-window.openMysticGames=()=>location.href='games.html?lang='+encodeURIComponent(lang);
+const gameLink=game=>location.href='games.html?lang='+encodeURIComponent(lang)+'#'+game;
+window.matchGame=()=>gameLink('match');
+window.quizGame=()=>gameLink('quiz');
 window.dailyFlip=()=>start(0);
 modes[6]=['Quick Flip','Carta rápida'];contexts[6]=contexts[0];
 modes[7]=['Celtic Cross','Cruz celta'];
@@ -37,7 +42,7 @@ const roles=i=>tr(...spreads[i]).split('|');
 function synthesis(){
  const ideas=drawn.map(d=>{
   const idea=tr(cards[d.id][2],cards[d.id][3]).toLowerCase();
-  return d.rev?tr('a block around ','un bloqueo en torno a ')+idea:idea
+  return d.rev?tr('a new perspective on ','otra perspectiva sobre ')+idea:idea
  });
  const [a,b,c,d,e,f,g,h,i,j]=ideas;
  const lines={

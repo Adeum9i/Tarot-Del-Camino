@@ -1,5 +1,5 @@
-const CACHE='camino-arcana-pips-9';
-const ASSETS=['./index.html','./camino.css?v=8','./camino.js?v=7','./landscape.png','./amethyst.png'];
+const CACHE='camino-arcana-pips-10';
+const ASSETS=['./index.html','./camino.css?v=8','./camino.js?v=9','./meanings.js','./games.html','./jewels.png','./landscape.png','./amethyst.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE)
     .then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'}))))
@@ -18,7 +18,7 @@ self.addEventListener('fetch',event=>{
         const page=await fetch(req,{cache:'no-store'});
         if(page.ok)return page;
       }catch{}
-      return (await cache.match('./index.html'))||Response.error();
+      return (await cache.match(new URL(req.url).pathname.endsWith('/games.html')?'./games.html':'./index.html'))||Response.error();
     }
     const hit=await cache.match(req);
     if(hit)return hit;
