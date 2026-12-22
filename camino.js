@@ -19,16 +19,44 @@ home=function(){
 };
 window.dailyFlip=()=>start(0);
 modes[6]=['Quick Flip','Carta rápida'];contexts[6]=contexts[0];
+modes[7]=['Celtic Cross','Cruz celta'];
+contexts[7]=contexts[1];
+const spreads=[
+ ['Today','Hoy'],
+ ['Past|Present|Future','Pasado|Presente|Futuro'],
+ ['You|Connection|Potential','Tú|Vínculo|Potencial'],
+ ['Situation|Challenge|Opportunity','Situación|Reto|Oportunidad'],
+ ['Energy|Lessons|Obstacles|Healing|Direction','Energía|Lecciones|Obstáculos|Sanación|Rumbo'],
+ ['Situation|Hidden influence|Advice','Situación|Influencia oculta|Consejo'],
+ ['Your card','Tu carta'],
+ ['Situation|Challenge|Roots|Recent past|Aim|Next step|Your stance|Outside influences|Hopes and fears|Possible outcome','Situación|Reto|Raíces|Pasado reciente|Meta|Próximo paso|Tu postura|Influencias externas|Deseos y temores|Posible resultado']
+];
+const roles=i=>tr(...spreads[i]).split('|');
+function synthesis(){
+ const ideas=drawn.map(d=>{
+  const idea=tr(cards[d.id][2],cards[d.id][3]).toLowerCase();
+  return d.rev?tr('a block around ','un bloqueo en torno a ')+idea:idea
+ });
+ const [a,b,c,d,e,f,g,h,i,j]=ideas;
+ const lines={
+  1:[`Your past points to ${a}. Where do you see its influence on ${b} today? Try one small step toward ${c} this week.`,`Tu pasado señala ${a}. ¿Cómo influye en ${b} hoy? Da un pequeño paso hacia ${c} esta semana.`],
+  2:[`You bring ${a} to this connection. Talk about ${b} together and ask what ${c} might look like for each of you.`,`Aportas ${a} a este vínculo. Hablen de ${b} y de lo que podría significar ${c} para cada uno.`],
+  3:[`At work, ${a} sets the scene. The challenge involves ${b}. What could you try in your next project to explore ${c}?`,`En el trabajo destaca ${a}. El reto gira en torno a ${b}. ¿Qué puedes probar en tu próximo proyecto para explorar ${c}?`],
+  4:[`Your energy points to ${a}, with a lesson in ${b}. When ${c} gets in the way, make space for ${d}. What daily practice would help you explore ${e}?`,`Tu energía señala ${a} y la lección trata de ${b}. Si surge un obstáculo en torno a ${c}, deja espacio para ${d}. ¿Qué práctica diaria te ayudaría a explorar ${e}?`],
+  5:[`Look at your question through the lens of ${a}. If ${b} has been shaping your choices quietly, how would you act on the advice about ${c}?`,`Mira tu pregunta desde la perspectiva de ${a}. Si ${b} ha influido en tus decisiones, ¿cómo aplicarías el consejo sobre ${c}?`],
+  7:[`The tension between ${a} and ${b} has roots in ${c}. Consider how ${d} shaped your goal of ${e}. Your next step involves ${f}. Compare your own focus on ${g} with the outside influence of ${h}. How might your feelings about ${i} affect the possibility of ${j}?`,`La tensión entre ${a} y ${b} tiene raíces en ${c}. Piensa en cómo ${d} influyó en tu meta de ${e}. Tu próximo paso implica ${f}. Compara tu enfoque en ${g} con la influencia externa de ${h}. ¿Cómo afectan tus emociones sobre ${i} a la posibilidad de ${j}?`]
+ };
+ return tr(...lines[mode])
+}
 readMenu=function(){
- render('readMenu','<h2>'+tr('Begin a reading','Iniciar lectura')+'</h2>'+[6,3,2,1,4,5].map(i=>`<button class="pathRow" onclick="start(${i})">${tr(...modes[i])}<b>${i===1?tr('3 cards','3 cartas'):tr('1 card','1 carta')} ›</b></button>`).join(''))
+ render('readMenu','<h2>'+tr('Begin a reading','Iniciar lectura')+'</h2>'+[6,3,2,1,4,5,7].map(i=>`<button class="pathRow" onclick="start(${i})">${tr(...modes[i])}<b>${roles(i).length>1?roles(i).length+tr(' cards',' cartas'):tr('1 card','1 carta')} ›</b></button>`).join(''))
 };
 pickScreen=function(){
- const count=mode===1?3:1;
- const positions=tr(['Past','Present','Future'],['Pasado','Presente','Futuro']);
+ const positions=roles(mode),count=positions.length;
  const picks=pool.slice(0,count).map(id=>({id,rev:Math.random()<.3}));
- render('readMenu',`<h2>${tr(...modes[mode])}</h2><label for="q">${tr('Your intention (optional)','Tu intención (opcional)')}</label><input id="q" maxlength="300"><div class="row">${picks.map((d,i)=>`<div><small>${count===1?'':positions[i]}</small><button class="flip" aria-label="${tr('Flip','Voltear')} ${i+1}"><span>${cardArt()}</span><span></span></button></div>`).join('')}</div>
+ render('readMenu',`<h2>${tr(...modes[mode])}</h2><label for="q">${tr('Your intention (optional)','Tu intención (opcional)')}</label><input id="q" maxlength="300"><div class="row spread${mode}">${picks.map((d,i)=>`<div><small>${count===1?'':mode===7?i+1:positions[i]}</small><button class="flip" aria-label="${tr('Flip','Voltear')} ${positions[i]}"><span>${cardArt()}</span><span></span></button></div>`).join('')}</div>
  <button id="all" class="primary">${count===1?tr('Flip card','Voltear carta'):tr('Reveal all','Revelar todas')}</button>
- <button onclick="readMenu()">${tr('Readings','Lecturas')}</button><div id="summary"></div>`);
+ <button onclick="readMenu()">${tr('Readings','Lecturas')}</button><div id="summary">${mode===7?positions.map((t,i)=>`<div>${i+1}. ${t}</div>`).join(''):''}</div>`);
  const buttons=[...screen.querySelectorAll('.flip')],all=$('#all'),summary=$('#summary');
  let finished=0;
  function flip(i,delay=0){
@@ -81,8 +109,10 @@ const questionFor=()=>tr('What stands out to you in this reading?','¿Qué te ll
 const showResults=result;
 result=function(){
  showResults();screen.querySelectorAll('article.panel').forEach((a,i)=>{
- const b=a.querySelector('.voice-row button');if(b)b.textContent=tr('Listen to summary','Escuchar resumen');if(b)b.onclick=()=>play([drawn[i].id,133+(mode===6?0:mode)],a.innerText)
+ if(drawn.length>1)a.querySelector('.eyebrow').textContent=(i+1)+' · '+roles(mode)[i];
+ const b=a.querySelector('.voice-row button');if(b)b.textContent=tr('Listen to summary','Escuchar resumen');if(b)b.onclick=()=>play([drawn[i].id,133+(mode===6?0:mode===7?1:mode)],a.innerText)
  });
+ if(drawn.length>1)screen.querySelector('article:last-of-type').insertAdjacentHTML('afterend',`<section class="panel woven"><h3>${tr('Your cards together','Tus cartas en conjunto')}</h3><p>${esc(synthesis())}</p></section>`);
  const saveButton=screen.querySelector('button[onclick="storeReading()"]');
  if(saveButton)saveButton.insertAdjacentHTML('beforebegin',`<div id="reflection" class="panel"><label for="entry">${questionFor()}</label><textarea rows="4" maxlength="2000" id="entry"></textarea></div>`)
 };

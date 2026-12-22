@@ -26,3 +26,29 @@ body.landing header{display:none}
 body.paper:not(.landing){--bg:#fbe8c7!important;--surface:#ffefd6!important;--panel:#f4dbb2!important;--ink:#291b17!important;--accent:#794d14!important;--soft:#6c4933!important;--line:#b5834266!important;--onaccent:#fff5e6!important;background:linear-gradient(95deg,#eac693,#ffedcb 20%,#fce9c6 75%,#eac693)!important;color:#291b17}
 .paper header{color:#ffe1a1;background:linear-gradient(#0d162366,#13172866),url(landscape.png) center 12%/cover;border-radius:16px;--ink:#fff;--accent:#fdda94;--soft:#ffebcf}
 .paper .sky-hero{color:#fff;--ink:#fff;--soft:#fff;--accent:#ffe096}
+.pathRow b{flex-shrink:0}
+.row>div{text-align:center;min-width:0}
+.row small{display:block;font-size:clamp(11px,3.2cqw,15px);line-height:1.2;min-height:2.4em}
+.row.spread3>div:nth-child(2){margin-top:5cqw}
+.row.spread3>div:first-child{margin-top:10cqw}
+.row.spread2>div:nth-child(2){margin-top:10cqw}
+.row.spread5>div:nth-child(2){margin-bottom:7cqw;transform:translateY(6cqw)}
+.row.spread4{flex-wrap:wrap}
+.row.spread4>div{width:26cqw}
+.row.spread7{display:grid;grid-template-columns:repeat(4,20cqw);grid-template-rows:repeat(4,42cqw);gap:1cqw 4cqw;align-items:center}
+.row.spread7>div{width:20cqw}
+.spread7>div:nth-child(1){grid-area:2/2;transform:translateY(-1cqw)}
+.spread7>div:nth-child(2){grid-area:3/2;transform:translateY(-4cqw)}
+.spread7>div:nth-child(3){grid-area:4/2}
+.spread7>div:nth-child(4){grid-area:2/1;transform:translateY(21cqw)}
+.spread7>div:nth-child(5){grid-area:1/2}
+.spread7>div:nth-child(6){grid-area:2/3;transform:translateY(21cqw)}
+.spread7>div:nth-child(7){grid-area:4/4}
+.spread7>div:nth-child(8){grid-area:3/4}
+.spread7>div:nth-child(9){grid-area:2/4}
+.spread7>div:nth-child(10){grid-area:1/4}
+.spread7 small{min-height:0}
+#summary{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px;margin-top:15px}
+.spread7>div:nth-child(2) .flip{transform:rotate(90deg)}
+.spread7>div:nth-child(2) .flip.turned{transform:rotate(90deg) rotateY(180deg)}
+.spread7>div:nth-child(2) small{display:block;transform:translateY(4cqw)}

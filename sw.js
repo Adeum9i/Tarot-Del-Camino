@@ -1,4 +1,4 @@
-const CACHE="camino-arcana-20261222-camino4";
+const CACHE="camino-arcana-20261222-camino5";
 const ASSETS=['./','./index.html','./sw.js','./camino.css','./camino.js','./landscape.png','./amethyst.png'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));
