@@ -1,0 +1,21 @@
+Upload games.html to the same GitHub directory as index.html.
+Edit your existing index.html. Search for the exact final homepage initialization:
+else home();
+Immediately BEFORE the final <script> containing if(!profile)welcome();, insert this separate script (after camino.js):
+
+<script>
+(function(){
+  const originalHome = home;
+  home = function(){
+    originalHome.apply(this, arguments);
+    const button = document.createElement('button');
+    button.className = 'wide';
+    button.textContent = tr('✦ Mystic Games','✦ Juegos Místicos');
+    button.onclick = () => location.href = 'games.html?lang=' + encodeURIComponent(lang);
+    const quote = screen.querySelector('.quote');
+    if(quote) quote.before(button); else screen.append(button);
+  };
+})();
+</script>
+
+Do not replace the rest of index.html. Commit both changes. This patch does not change readings, cards, profile, or other existing features. The service worker is not changed, so installed/offline app behavior needs separate verification.
