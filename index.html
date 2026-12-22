@@ -169,7 +169,7 @@ let breaking=false;
 function rockLayers(color,stage,opening=false){let u=++artSerial;let left='M130 30L88 36 53 57 31 92 26 126 45 161 80 188 130 195 117 164 140 134 120 108 138 77Z',right='M130 30L173 36 209 61 230 95 234 130 215 165 179 188 130 195 117 164 140 134 120 108 138 77Z';let id=crystals.findIndex(c=>c[4]===color);return `<svg viewBox="0 0 260 220" aria-hidden="true"><defs><radialGradient id="stone${u}" cx=".35" cy=".25"><stop stop-color="#a59b8b"/><stop offset=".55" stop-color="#625a55"/><stop offset="1" stop-color="#29282d"/></radialGradient><filter id="grain${u}"><feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="4" seed="12"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter><clipPath id="gemclip${u}"><ellipse cx="130" cy="112" rx="80" ry="78"/></clipPath></defs><ellipse cx="130" cy="200" rx="80" ry="8" fill="#000" opacity=".35"/>${opening?`<g class="gem-emerge"><ellipse cx="130" cy="112" rx="87" ry="85" fill="${color}" opacity=".25"/><image href="${mineralArt[id]}" x="48" y="30" width="164" height="164" clip-path="url(#gemclip${u})"/></g>`:''}<g class="${opening?'rock-left':''}"><path d="${left}" fill="url(#stone${u})" filter="url(#grain${u})" stroke="#80766b"/></g><g class="${opening?'rock-right':''}"><path d="${right}" fill="url(#stone${u})" filter="url(#grain${u})" stroke="#80766b"/></g>${stage||opening?`<path class="${opening?'crack-fade':'crack-light'}" d="M130 30L138 77 120 108 140 134 117 164 130 195${stage>=2?'M120 108L79 83 53 57M140 134L188 119 230 95':''}" fill="none" stroke="${color}" stroke-width="${stage+1}"/>`:''}${opening?Array.from({length:12},(_,i)=>`<path class="rock-chip" style="--dx:${(i-5.5)*19}px;--dy:${40+i%4*15}px;animation-delay:${i*.025}s" d="M${120+i%3*7} ${95+i*4}l5 -4 5 7 -8 3Z" fill="#83756b"/>`).join(''):''}</svg>`}
 gemArt=function(color,stage=3){return stage<3?rockLayers(color,stage):mineralStill(color,stage)};
 crack=function(){if(breaking||hits>=3)return;hits++;if(hits<3){gemScreen(true);return}breaking=true;let id=gemId(),c=crystals[id],stage=screen.querySelector('.gem-stage');gems[dateKey()]=id;save('caminoGems',gems);if(!stage){breaking=false;gemScreen();return}stage.disabled=true;stage.innerHTML=rockLayers(c[4],3,true);let delay=matchMedia('(prefers-reduced-motion: reduce)').matches?50:1350;setTimeout(()=>{breaking=false;if(stage.isConnected)gemScreen()},delay)};
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
 
 
 
@@ -309,5 +309,7 @@ function sceneFx(id){
  <circle class="ignition" cx="${x}" cy="${y}" r="90"/></g>`;
 };
 
-</script><link rel="stylesheet" href="camino.css"><script src="camino.js"></script><script>if(profile)home();else welcome();
+</script><link rel="stylesheet" href="camino.css?v=7"><script src="camino.js?v=7"></script><script>if(!profile)welcome();
+else if(new URLSearchParams(location.search).get('view')==='readings')readMenu();
+else home();
 </script></html>
