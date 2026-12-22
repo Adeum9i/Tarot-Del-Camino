@@ -176,12 +176,16 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
 // ===== Floating crystal + voice/motion settings fix =====
 let voiceOn = load('caminoVoice', true);
 let motionOn = load('caminoMotion', true);
-function stopSpeech(){try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}}
+let speechSession=0, speechTimer;
+function stopSpeech(){speechSession++;clearTimeout(speechTimer);try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}}
 function narrators(){
  if(!window.speechSynthesis)return [];
- const score=v=> (/Daniel|Guy|Ryan|Jorge|Diego|Alvaro|Álvaro|Javier|George|Thomas|Aaron/i.test(v.name)?5:0)+
- (/natural|premium|enhanced|neural/i.test(v.name)?4:0)+(v.default?1:0);
- return speechSynthesis.getVoices().filter(v=>v.lang.split(/[-_]/)[0]===lang).sort((a,b)=>score(b)-score(a));
+ const locale=navigator.language.toLowerCase();
+ const score=v=> (/natural|premium|neural|enhanced|mejorada|mejorado/i.test(v.name)?20:0)
+  + (v.lang.toLowerCase().replace('_','-')===locale?4:0)+(v.default?2:0)
+  - (/espeak|compact|novelty/i.test(v.name)?10:0);
+ return speechSynthesis.getVoices().filter(v=>v.lang.split(/[-_]/)[0].toLowerCase()===lang)
+  .filter(v=>navigator.onLine||v.localService!==false).sort((a,b)=>score(b)-score(a));
 }
 function narratorChoice(){return load('caminoNarrator-'+lang,'')}
 function fillNarrators(){
@@ -193,28 +197,45 @@ function fillNarrators(){
  menu.value=voices.some(v=>v.voiceURI===narratorChoice())?narratorChoice():'';
 }
 window.speechSynthesis?.addEventListener('voiceschanged',fillNarrators);
-function speakText(txt){
- if(!voiceOn||!window.speechSynthesis||!txt)return;
+window.addEventListener('online',fillNarrators);
+window.addEventListener('offline',fillNarrators);
+function narrationRate(){return Number(load('caminoRate-'+lang,0.9))}
+function speakText(txt,preview=false){
+ if((!voiceOn&&!preview)||!window.speechSynthesis||!txt)return;
  stopSpeech();
  const voices=narrators(),voice=voices.find(v=>v.voiceURI===narratorChoice())||voices[0];
- const u=new SpeechSynthesisUtterance(txt);
+ const session=speechSession, language=lang, rate=narrationRate();
+ const parts=txt.trim().split(/(?<=[.!?…])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/u);
+ function next(){
+ if(session!==speechSession||language!==lang||!parts.length)return;
+ const u=new SpeechSynthesisUtterance(parts.shift());
+ u.onend=()=>{if(parts.length&&session===speechSession)speechTimer=setTimeout(next,320)};
  if(voice)u.voice=voice;
  u.lang=voice?.lang||(lang==='es'?'es-US':'en-US');
- u.rate=lang==='es'?.91:.87;
- u.pitch=.84;
+ u.rate=rate;
+ u.pitch=1;
  speechSynthesis.speak(u);
+ }
+ next();
 }
 function readingVoice(){
  if(!voiceOn||!window.speechSynthesis)return '';
- return `<div class="voice-row"><button onclick="speakText(Array.from(this.closest('.panel').querySelectorAll('h2,h3,.pill,.section-head,p'),el=>el.textContent.trim().replace(/[.!?]*$/,'.')).join(' '))">${tr('Listen','Escuchar')}</button><button onclick="stopSpeech()">${tr('Stop','Detener')}</button></div>`;
+ return `<div class="voice-row"><button onclick="speakText(Array.from(this.closest('.panel').querySelectorAll('h2,h3,.pill,.section-head,p'),el=>el.textContent.trim().replace(/([^.!?…])$/,'$1.')).join(' '))">${tr('Listen','Escuchar')}</button><button onclick="stopSpeech()">${tr('Stop','Detener')}</button></div>`;
 }
 const settingsBase=settings; settings=function(){settingsBase(); let host=screen; host.insertAdjacentHTML('beforeend', '<div class="panel"><div class="eyebrow">'+tr('Audio and motion','Audio y movimiento')+'</div><div class="switchrow"><div><b>'+tr('Narration','Narración')+'</b><div class="tiny">'+tr('Read horoscope and crystal guidance aloud','Lee en voz alta el horóscopo y la guía del cristal')+'</div></div><input type="checkbox" '+(voiceOn?'checked':'')+' onchange="voiceOn=this.checked;save(\'caminoVoice\',voiceOn);if(!voiceOn)stopSpeech()"></div><div class="switchrow"><div><b>'+tr('Living motion','Movimiento vivo')+'</b><div class="tiny">'+tr('Animated card and geode effects','Efectos animados de cartas y geoda')+'</div></div><input type="checkbox" '+(motionOn?'checked':'')+' onchange="motionOn=this.checked;save(\'caminoMotion\',motionOn)"></div><div class="voice-row"><button class="voice-test">'+tr('Test voice','Probar voz')+'</button><button class="voice-stop">'+tr('Stop','Detener')+'</button></div></div>'); const row=host.querySelector('.voice-test').parentElement;
  if(window.speechSynthesis){
- row.insertAdjacentHTML('beforebegin',`<label for="narrator">${tr('Narrator voice','Voz narrativa')}</label><select id="narrator" style="width:100%"></select>`);
+ row.insertAdjacentHTML('beforebegin',`<label for="narrator">${tr('Narrator voice','Voz narrativa')}</label><select id="narrator" style="width:100%"></select>
+ <label for="voice-speed" style="display:block;margin-top:1em">${tr('Reading speed','Velocidad de lectura')} · <output id="rate-value">${narrationRate()}×</output></label>
+ <input id="voice-speed" style="width:100%;accent-color:#bd9256" type="range" min="0.75" max="1.25" step="0.05" value="${narrationRate()}">`);
+ host.querySelector('#voice-speed').oninput=e=>{
+  stopSpeech();
+  save('caminoRate-'+lang,Number(e.target.value));
+  host.querySelector('#rate-value').textContent=e.target.value+'×';
+ };
  fillNarrators();
  host.querySelector('#narrator').onchange=e=>{stopSpeech();save('caminoNarrator-'+lang,e.target.value)};
  }
- let say=tr('The cards awaken. Your journey begins.','Las cartas despiertan. Tu viaje comienza.'); let play=screen.querySelector('.voice-test'), stop=screen.querySelector('.voice-stop'); if(play) play.onclick=function(){speakText(say)}; if(stop) stop.onclick=stopSpeech;};
+ let say=tr('At dusk, a single star appeared above the hills. By its light, you found the path home.','Al anochecer, una estrella apareció sobre las colinas. Su luz te guió de vuelta a casa.'); let play=screen.querySelector('.voice-test'), stop=screen.querySelector('.voice-stop'); if(play) play.onclick=function(){speakText(say,true)}; if(stop) stop.onclick=stopSpeech;};
 const horoscopeBase=horoscope; horoscope=function(){horoscopeBase(); let z=zodiac()%12,a=astro[z],day=dateKey(),seed=hashText(day+'|'+z),d=dailyThemes[seed%dailyThemes.length]; let txt=tr(signs[z],esSigns[z])+'. '+tr('Your energy today is','Tu energía de hoy es')+' '+tr(d[0],d[1])+'. '+tr(d[2],d[3])+' '+tr(a[4],a[5]); screen.insertAdjacentHTML('beforeend','<div class="voice-row"><button class="primary horoscope-listen">'+tr('Listen','Escuchar')+'</button><button class="horoscope-stop">'+tr('Stop','Detener')+'</button></div>'); let b1=screen.querySelector('.horoscope-listen'), b2=screen.querySelector('.horoscope-stop'); if(b1) b1.onclick=function(){speakText(txt)}; if(b2) b2.onclick=stopSpeech; if(voiceOn) setTimeout(function(){if(b1.isConnected)speakText(txt)},120);};
 function crystalShape(id,color){const t=id%6, shine='#ffffff', dark='#26172d'; const extra = Array.from({length:6},function(_,i){return '<circle class="gem-spark" cx="'+(60+(i*27)%140)+'" cy="'+(58+(i*33)%90)+'" r="'+(1.2+(i%3)*.6)+'" fill="#fff3d8" style="animation-delay:'+(i*.24)+'s"/>'}).join('');
  if(t===0) return '<g class="gem-core"><path d="M130 42l28 34-16 84h-24L102 76z" fill="url(#gemgrad)" stroke="'+shine+'" stroke-opacity=".8"/><path d="M130 42v118" stroke="'+dark+'" opacity=".45"/><path d="M102 76h56" stroke="'+shine+'" opacity=".3"/>'+extra+'</g>';
@@ -288,5 +309,5 @@ function sceneFx(id){
  <circle class="ignition" cx="${x}" cy="${y}" r="90"/></g>`;
 };
 
-if(profile)home();else welcome();
+</script><link rel="stylesheet" href="camino.css"><script src="camino.js"></script><script>if(profile)home();else welcome();
 </script></html>
