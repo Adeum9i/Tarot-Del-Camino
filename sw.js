@@ -1,5 +1,9 @@
-const CACHE='camino-arcana-pips-10';
-const ASSETS=['./index.html','./camino.css?v=8','./camino.js?v=9','./meanings.js','./games.html','./jewels.png','./landscape.png','./amethyst.png'];
+const CACHE='camino-arcana-pips-11';
+const ASSETS=[
+  './index.html','./camino.css?v=8','./camino.js?v=9','./meanings.js',
+  './games.html','./jewels.png','./landscape.png','./amethyst.png',
+  './cards/star.webp','./cards/high-priestess.webp','./cards/sun.webp'
+];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE)
     .then(cache=>cache.addAll(ASSETS.map(path=>new Request(path,{cache:'reload'}))))
