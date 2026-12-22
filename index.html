@@ -62,7 +62,61 @@ const rowAction=(fn,ic,title,sub)=>`<button class="action-row" onclick="${fn}">$
 function home(){let z=zodiac(),td=daily?.date===dateKey(),gd=gems[dateKey()]!==undefined;render('home',`<div class="profile-hero">${zodiacArt(z)}<div><div class="eyebrow">${tr('Your spiritual journey','Tu camino espiritual')}</div><h2>${tr('Welcome,','Hola,')} ${esc(profile.name)}</h2><small>${tr(signs[z],esSigns[z])} · ${tr('Life path','Camino de vida')} ${life()}</small></div></div><div class="section-head"><h3>${tr('Daily rituals','Rituales diarios')}</h3><small>${new Intl.DateTimeFormat(lang,{month:'short',day:'numeric'}).format(new Date())}</small></div><div class="grid"><button class="ritual" onclick="start(0)"><div class="art"><div style="height:127px;width:85px;transform:rotate(-8deg)">${cardArt()}</div></div><div class="tilecopy"><span class="status">${td?tr('Revealed','Revelado'):tr('Ready today','Disponible')}</span><strong>${tr('Daily Tarot','Tarot diario')}</strong><small>${tr('Reveal your guidance','Descubre tu guía')}</small></div></button><button class="ritual" onclick="geode()"><div class="art">${gemArt(gd?crystals[gems[dateKey()]][4]:'#b27aff',gd?3:0)}</div><div class="tilecopy"><span class="status">${gd?tr('Discovered','Descubierta'):tr('Ready today','Disponible')}</span><strong>${tr('Daily Geode','Geoda diaria')}</strong><small>${tr('Discover your crystal','Descubre tu cristal')}</small></div></button></div><div class="section-head"><h3>${tr('Explore your path','Explora tu camino')}</h3></div>${rowAction('readMenu()','readMenu',tr('Begin a reading','Comenzar lectura'),tr('Love, career & personal questions','Amor, trabajo y preguntas personales'))}${rowAction('collection()','collection',tr('Crystal collection','Colección de cristales'),tr('Your discovered treasures','Tus tesoros descubiertos'))}${rowAction('showJournal()','showJournal',tr('Your journal','Tu diario'),tr('Revisit your reflections','Revisa tus reflexiones'))}<div class="quote"><div class="eyebrow">${tr('A moment of reflection','Un momento de reflexión')}</div><p>${tr(reflections[z],reflectionsEs[z])}</p></div><p class="muted">${tr('For spiritual reflection, not proven predictions.','Para reflexión espiritual, no predicciones comprobadas.')}</p>`)}
 function welcome(){render('welcome',`<div class="center">${emblem('welcome-art')}<div class="eyebrow">${tr('Your sacred space','Tu espacio sagrado')}</div><h2 class="welcome-title">${tr('Every soul has a path.','Cada alma tiene un camino.')}</h2><p class="muted">${tr('Discover yours through tarot, celestial wisdom and the magic of crystals.','Descubre el tuyo con el tarot, la sabiduría celestial y la magia de los cristales.')}</p><button class="wide primary" onclick="editProfile()">${tr('Begin your journey','Comienza tu camino')}</button><button class="wide" onclick="lang=lang==='en'?'es':'en';welcome()">English / Español</button></div>`)}
 function chooseTheme(){render('settings',`<div class="eyebrow">${tr('Make it yours','Hazlo tuyo')}</div><h2>${tr('Choose your realm','Elige tu reino')}</h2><p class="muted">${tr('You can change your theme anytime.','Puedes cambiar tu tema cuando quieras.')}</p><div class="grid">${themes.map((t,i)=>`<button class="theme-tile" style="background:${palettes[i][3]};color:${palettes[i][1]};border-color:${palettes[i][6]}" onclick="finish(${i})">${emblem()}<div class="swatches">${palettes[i].slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</div><strong>${tr(t[0],t[1])}</strong>${draft?.theme===i?`<small style="color:inherit">${tr('Current theme','Tema actual')}</small>`:''}</button>`).join('')}</div>`)}
-const originalEdit=editProfile;editProfile=function(){page='settings';frame();originalEdit();window.scrollTo(0,0);screen.querySelector('form button').classList.add('primary')};
+function birthdayPicker(form){
+ const dob=form.elements.dob;
+ const [y,m,d]=dob.value.split('-');
+ const today=dob.max;
+ const box=document.createElement('div');
+ box.className='birthday';
+ box.innerHTML=`<div><label id="month-title">${tr('Month','Mes')}</label>
+ <div class="months" role="listbox" aria-labelledby="month-title" tabindex="0"></div></div>
+ <label>${tr('Day','Día')}<select required autocomplete="bday-day"></select></label>
+ <label>${tr('Year','Año')}<select required autocomplete="bday-year"></select></label>`;
+ dob.type='hidden';
+ dob.after(box);
+ const wheel=box.querySelector('.months'),[day,year]=box.querySelectorAll('select');
+ const pad=n=>String(n).padStart(2,'0');
+ let selected=Number(m)||0;
+ year.add(new Option('—',''));
+ for(let n=Number(today.slice(0,4));n>=1900;n--)year.add(new Option(n,n));
+ year.value=y||'';
+ function sync(){
+  const last=new Date(Number(year.value)||2000,selected||1,0).getDate();
+  const current=day.value;
+  if(day.length!==last+1){
+   day.replaceChildren(new Option('—',''));
+   for(let n=1;n<=last;n++)day.add(new Option(n,pad(n)));
+   day.value=Number(current)>last?'':current;
+  }
+  dob.value=year.value&&selected&&day.value?[year.value,pad(selected),day.value].join('-'):'';
+  day.setCustomValidity(!selected?tr('Choose a month.','Elige un mes.'):dob.value>today?tr('Choose today or an earlier date.','Elige hoy o una fecha anterior.'):'');
+ }
+ function choose(n,center=true){
+  selected=Math.max(0,Math.min(12,n));
+  const item=wheel.children[selected];
+  if(center)wheel.scrollTop=selected*44;
+  wheel.setAttribute('aria-activedescendant',item.id);
+  for(const el of wheel.children)el.setAttribute('aria-selected',String(el===item));
+  sync();
+ }
+ const fmt=new Intl.DateTimeFormat(lang,{month:'long'});
+ for(let n=0;n<=12;n++){
+  const item=document.createElement('div');
+  item.id='month-'+n;item.setAttribute('role','option');
+  item.textContent=n?fmt.format(new Date(2000,n-1,1)):tr('Choose','Elige');
+  item.onclick=()=>choose(n);
+  wheel.append(item);
+ }
+ wheel.onscroll=()=>{const n=Math.round(wheel.scrollTop/44);if(n!==selected)choose(n,false)};
+ wheel.onkeydown=e=>{
+  const n={ArrowUp:selected-1,ArrowDown:selected+1,Home:1,End:12,PageUp:selected-3,PageDown:selected+3}[e.key];
+  if(n!==undefined){e.preventDefault();choose(n)}
+ };
+ choose(selected);day.value=d||'';sync();
+ day.onchange=year.onchange=sync;
+ form.addEventListener('submit',sync,true);
+}
+const originalEdit=editProfile;editProfile=function(){page='settings';frame();originalEdit();birthdayPicker($('#pf'));window.scrollTo(0,0);screen.querySelector('form button').classList.add('primary')};
 function readMenu(){const desc=[['A card for the day ahead','Una carta para el día'],['Three moments on your path','Tres momentos de tu camino'],['Connection and relationships','Conexión y relaciones'],['Work and direction','Trabajo y dirección'],['Inner growth and reflection','Crecimiento interior y reflexión'],['Focus on what matters to you','Concéntrate en lo que te importa']];render('readMenu',`<div class="eyebrow">${tr('Living Arcana','Arcanos vivientes')}</div><h2>${tr('Choose your reading','Elige tu lectura')}</h2>${modes.map((m,i)=>rowAction(`start(${i})`,i===0?'spark':'readMenu',tr(...m),tr(...desc[i]))).join('')}`)}
 function pickScreen(){render('readMenu',`<div class="eyebrow">${tr('Living Arcana','Arcanos vivientes')}</div><h2>${tr(...modes[mode])}</h2><label for="q">${tr('Your intention (optional)','Tu intención (opcional)')}</label><input id="q" maxlength="300" value="${esc(question)}" placeholder="${tr('What is on your mind?','¿Qué tienes en mente?')}"><div class="section-head"><h3>${tr('Choose a card','Elige una carta')}</h3><span class="pill">${drawn.length+1}/${mode===1?3:1}</span></div><div class="deck">${pool.slice(0,6).map((_,i)=>`<button class="card" aria-label="${tr('Card','Carta')} ${i+1}" onclick="pull(${i})">${cardArt()}</button>`).join('')}</div><button class="wide" onclick="shufflePool();$('.deck').classList.remove('shuffle');void $('.deck').offsetWidth;$('.deck').classList.add('shuffle')">${tr('Shuffle the deck','Barajar las cartas')}</button><p class="muted center">${tr('Breathe. Choose the card that draws your attention.','Respira. Elige la carta que atraiga tu atención.')}</p>`)}
 const contexts=[['Let this be an intention for today.','Que sea una intención para hoy.'],['Consider how this theme connects to this moment in your story.','Considera cómo se relaciona con este momento de tu historia.'],['Reflect on how this theme appears in the way you connect with others.','Reflexiona sobre este tema en tu forma de conectar con los demás.'],['Consider one practical choice at work that reflects this theme.','Considera una decisión práctica en el trabajo que refleje este tema.'],['Explore what this theme might teach you about your inner life.','Explora qué puede enseñarte este tema sobre tu vida interior.'],['Consider how this theme relates to your intention; it does not determine the answer.','Considera cómo se relaciona con tu intención; no determina la respuesta.']];
@@ -309,7 +363,7 @@ function sceneFx(id){
  <circle class="ignition" cx="${x}" cy="${y}" r="90"/></g>`;
 };
 
-</script><link rel="stylesheet" href="camino.css?v=7"><script src="camino.js?v=7"></script><script>if(!profile)welcome();
+</script><link rel="stylesheet" href="camino.css?v=8"><script src="camino.js?v=7"></script><script>if(!profile)welcome();
 else if(new URLSearchParams(location.search).get('view')==='readings')readMenu();
 else home();
 </script></html>

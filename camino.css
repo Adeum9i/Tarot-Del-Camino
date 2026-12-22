@@ -52,3 +52,10 @@ body.paper:not(.landing){--bg:#fbe8c7!important;--surface:#ffefd6!important;--pa
 .spread7>div:nth-child(2) .flip{transform:rotate(90deg)}
 .spread7>div:nth-child(2) .flip.turned{transform:rotate(90deg) rotateY(180deg)}
 .spread7>div:nth-child(2) small{display:block;transform:translateY(4cqw)}
+.birthday{display:grid;grid-template-columns:minmax(0,1fr) 23% 29%;gap:7px;align-items:start}
+.birthday label{display:block;margin:4px 0;font-size:14px}
+.birthday select{display:block;width:100%;margin:48px 0 0;padding:0 4px;height:44px;font-size:16px}
+.months{height:132px;padding:44px 0;box-sizing:border-box;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);background:var(--surface);text-align:center;touch-action:pan-y;user-select:none}
+.months [role=option]{height:44px;line-height:44px;scroll-snap-align:center;font-size:clamp(13px,4cqw,17px);color:var(--soft);cursor:pointer;text-transform:capitalize}
+.months [aria-selected=true]{color:var(--onaccent);background:var(--accent);font-weight:600}
+.months:focus-visible{outline:2px solid var(--accent)}
