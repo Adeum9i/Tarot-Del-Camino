@@ -4,18 +4,18 @@ const treasures = {
   cave: {
     gem: 0,
     name: ['Amethyst', 'Amatista'],
-    hint: ['Answer the Hermit in the cave.', 'Visita la cueva de cristal.'],
+    hint: ['Solve the riddle in the cave.', 'Visita la cueva de cristal.'],
     lore: ['It holds the last echo of the cave.', 'Guarda el último eco de la cueva.'],
   },
   cottage: {
     gem: 1,
     name: ['Rose quartz', 'Cuarzo rosa'],
-    hint: ['Help the oracle tend her garden.', 'Ayuda a la vidente con su jardín.'],
+    hint: ['Visit the oracle’s cottage.', 'Ayuda a la vidente con su jardín.'],
     lore: ['A rose petal is sealed inside.', 'Encierra un pétalo de rosa.'],
   },
   bridge: {
     name: ['Silver feather', 'Pluma de plata'],
-    hint: ['Bring the rivers into balance.', 'Equilibra los dos ríos.'],
+    hint: ['Pass the bridge trial.', 'Equilibra los dos ríos.'],
     lore: ['It drifted down as the waters calmed.', 'Cayó cuando las aguas se calmaron.'],
     shape:
       '<path fill="url(#hue)" d="M8 39Q6 13 41 4Q44 17 35 24L26 25 32 28 24 34 17 34Z"/><path d="M4 45 36 10M13 35 14 23M19 29 30 28M24 23 25 16" fill="none"/>',
@@ -73,8 +73,42 @@ const treasures = {
       '<path fill="url(#hue)" fill-rule="evenodd" d="M23 21a11 11 0 1 1 4 4L17 35l4 4-4 4-4-4-4 4-4-4ZM28 15a5 5 0 1 0 10 0 5 5 0 1 0-10 0"/>',
   },
 };
+const daylight = ['coin', 'butterfly', 'key'],
+  night = ['crescent', 'owl', 'vial'];
+Object.assign(treasures, {
+  crescent: {
+    x: 85,
+    y: 12,
+    name: ['Silver moon', 'Luna de plata'],
+    hint: ['Look east of the sanctuary.', 'Busca al este del santuario.'],
+    lore: ['Its light reveals invisible ink.', 'Su luz revela tinta invisible.'],
+    shape: '<path fill="url(#hue)" d="M32 3A21 21 0 1 0 44 33A20 20 0 0 1 32 3Z"/>',
+  },
+  owl: {
+    x: 16,
+    y: 23,
+    name: ['Night owl', 'Búho nocturno'],
+    hint: ['Listen in the high branches.', 'Escucha en las ramas altas.'],
+    lore: ['She remembers every visitor.', 'Recuerda a cada visitante.'],
+    color: '#c38aff',
+    shape:
+      '<path fill="url(#hue)" d="M5 5L17 11H31L43 5L41 30Q24 57 7 30Z"/><circle fill="#161432" cx="16" cy="20" r="6"/><circle fill="#161432" cx="32" cy="20" r="6"/><path fill="gold" d="M19 27H29L24 34Z"/>',
+  },
+  vial: {
+    x: 80,
+    y: 91,
+    name: ['Bottled mist', 'Niebla en un frasco'],
+    hint: ['Search near the trailhead.', 'Busca al inicio del camino.'],
+    lore: ['There is a tiny storm inside.', 'Dentro hay una pequeña tormenta.'],
+    color: '#65e9fa',
+    shape:
+      '<path fill="url(#hue)" d="M18 5H30V16Q51 39 27 44H21Q-3 39 18 16Z"/><path d="M15 9H33M10 29Q16 25 24 29T38 29" fill="none"/>',
+  },
+});
+const realmItems = (dark) => Object.keys(treasures).filter((id) => !(dark ? daylight : night).includes(id));
+const kept = (dark) => realmItems(dark).filter((id) => bag.includes(id)).length;
 let bag = read('caminoKeepsakes', []).filter((k) => Object.hasOwn(treasures, k));
-const unlocked = () => bag.length === Object.keys(treasures).length;
+const unlocked = () => kept(true) === 8 || kept(false) === 8;
 let trinketId = 0;
 function trinket(id) {
   const d = treasures[id],
@@ -84,6 +118,7 @@ function trinket(id) {
 }
 function secrets() {
   return Object.entries(treasures)
+    .filter(([id]) => realmItems(trail.dark).includes(id))
     .filter(([id, d]) => d.x && !bag.includes(id))
     .map(
       ([id, d]) =>
@@ -95,9 +130,10 @@ function collect(id) {
   if (bag.includes(id)) return '';
   bag.push(id);
   save('caminoKeepsakes', bag);
-  if (unlocked()) save('caminoWorldReady', true);
+  const reward = kept(trail.dark) === 8;
+  if (reward) save('caminoWorldReady', true);
   notes([587, 740, 880, 1175]);
-  return `<div class="found">${trinket(id)}<div>${eyebrow(t('Collected', 'En tu colección') + ' · ' + bag.length + '/8')}<strong>${treasures[id].name[l()]}</strong></div></div>${unlocked() ? worldPrize() : ''}`;
+  return `<div class="found">${trinket(id)}<div>${eyebrow(t('Collected', 'En tu colección') + ' · ' + kept(trail.dark) + '/8')}<strong>${treasures[id].name[l()]}</strong></div></div>${reward ? worldPrize() : ''}`;
 }
 function pickup(id) {
   const loot = collect(id);
@@ -113,8 +149,9 @@ function worldPrize() {
 function inventory() {
   dialog(
     t('Your keepsakes', 'Tus tesoros'),
-    `${eyebrow(bag.length + ' / 8 · ' + t('Collected', 'Recogidos'))}
+    `${eyebrow(kept(trail.dark) + ' / 8 · ' + t('Collected', 'Recogidos'))}
  <div class="collection">${Object.entries(treasures)
+   .filter(([id]) => realmItems(trail.dark).includes(id))
    .map(
      ([id, d]) =>
        `<button class="${bag.includes(id) ? 'owned' : ''}" onclick="describeItem('${id}')"><i>${bag.includes(id) ? trinket(id) : ico('lock')}</i>${d.name[l()]}</button>`,

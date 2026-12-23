@@ -1,8 +1,14 @@
-const CACHE = 'camino-arcana-home-14';
+importScripts('cards/art.js?v=15');
+const CACHE = 'camino-arcana-moon-15';
 const ASSETS = [
   './index.html',
-  './camino.css?v=10',
-  './camino.js?v=12',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon.svg',
+  './cards/art.js?v=15',
+  './camino.css?v=11',
+  './camino.js?v=13',
   './meanings.js',
   './games.html',
   './jewels.png',
@@ -10,16 +16,22 @@ const ASSETS = [
   './amethyst.png',
   './el-camino.webp',
   './realms.webp',
-  './games/style.css?v=1',
+  './games/style.css?v=2',
   './games/fonts/cormorant-garamond.woff2',
   './games/fonts/dm-sans.woff2',
-  ...['deck', 'core', 'tarot', 'treasures', 'crystal', 'path', 'stages'].map(
-    (name) => './games/' + name + '.js?v=1',
-  ),
-  ...Array.from(
-    { length: 22 },
-    (_, i) => './cards/' + ({ 2: 'high-priestess', 17: 'star', 19: 'sun' }[i] ?? i) + '.webp',
-  ),
+  ...[
+    'deck',
+    'core',
+    'tarot',
+    'treasures',
+    'crystal',
+    'path',
+    'stages',
+    'puzzle',
+    'quests',
+    'encounters',
+  ].map((name) => './games/' + name + '.js?v=2'),
+  ...Array.from({ length: 22 }, (_, i) => './' + art(i)),
 ];
 self.addEventListener('install', (event) => {
   event.waitUntil(

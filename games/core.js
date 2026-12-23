@@ -32,6 +32,7 @@ function shuffle(list) {
   return a;
 }
 const icons = {
+  puzzle: 'M3 4h6a3 3 0 1 1 6 0h6v6a3 3 0 1 0 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 1 0-6Z',
   back: 'M20 12H4m7-7-7 7 7 7',
   next: 'm9 5 7 7-7 7',
   close: 'm5 5 14 14M5 19 19 5',
@@ -57,14 +58,11 @@ const icons = {
 function ico(name) {
   return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[name]}"/></svg>`;
 }
-function art(id) {
-  return 'cards/' + ({ 2: 'high-priestess', 17: 'star', 19: 'sun' }[id] ?? id) + '.webp';
-}
 function cardName(id) {
   return deck[id][l()];
 }
 function tarot(id, hide = false, rev = false) {
-  return `<span class="tarot ${rev ? 'rev' : ''}" aria-hidden="true">${id < 22 ? `<img src="${art(id)}" alt=""><b>${hide ? '✧' : cardName(id)}</b>` : suitCard(id, hide)}</span>`;
+  return `<span class="tarot ${rev ? 'rev' : ''}" aria-hidden="true">${id < 22 ? `<i class="numeral">${hide ? '✧' : majorNumber[id]}</i><img src="${art(id)}" alt=""><b>${hide ? '✧' : cardName(id)}</b>` : suitCard(id, hide)}</span>`;
 }
 const halo = () =>
   `<svg class="halo" viewBox="0 0 300 300" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="150" cy="150" r="120"/><circle cx="150" cy="150" r="126" stroke-dasharray="1 4"/><circle cx="150" cy="150" r="106"/>${range(
@@ -174,6 +172,7 @@ function showGames() {
   root.innerHTML = `<div class="intro">${eyebrow('Tarot del Camino')}<h1>${t('Mystic Games', 'Juegos Místicos')}</h1></div>
  <button class="poster adventure" onclick="go('path')"><span>${eyebrow(t('Adventure', 'Aventura'))}<strong>El Camino Místico</strong><small>${t('Light the way to the sanctuary', 'Ilumina el camino al santuario')}</small></span>${ico('next')}</button>
  <button class="poster" onclick="go('quiz')"><span>${eyebrow(t('Learn', 'Aprende'))}<strong>Tarot Master</strong><small>${t('Five ways to read the cards', 'Cinco formas de leer las cartas')}</small></span>${fan()}</button>
+ <button class="poster jigsawPoster" onclick="go('puzzle')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>${puzzleTitle()}</strong><small>${t('Restore all 22 paintings', 'Restaura las 22 ilustraciones')}</small></span><div>${tarot(17)}${ico('puzzle')}</div></button>
  <button class="poster crystal" onclick="go('match')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>Crystal Match</strong><small>${t('Match gems and unleash tarot powers', 'Combina gemas y activa las cartas')}</small></span><div class="cluster">${gem(1)}${gem(0)}${gem(4)}</div></button>`;
 }
 function render() {
@@ -181,17 +180,26 @@ function render() {
   document.body.dataset.page = view;
   const hub = view === 'games',
     sub = ['journal', 'round', 'result'].includes(view),
-    inPath = ['pairs', 'pass'].includes(view);
+    inPath = ['pairs', 'pass', 'restore', 'lanterns'].includes(view),
+    inPuzzle = view === 'jigsaw';
   const back = $('#back');
   back.innerHTML =
     ico('back') +
-    (hub ? t('Home', 'Inicio') : sub ? 'Tarot Master' : inPath ? t('Map', 'Mapa') : t('Games', 'Juegos'));
-  back.href = hub ? 'index.html' : sub ? '#quiz' : inPath ? '#path' : '#games';
+    (hub
+      ? t('Home', 'Inicio')
+      : sub
+        ? 'Tarot Master'
+        : inPuzzle
+          ? puzzleTitle()
+          : inPath
+            ? t('Map', 'Mapa')
+            : t('Games', 'Juegos'));
+  back.href = hub ? 'index.html' : sub ? '#quiz' : inPuzzle ? '#puzzle' : inPath ? '#path' : '#games';
   back.onclick = hub
     ? null
     : (e) => {
         e.preventDefault();
-        go(sub ? 'quiz' : inPath ? 'path' : 'games');
+        go(sub ? 'quiz' : inPuzzle ? 'puzzle' : inPath ? 'path' : 'games');
       };
   $('#help').hidden = hub;
   $('#help').innerHTML = ico('help');
@@ -199,9 +207,11 @@ function render() {
   $('#help').onclick = () =>
     ['match', 'pass'].includes(view)
       ? crystalHelp()
-      : ['path', 'pairs'].includes(view)
-        ? pathHelp()
-        : tarotHelp();
+      : ['puzzle', 'jigsaw', 'restore'].includes(view)
+        ? puzzleHelp()
+        : ['path', 'pairs', 'lanterns'].includes(view)
+          ? pathHelp()
+          : tarotHelp();
   $('#language').textContent = t('ES', 'EN');
   $('#language').setAttribute('aria-label', t('Español', 'English'));
   soundLabel();
@@ -212,6 +222,10 @@ function render() {
     result: showResult,
     journal: showJournal,
     path: showPath,
+    puzzle: showAlbum,
+    jigsaw: showPuzzle,
+    restore: showPuzzle,
+    lanterns: showLanterns,
     match: drawBoard,
     pass: drawBoard,
     pairs: showPairs,
@@ -221,6 +235,10 @@ function render() {
       games: t('Mystic Games', 'Juegos Místicos'),
       path: 'El Camino Místico',
       pairs: stageName(),
+      puzzle: puzzleTitle(),
+      jigsaw: puzzleTitle(),
+      restore: puzzleTitle(),
+      lanterns: stageName(),
       pass: 'Crystal Match',
       match: 'Crystal Match',
     }[view] || 'Tarot Master') + ' · Tarot del Camino';
@@ -228,23 +246,34 @@ function render() {
 function updateLocation() {
   const dest = ['round', 'result', 'journal'].includes(view)
     ? 'quiz'
-    : ['pass', 'pairs'].includes(view)
-      ? 'path'
-      : view;
-  history.replaceState(null, '', '?lang=' + lang + '#' + dest);
+    : view === 'jigsaw'
+      ? 'puzzle'
+      : ['pass', 'pairs', 'restore', 'lanterns'].includes(view)
+        ? 'path'
+        : view;
+  const target = '?lang=' + lang + '#' + dest;
+  if (location.search + location.hash !== target) history.replaceState(null, '', target);
 }
 function go(next) {
   if (busy || flipping) {
     updateLocation();
     return;
   }
+  if (next === 'puzzle') puzzle = read(puzzleKey, null);
+  if (next === 'restore') {
+    if (!trail.puzzle) {
+      trail.puzzle = createPuzzle(takeFresh('mosaic', range(22), 1)[0], trail.dark ? 1 : 0);
+      save(trailKey, trail);
+    }
+    puzzle = trail.puzzle;
+  }
   if (next === 'pass') openPass();
   if (next === 'match') {
-    match = restoreMatch();
+    match = openMatch();
     selected = -1;
     tip = '';
   }
-  if (view === 'pass' && next !== 'pass') match = restoreMatch();
+  if (view === 'pass' && next !== 'pass' && next !== 'match') match = restoreMatch();
   if (pop.open) pop.close();
   $('#notice').classList.remove('on');
   view = next;
@@ -267,7 +296,7 @@ function route() {
     }
     return startQuiz(1);
   }
-  go(['match', 'quiz', 'path'].includes(loc) ? loc : 'games');
+  go(['match', 'quiz', 'path', 'puzzle'].includes(loc) ? loc : 'games');
 }
 window.addEventListener('hashchange', route);
 document.addEventListener('DOMContentLoaded', () => {

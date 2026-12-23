@@ -2,30 +2,41 @@
 function stageNumber() {
   if (!trail.steps.length) return 1;
   if (trail.steps.length === 1) return trail.passDone ? 3 : 2;
-  if (trail.steps.length === 2) return 4;
-  return trail.pairsDone ? 6 : 5;
+  if (trail.steps.length === 2) return trail.restored ? 5 : 4;
+  if (trail.steps.length === 3 && !trail.pairsDone) return 6;
+  if (trail.steps.length === 3 && !trail.songDone) return 7;
+  return 8;
 }
-const stageLabel = () => t('Stage', 'Etapa') + ' ' + stageNumber() + ' / 6';
+const stageLabel = () => t('Stage', 'Etapa') + ' ' + stageNumber() + ' / 8';
 const stageName = () =>
   [
     '',
     t('The fork', 'La bifurcación'),
     'Crystal Match',
     'Tarot Master',
+    puzzleTitle(),
     t('Two trails', 'Dos senderos'),
     t('Flip & Match', 'Encuentra parejas'),
+    t('Echoing lanterns', 'Faroles de eco'),
     t('Sanctuary', 'Santuario'),
   ][stageNumber()];
 function stagePin() {
-  const s = stageNumber();
-  if (s !== 2 && s !== 5) return '';
-  const x = s === 2 ? (trail.steps[0] === 'cave' ? 29 : 71) : 48,
-    y = s === 2 ? 57 : 32;
-  return `<button class="location open trial" style="left:${x}%;top:${y}%" onclick="go('${s === 2 ? 'pass' : 'pairs'}')">${ico(s === 2 ? 'gem' : 'cards')}<span>${stageName()}</span></button>`;
+  const pin = {
+    2: ['pass', 'gem', trail.steps[0] === 'cave' ? 29 : 71, 57],
+    4: ['restore', 'puzzle', 50, 36],
+    6: ['pairs', 'cards', 48, 35],
+    7: ['lanterns', 'lantern', 48, 35],
+  }[stageNumber()];
+  if (!pin) return '';
+  const [v, icon, x, y] = pin;
+  return `<button class="location open trial" style="left:${x}%;top:${y}%" onclick="go('${v}')">${ico(icon)}<span>${stageName()}</span></button>`;
 }
 function openPass() {
   if (!trail.crystals) {
-    trail.crystals = { journey: true, score: 0, charge: 0, cleared: 0, next: 7, board: refill([6]) };
+    trail.crystals = createQuest(
+      takeFresh('pass', trail.dark ? [6, 8, 9, 10, 12] : [0, 1, 2, 3, 4], 1)[0],
+      true,
+    );
     save(trailKey, trail);
   }
   match = trail.crystals;
@@ -46,26 +57,41 @@ function finishPass() {
 }
 function bridgeTrial() {
   if (!trail.trial) {
-    const id = trail.steps[0] === 'cave' ? 9 : 3;
-    const face = shuffle(range(22).filter((i) => i !== id && i !== 14))[0];
-    trail.trial = { index: 0, cards: [question({ mode: 0, id: face }), question({ mode: 1, id })] };
+    const count = trail.dark ? 4 : 3;
+    const exclude = Object.values(trail.encounters)
+      .map((q) => q.id)
+      .concat(trail.steps.map(trailCard));
+    const first = takeFresh('paintings', range(22), 1, exclude)[0];
+    const ids = takeFresh('interpretations', range(78), count - 1, [...exclude, first]);
+    const cards = [
+      question({ mode: 0, id: first }),
+      ...ids.map((id, i) => ({
+        id,
+        mode: trail.dark ? 3 : 1,
+        offset: trail.dark ? 4 : 2,
+        options: alternatives(id, range(78), 4),
+        message: true,
+      })),
+    ];
+    trail.trial = { index: 0, cards };
     save(trailKey, trail);
   }
   const { cards, index } = trail.trial;
-  if (index === 2) return riddle('bridge');
+  if (index === cards.length) return riddle('bridge');
   const q = cards[index],
-    label = index
-      ? t('What does your first card mean?', '¿Qué significa tu primera carta?')
-      : t(
-          'Name the card to meet the bridge keeper.',
-          'Reconoce la carta para conocer a la guardiana del puente.',
-        );
+    reversed = q.offset === 4;
+  const label =
+    q.mode === 0
+      ? t('Name the card.', 'Reconoce la carta.')
+      : reversed
+        ? t('Which warning fits this reversal?', '¿Qué advertencia da esta carta invertida?')
+        : t('Which message fits this card?', '¿Qué mensaje encaja con esta carta?');
   dialog(
     'Tarot Master',
-    `${eyebrow(t('Bridge trial', 'Prueba del puente') + ' · ' + (index + 1) + ' / 3')}
- <div class="prize">${tarot(q.id, !index)}</div><p>${label}</p>
- <div class="answers">${q.options.map((i) => `<button onclick="testBridge(${i},this)">${deck[i][q.offset + l()]}</button>`).join('')}</div>
- <p id="guide" role="status"></p>`,
+    `${eyebrow(t('Bridge trial', 'Prueba del puente') + ' · ' + (index + 1) + ' / ' + (cards.length + 1))}
+  <div class="prize">${tarot(q.id, q.mode === 0, reversed)}</div><p>${label}</p>
+  <div class="answers">${q.options.map((i) => `<button onclick="testBridge(${i},this)">${q.message ? readings[i][(reversed ? 2 : 0) + l()] : deck[i][q.offset + l()]}</button>`).join('')}</div>
+  <p id="guide" role="status"></p>`,
   );
 }
 function testBridge(i, button) {
@@ -76,7 +102,7 @@ function testBridge(i, button) {
     button.disabled = true;
     notes([294, 247]);
     $('#guide').textContent =
-      t('Clue', 'Pista') + ' · ' + (q.mode === 0 ? deck[q.id][2 + l()] : readings[q.id][l()]);
+      t('Clue', 'Pista') + ' · ' + (q.offset === 4 ? readings[q.id][2 + l()] : insight(q.id));
     return;
   }
   notes([440, 554, 660]);
@@ -84,28 +110,30 @@ function testBridge(i, button) {
   save(trailKey, trail);
   dialog(
     t('Correct', 'Correcto'),
-    `<div class="prize">${tarot(q.id)}</div>${summary(q)}<button class="wide gold" onclick="bridgeTrial()">${t('Continue', 'Continuar')}</button>`,
+    `<div class="prize">${tarot(q.id, false, q.offset === 4)}</div>${q.message ? readings[q.id][(q.offset === 4 ? 2 : 0) + l()] : summary(q)}<button class="wide gold" onclick="bridgeTrial()">${t('Continue', 'Continuar')}</button>`,
   );
 }
 let flipping = false;
 function showPairs() {
   if (!trail.memory) {
-    const ids = [...trail.steps.map((id) => stops[id].card), 21];
+    const ids = trail.steps.map(trailCard);
+    ids.push(...takeFresh('memory', range(22), trail.dark ? 3 : 1, ids));
     trail.memory = { ids: shuffle([...ids, ...ids]), found: [], moves: 0, open: [] };
     save(trailKey, trail);
   }
   const m = trail.memory;
   root.innerHTML = `<div class="intro">${eyebrow(stageLabel() + ' · El Camino Místico')}<h1>${stageName()}</h1></div>
- <div class="stats pairsStats"><div>${t('Pairs', 'Parejas')}<strong>${m.found.length} / 4</strong></div><div>${t('Turns', 'Turnos')}<strong>${m.moves}</strong></div></div>
- <p id="pairStatus" role="status">${t('Pair your three journey cards and The World to open the sanctuary.', 'Encuentra las parejas de tus tres cartas y El Mundo para abrir el santuario.')}</p>
+ <div class="stats pairsStats"><div>${t('Pairs', 'Parejas')}<strong>${m.found.length} / ${m.ids.length / 2}</strong></div><div>${t('Turns', 'Turnos')}<strong>${m.moves}</strong></div></div>
+ <p id="pairStatus" role="status">${trail.dark ? t('Find six pairs. Match each painting to its upright meaning.', 'Encuentra seis parejas. Une cada carta con su significado al derecho.') : t('Find the four pairs to enter the lantern garden.', 'Encuentra cuatro parejas para entrar al jardín de faroles.')}</p>
  <div class="memory">${m.ids
    .map((id, i) => {
-     const found = m.found.includes(id),
+     const word = trail.dark && m.ids.indexOf(id) !== i,
+       found = m.found.includes(id),
        face = found || m.open.includes(i);
-     return `<button class="${found ? 'foundPair' : ''} ${face ? 'up' : ''}" onclick="flipPair(${i})" aria-label="${face ? cardName(id) : t('Flip card ', 'Voltear carta ') + (i + 1)}" ${face ? 'disabled' : ''}><span class="turner"><span class="cardback">${ico('moon')}${ico('star')}</span>${tarot(id)}</span></button>`;
+     return `<button class="${found ? 'foundPair' : ''} ${face ? 'up' : ''}" onclick="flipPair(${i})" aria-label="${face ? (word ? insight(id) : cardName(id)) : t('Flip card ', 'Voltear carta ') + (i + 1)}" ${face ? 'disabled' : ''}><span class="turner"><span class="cardback">${ico('moon')}${ico('star')}</span>${word ? `<span class="tarot wordFace">${insight(id)}</span>` : tarot(id)}</span></button>`;
    })
    .join('')}</div>
- <div id="pairHint">${m.open.length === 1 ? cardName(m.ids[m.open[0]]) : ''}</div>`;
+ <div id="pairHint">${m.open.length === 1 ? pairCaption(m, m.open[0]) : ''}</div>`;
 }
 async function flipPair(i) {
   const m = trail.memory;
@@ -115,8 +143,8 @@ async function flipPair(i) {
   m.open.push(i);
   turn.classList.add('up');
   turn.disabled = true;
-  turn.setAttribute('aria-label', cardName(id));
-  $('#pairHint').textContent = cardName(id);
+  turn.setAttribute('aria-label', pairCaption(m, i));
+  $('#pairHint').textContent = pairCaption(m, i);
   notes([440 + i * 44]);
   if (m.open.length === 1) {
     save(trailKey, trail);
@@ -132,20 +160,97 @@ async function flipPair(i) {
   }
   m.open = [];
   flipping = false;
-  if (m.found.length === 4) {
+  if (m.found.length === m.ids.length / 2) {
     trail.pairsDone = true;
     delete trail.memory;
     save(trailKey, trail);
     go('path');
     dialog(
-      t('The sanctuary opens', 'El santuario se abre'),
-      `<div class="award">${ico('crown')}</div><p>${t('Four pairs in ', 'Cuatro parejas en ') + m.moves + t(' turns. Your three cards can now light the lamps.', ' turnos. Ya puedes encender las lámparas con tus tres cartas.')}</p><button class="gold wide" onclick="pop.close()">${t('Return to the map', 'Volver al mapa')}</button>`,
+      t('Lantern garden', 'Jardín de faroles'),
+      `<div class="award">${ico('crown')}</div><p>${m.moves + t(' turns. Listen for the lanterns.', ' turnos. Escucha los faroles.')}</p><button class="gold wide" onclick="pop.close()">${t('Return to the map', 'Volver al mapa')}</button>`,
     );
   } else {
     save(trailKey, trail);
     showPairs();
     $('#pairHint').textContent = same
-      ? cardName(id) + ' · ' + deck[id][2 + l()]
+      ? cardName(id) + ' · ' + insight(id)
       : t('Try another pair.', 'Prueba otra pareja.');
   }
+}
+function pairCaption(m, i) {
+  const id = m.ids[i];
+  return trail.dark && m.ids.indexOf(id) !== i ? insight(id) : cardName(id);
+}
+const lanternNotes = [392, 494, 587, 784];
+const lanternSymbols = ['sun', 'moon', 'star', 'gem'];
+let showToken = 0,
+  echoIndex = 0;
+function showLanterns() {
+  showToken++;
+  echoIndex = 0;
+  if (!trail.song) {
+    const sequence = [];
+    while (sequence.length < 6) sequence.push(shuffle(range(4).filter((n) => n !== sequence.at(-1)))[0]);
+    trail.song = { sequence, length: 3 };
+    save(trailKey, trail);
+  }
+  const len = trail.song.length;
+  root.innerHTML = `<div class="intro">${eyebrow(stageLabel() + ' · El Camino Místico')}<h1>${stageName()}</h1></div>
+ <div class="songPanel">
+ <p>${t('Round', 'Ronda')} ${len - 2} / ${trail.dark ? 4 : 3}</p>
+ <div class="songGrid">${lanternSymbols.map((icon, i) => `<button disabled onclick="echoNote(${i})" style="--glow:${['#ffbc58', '#9cdfff', '#eb98fb', '#52f2d7'][i]}">${ico(icon)}${[t('Sun', 'Sol'), t('Moon', 'Luna'), t('Star', 'Estrella'), t('Gem', 'Gema')][i]}</button>`).join('')}</div>
+ <div class="songDots">${range(len)
+   .map(() => '<i></i>')
+   .join('')}</div>
+ <p id="echo" role="status">${t('Watch the lights, then tap them in the same order.', 'Mira las luces y tócalas en el mismo orden.')}</p>
+ <button class="gold wide" id="sing" onclick="sing()">${ico('replay')} ${t('Show sequence', 'Mostrar secuencia')}</button></div>`;
+}
+async function sing() {
+  const token = ++showToken,
+    seq = trail.song;
+  const buttons = [...root.querySelectorAll('.songGrid button')];
+  echoIndex = 0;
+  buttons.forEach((b) => (b.disabled = true));
+  $('#sing').disabled = true;
+  root.querySelectorAll('.songDots i').forEach((n) => n.classList.remove('lit'));
+  for (const i of seq.sequence.slice(0, seq.length)) {
+    if (token !== showToken || view !== 'lanterns') return;
+    buttons[i].classList.add('lit');
+    notes([lanternNotes[i]]);
+    $('#echo').textContent = buttons[i].textContent;
+    await new Promise((done) => setTimeout(done, 620));
+    buttons[i].classList.remove('lit');
+    await new Promise((done) => setTimeout(done, 140));
+  }
+  if (token !== showToken || view !== 'lanterns') return;
+  buttons.forEach((b) => (b.disabled = false));
+  $('#sing').disabled = false;
+  $('#echo').textContent = t('Your turn', 'Tu turno');
+}
+function echoNote(i) {
+  const song = trail.song;
+  if (i !== song.sequence[echoIndex]) {
+    showLanterns();
+    $('#echo').textContent = t(
+      'Listen again. You keep this round.',
+      'Vuelve a escuchar. Conservas esta ronda.',
+    );
+    notes([262, 220]);
+    return;
+  }
+  notes([lanternNotes[i]]);
+  root.querySelectorAll('.songDots i')[echoIndex++].classList.add('lit');
+  if (echoIndex !== song.length) return;
+  if (song.length < (trail.dark ? 6 : 5)) {
+    song.length++;
+    save(trailKey, trail);
+    showLanterns();
+    $('#echo').textContent = t('Perfect! One more light.', '¡Perfecto! Una luz más.');
+    return;
+  }
+  trail.songDone = true;
+  save(trailKey, trail);
+  go('path');
+  notes([523, 659, 784, 1046]);
+  notify(t('Sanctuary unlocked', 'Santuario abierto'));
 }

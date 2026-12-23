@@ -113,6 +113,7 @@ function persistMatch() {
     save(trailKey, trail);
     return;
   }
+  if (match.goals) return save(questKey, match);
   save('caminoMatchV1', match);
   save('caminoMatchBest', Math.max(match.score, read('caminoMatchBest', 0)));
 }
@@ -127,7 +128,7 @@ function boardMarkup() {
   return match.board
     .map(
       (n, i) =>
-        `<button data-cell="${i}" class="${isCard(n) ? 'special ' : ''}${selected === i ? 'selected' : ''}" style="--aura:${palette[n]}" aria-label="${cellLabel(n, i)}" aria-pressed="${selected === i}">${isCard(n) ? tarot(powers[n - 6], true) : gem(n)}</button>`,
+        `<button data-cell="${i}" class="${match.seals?.[i] ? 'sealed seal' + match.seals[i] + ' ' : ''}${isCard(n) ? 'special ' : ''}${selected === i ? 'selected' : ''}" style="--aura:${palette[n]}" aria-label="${cellLabel(n, i)}${match.seals?.[i] ? ' · ' + goalName('seals') + ' × ' + match.seals[i] : ''}" aria-pressed="${selected === i}">${isCard(n) ? tarot(powers[n - 6], true) : gem(n)}</button>`,
     )
     .join('');
 }
@@ -138,17 +139,31 @@ function drawBoard() {
   root.innerHTML = `<div class="matchTitle">${match.journey ? eyebrow(stageLabel() + ' · El Camino Místico') : ''}<h1>Crystal Match</h1></div>
  ${
    match.journey
-     ? `<div class="goal"><strong>${t('Clear 24 crystals', 'Elimina 24 cristales')}</strong><span id="score">${Math.min(24, match.cleared)} / 24</span></div>`
-     : `
- <div class="stats"><div>${t('Score', 'Puntos')}<strong id="score">${score.toLocaleString(lang)}</strong></div><div>${t('Level', 'Nivel')}<strong>${Math.floor(score / 300) + 1}</strong></div><div>${t('Best', 'Récord')}<strong>${Math.max(score, read('caminoMatchBest', 0)).toLocaleString(lang)}</strong></div></div>`
+     ? ''
+     : `<div class="switchMode"><button onclick="playMode('quest')" aria-pressed="${!!match.goals}">${ico('crown')} ${t('Quests', 'Retos')}</button><button onclick="playMode('classic')" aria-pressed="${!match.goals}">${t('Classic', 'Clásico')}</button></div>`
  }
+ ${
+   match.goals
+     ? questStats()
+     : match.journey
+       ? `<div class="goal"><strong>${t('Clear 24 crystals', 'Elimina 24 cristales')}</strong><span id="score">${Math.min(24, match.cleared)} / 24</span></div>`
+       : `
+ <div class="stats"><div>${t('Score', 'Puntos')}<strong id="score">${score.toLocaleString(lang)}</strong></div><div>${t('Cards', 'Cartas')}<strong>${board.filter(isCard).length}</strong></div><div>${t('Best', 'Récord')}<strong>${Math.max(score, read('caminoMatchBest', 0)).toLocaleString(lang)}</strong></div></div>`
+ }
+ ${match.finished ? `<button class="gold wide" onclick="questEnd()">${match.stars ? t('Level complete', 'Nivel superado') : t('Out of moves · Retry', 'Sin jugadas · Reintentar')}</button>` : ''}
  <div class="charge">${tarot(powers[next - 6])}<div><div class="between"><b>${t('Next card', 'Próxima carta')} · ${powerName(next)}</b><span>${charge} / 3</span></div><div class="track"><i style="width:${(charge / 3) * 100}%"></i></div></div></div>
  <div class="boardFrame"><div class="board" aria-label="${t('Crystal board', 'Tablero de cristales')}">${boardMarkup()}</div><div id="fx" aria-hidden="true"></div></div>
- <div id="tip" role="status">${tip || (first ? t('Tap the glowing card. ', 'Toca la carta brillante. ') + powerName(first) + ' · ' + powerInfo(first) : t('Swap two neighbors to match 3. Match 4 to summon a card.', 'Intercambia vecinas para unir 3. Une 4 para invocar una carta.'))}</div>
- <div class="tools"><button onclick="hintMove()">${ico('bulb')}${t('Hint', 'Pista')}</button><button onclick="shuffleBoard()">${ico('shuffle')}${t('Shuffle', 'Mezclar')}</button><button onclick="crystalHelp()">${ico('cards')}${t('Powers', 'Poderes')}</button></div>
+ <div id="tip" role="status">${tip || (match.goals ? questTip(match) : first ? t('Tap the glowing card. ', 'Toca la carta brillante. ') + powerName(first) + ' · ' + powerInfo(first) : t('Swap two neighbors to match 3. Match 4 to summon a card.', 'Intercambia vecinas para unir 3. Une 4 para invocar una carta.'))}</div>
+ <div class="tools"><button onclick="hintMove()">${ico('bulb')}${t('Hint', 'Pista')}</button><button onclick="shuffleBoard()" ${match.goals && !match.journey && !match.shuffles ? 'disabled' : ''}>${ico('shuffle')}${t('Shuffle', 'Mezclar')}${match.goals && !match.journey ? ' ' + match.shuffles : ''}</button><button onclick="crystalHelp()">${ico('cards')}${t('Powers', 'Poderes')}</button></div>
  ${!match.journey && read('caminoWorldReady', false) ? `<button class="gold wide" onclick="useBonus(true)">${ico('crown')}${t('Play The World', 'Jugar El Mundo')}</button>` : ''}
  ${!match.journey && bonus ? `<button class="gold wide" onclick="useBonus()">${ico('gem')} ${t('Play bonus card', 'Usar carta extra')} · ${bonus}</button>` : ''}`;
   const grid = $('.board');
+  if (match.finished) {
+    root
+      .querySelectorAll('.board button,.tools button,[onclick^=useBonus]')
+      .forEach((el) => (el.disabled = true));
+    return;
+  }
   let touch = null;
   grid.onpointerdown = (e) => {
     const tile = e.target.closest('button');
@@ -165,9 +180,13 @@ function drawBoard() {
     touch = null;
     const dx = e.clientX - x,
       dy = e.clientY - y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 13 || isCard(match.board[i])) return pick(i);
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 13) return pick(i);
     const j = i + (Math.abs(dx) > Math.abs(dy) ? Math.sign(dx) : 8 * Math.sign(dy));
-    if (j >= 0 && j < 64 && adjacent(i, j) && !isCard(match.board[j])) move(i, j);
+    if (j >= 0 && j < 64 && adjacent(i, j)) {
+      if (isCard(match.board[i])) move(i, undefined, j);
+      else if (isCard(match.board[j])) move(j, undefined, i);
+      else move(i, j);
+    }
   };
   grid.onclick = (e) => {
     if (e.detail === 0 && e.target.closest('button')) pick(Number(e.target.closest('button').dataset.cell));
@@ -176,7 +195,8 @@ function drawBoard() {
 const tile = (i) => $('#game [data-cell="' + i + '"]');
 function pick(i) {
   if (busy || !['match', 'pass'].includes(view)) return;
-  if (isCard(match.board[i])) return move(i);
+  if (isCard(match.board[i]))
+    return move(i, undefined, selected !== -1 && adjacent(i, selected) ? selected : undefined);
   if (selected !== -1 && adjacent(i, selected)) return move(selected, i);
   selected = selected === i ? -1 : i;
   document.querySelectorAll('[data-cell]').forEach((el, j) => {
@@ -188,12 +208,29 @@ function pick(i) {
 function hintMove() {
   if (busy) return;
   selected = -1;
+  const linked = cells.find(
+    (i) => isCard(match.board[i]) && cells.some((j) => adjacent(i, j) && isCard(match.board[j])),
+  );
+  if (linked !== undefined) {
+    const other = cells.find((j) => adjacent(linked, j) && isCard(match.board[j]));
+    tip = t(
+      'Swipe between these two cards for a full blast.',
+      'Desliza una carta sobre la otra para una explosión total.',
+    );
+    drawBoard();
+    [linked, other].forEach((i) => tile(i).classList.add('hinted'));
+    return;
+  }
   tip = t('Swap the two lit crystals.', 'Intercambia los dos cristales iluminados.');
   drawBoard();
   possible(match.board).forEach((i) => tile(i).classList.add('hinted'));
 }
 function shuffleBoard() {
-  if (busy) return;
+  if (busy || match.finished) return;
+  if (match.goals && !match.journey) {
+    if (!match.shuffles) return;
+    match.shuffles--;
+  }
   selected = -1;
   tip = '';
   match.board = refill(match.board.filter(isCard));
@@ -204,9 +241,9 @@ function shuffleBoard() {
 function summon(world = false) {
   const b = match.board;
   if (b.filter(isCard).length >= 4) return -1;
-  const i = shuffle(
-    cells.filter((i) => !isCard(b[i]) && col(i) > 0 && col(i) < 7 && row(i) > 0 && row(i) < 7),
-  )[0];
+  const spots = cells.filter((i) => !isCard(b[i]) && col(i) > 0 && col(i) < 7 && row(i) > 0 && row(i) < 7);
+  const neighbors = spots.filter((i) => cells.some((j) => isCard(b[j]) && adjacent(i, j)));
+  const i = shuffle(neighbors.length && Math.random() < 0.36 ? neighbors : spots)[0];
   if (world) b[i] = 9;
   else {
     b[i] = match.next;
@@ -216,7 +253,7 @@ function summon(world = false) {
 }
 function useBonus(world = false) {
   const count = read('caminoPower', 0);
-  if (busy || (world ? !read('caminoWorldReady', false) : count <= 0)) return;
+  if (busy || match.finished || (world ? !read('caminoWorldReady', false) : count <= 0)) return;
   const i = summon(world);
   if (i === -1) return notify(t('Use a glowing card first', 'Usa una carta brillante primero'));
   if (world) save('caminoWorldReady', false);
@@ -299,14 +336,33 @@ function flare(x, y, color, count = 6) {
     ).onfinish = () => spark.remove();
   }
 }
+// A short bass thump punctuates the flash, only while game sounds are on.
+function impact(fused) {
+  if (!music || !context) return;
+  const at = context.currentTime,
+    osc = context.createOscillator(),
+    gain = context.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(fused ? 240 : 330, at);
+  osc.frequency.exponentialRampToValueAtTime(55, at + 0.24);
+  gain.gain.setValueAtTime(0.001, at);
+  gain.gain.exponentialRampToValueAtTime(fused ? 0.34 : 0.19, at + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + (fused ? 0.66 : 0.38));
+  osc.connect(gain);
+  gain.connect(context.destination);
+  osc.start(at);
+  osc.stop(at + 0.68);
+}
 async function revealPower(i, run) {
   const fx = $('#fx');
   if (!fx) return;
   const n = match.board[i];
   notes([196, 392, 494, 587, 784]);
-  fx.innerHTML = `<div class="cast" style="--aura:${palette[n]}"><div>${halo()}${tarot(powers[n - 6])}</div><b>${powerName(n)}</b><span>${powerInfo(n)}${run.triggered.size > 1 ? ' × ' + run.triggered.size : ''}</span></div>`;
+  fx.innerHTML = `<div class="cast" style="--aura:${palette[n]}"><div>${halo()}${tarot(powers[n - 6])}</div><b>${run.fused ? t('Eclipse!', '¡Eclipse!') : powerName(n)}</b><span>${run.fused ? t('Full board blast', 'Explosión total') : powerInfo(n)}${run.triggered.size > 1 ? ' × ' + run.triggered.size : ''}</span></div>`;
   await sleep(1030);
   fx.replaceChildren();
+  blastLight(i, run.fused);
+  impact(run.fused);
   for (const p of run.triggered) {
     const ring = document.createElement('b');
     ring.style.cssText = `left:${(col(p) + 0.5) * 12.5}%;top:${(row(p) + 0.5) * 12.5}%;color:${palette[match.board[p]]}`;
@@ -314,8 +370,8 @@ async function revealPower(i, run) {
   }
   notes([196, 262, 523, 784]);
 }
-async function move(a, b) {
-  if (busy || !['match', 'pass'].includes(view)) return;
+async function move(a, b, aim) {
+  if (busy || match.finished || !['match', 'pass'].includes(view)) return;
   busy = true;
   selected = -1;
   tip = '';
@@ -327,7 +383,21 @@ async function move(a, b) {
   try {
     let run;
     if (card) {
-      run = blast(grid, a);
+      if (aim !== undefined && adjacent(a, aim)) {
+        if (isCard(grid[aim])) {
+          run = {
+            fused: true,
+            hit: new Set(cells),
+            longest: 0,
+            triggered: new Set(cells.filter((i) => isCard(grid[i]))),
+          };
+        } else {
+          exchange(grid, a, aim);
+          a = aim;
+          $('.board').innerHTML = boardMarkup();
+        }
+      }
+      run ??= blast(grid, a);
       await revealPower(a, run);
     } else {
       const dx = tile(b).offsetLeft - tile(a).offsetLeft,
@@ -354,10 +424,12 @@ async function move(a, b) {
       match.charge++;
       if (['match', 'pass'].includes(view)) drawBoard();
     }
+    if (match.goals && !match.journey) match.moves--;
     while (run.hit.size && combo < 35) {
       if (run.longest >= 4 || match.charge >= 3) earned = true;
       combo++;
-      if (match.journey) match.cleared += Array.from(run.hit).filter((i) => !isCard(grid[i])).length;
+      if (match.goals) questHit(run);
+      else if (match.journey) match.cleared += Array.from(run.hit).filter((i) => !isCard(grid[i])).length;
       const points = run.hit.size * 10 * combo;
       gain += points;
       match.score += points;
@@ -386,9 +458,11 @@ async function move(a, b) {
       const drops = gravity(grid, run.hit);
       if (['match', 'pass'].includes(view)) {
         $('.board').innerHTML = boardMarkup();
-        $('#score').textContent = match.journey
-          ? Math.min(24, match.cleared) + ' / 24'
-          : match.score.toLocaleString(lang);
+        if (match.goals) $('.questStatus').outerHTML = questStats();
+        else
+          $('#score').textContent = match.journey
+            ? Math.min(24, match.cleared) + ' / 24'
+            : match.score.toLocaleString(lang);
         drops.forEach((d, i) => {
           if (d)
             animateTile(
@@ -409,6 +483,7 @@ async function move(a, b) {
     if (dealt >= 0) match.charge = 0;
     else match.charge = Math.min(3, match.charge);
     if (run.hit.size || !possible(grid).length) match.board = refill(grid.filter(isCard));
+    if (match.goals && checkQuest()) return;
     if (match.journey && match.cleared >= 24) {
       busy = false;
       finishPass();
@@ -439,7 +514,9 @@ async function move(a, b) {
 function crystalHelp() {
   dialog(
     t('Tarot powers', 'Poderes del tarot'),
-    `<p>${t('Swipe or tap two neighbors to line up 3 crystals. Tap a glowing tarot card to fire it. Blasts can trigger other cards.', 'Desliza o toca dos gemas vecinas para alinear 3. Toca una carta brillante para activarla. Las explosiones pueden activar otras cartas.')}</p>
+    `<p>${t('Swipe a card onto a neighbor to aim, or onto another card to unleash an Eclipse. Two cards together clear the entire board.', 'Desliza una carta a la casilla vecina para apuntar o sobre otra carta para activar un Eclipse que despeja todo el tablero.')}</p>
+ ${match.goals ? `<p>${t('Goals', 'Objetivos')} · ${questSummary(match)}. ${t('Match on or beside seals, or hit them with a card blast. Double seals take two hits. Cards count when activated.', 'Combina sobre un sello o a su lado, o golpéalo con una explosión. Los dobles necesitan dos golpes. Las cartas cuentan cuando se activan.')}</p>${match.journey ? '' : `<p>${t('Each valid move or card blast costs one move. Finish with 2 or 5 moves left for extra stars. You get two free shuffles per board.', 'Cada jugada válida o explosión cuesta un movimiento. Termina con 2 o 5 jugadas para ganar más estrellas. Puedes mezclar dos veces por nivel.')}</p>`}` : ''}
+ <p>${t('Swipe or tap two neighbors to line up 3 crystals. Tap a glowing tarot card to fire it. Blasts can trigger other cards.', 'Desliza o toca dos gemas vecinas para alinear 3. Toca una carta brillante para activarla. Las explosiones pueden activar otras cartas.')}</p>
  ${powers.map((id, i) => `<div class="powerHelp">${tarot(id)}<div><strong>${cardName(id)}</strong><br>${powerInfo(i + 6)}${i === 3 && !unlocked() ? '<br><small>' + t('Find all 8 treasures in El Camino Místico.', 'Encuentra los 8 tesoros en El Camino Místico.') + '</small>' : ''}</div></div>`).join('')}
  <p>${t('Get a card after 3 successful swaps or a line of 4 or more. Up to 4 cards fit on the board. Each cascade multiplies points.', 'Recibe una carta tras 3 movimientos válidos o una línea de 4 o más. Caben 4 cartas en el tablero. Cada cascada multiplica los puntos.')}</p>
  <button class="gold wide" onclick="pop.close()">${t('Play', 'Jugar')}</button>`,

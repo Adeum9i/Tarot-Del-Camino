@@ -31,6 +31,7 @@ home=function(){
  ${row('pathGame','El Camino Místico','<i class="path-landscape"></i>')}
  ${row('matchGame','Crystal Match','<i class="path-crystal"></i>')}
  ${row('quizGame','Tarot Master',cardArt())}
+ ${row('puzzleGame',tr('Tarot Jigsaw','Rompecabezas'),'<i class="path-puzzle"></i>')}
  <h3>${tr('Personal','Personal')}</h3>
  ${row('showJournal',tr('Your journal','Tu diario'),'✎')}
  ${row('settings',tr('Voice & settings','Voz y ajustes'),'♫')}`);
@@ -82,8 +83,9 @@ cardDetail=function(id,back=library){
  <h2>${cardName(id)}</h2><p>${tr(c[2],c[3])}</p>
  <div class="meaning">${eyebrow(tr('Upright','Derecha'))}<p>${tr(r[0],r[1])}</p></div>
  <div class="meaning">${eyebrow(tr('Reversed','Invertida'))}<p>${tr(r[2],r[3])}</p></div>
- <div class="quote">${eyebrow(tr('Reflection','Reflexión'))}<p>${tr(r[4],r[5])}</p></div>${readingVoice()}</div>`);
- $('#deckBack').onclick=()=>back()
+ <div class="quote">${eyebrow(tr('Reflection','Reflexión'))}<p>${tr(r[4],r[5])}</p></div></div>`);
+ $('#deckBack').onclick=()=>back();
+ readingControl(true)
 };
 showJournal=function(){
  openedJournal=-1;
@@ -155,6 +157,7 @@ const gameLink=game=>location.href='games.html?lang='+encodeURIComponent(lang)+'
 window.pathGame=()=>gameLink('path');
 window.matchGame=()=>gameLink('match');
 window.quizGame=()=>gameLink('quiz');
+window.puzzleGame=()=>gameLink('puzzle');
 window.dailyFlip=()=>start(0);
 modes[6]=['Quick Flip','Carta rápida'];contexts[6]=contexts[0];
 modes[7]=['Celtic Cross','Cruz celta'];
@@ -232,7 +235,7 @@ pickScreen=function(){
 };
 let player;
 const cancel=stopSpeech;
-stopSpeech=function(){cancel();if(player){player.onended=null;player.pause();player=null}};
+stopSpeech=function(){cancel();resetReadingControl();if(player){player.onended=null;player.pause();player=null}};
 const name=()=>load('reader-'+lang,tr('Charlotte','Violeta'));
 function play(list,fallback){
  stopSpeech();
@@ -244,6 +247,39 @@ function play(list,fallback){
  }
  audio.onended=next;next()
 }
+
+// Read the actual rendered interpretation in order, omitting artwork, controls and private notes.
+function resetReadingControl(){
+ const button=$('#readAloud');
+ if(!button)return;
+ button.textContent=button.dataset.label;
+ button.setAttribute('aria-pressed','false');
+}
+function readingControl(detail=false){
+ if(!voiceOn)return;
+ const anchor=detail?$('#deckBack'):screen.querySelector('h2');
+ const label=detail?tr('Listen to card','Escuchar carta'):tr('Listen to full reading','Escuchar lectura completa');
+ anchor.insertAdjacentHTML('afterend',`<div class="read-tools"><button id="readAloud" class="wide" aria-pressed="false" data-label="${label}">${label}</button><small role="status"></small></div>`);
+ const button=$('#readAloud'),status=button.nextElementSibling;
+ button.onclick=()=>{
+  if(button.getAttribute('aria-pressed')==='true')return stopSpeech();
+  status.textContent='';
+  const selector=detail?'.focus-panel h2,.focus-panel .eyebrow,.focus-panel p':
+    '#screen>h2,#screen>h2~p.muted,article .eyebrow,article h3,article .pill,article .section-head,article p,.woven h3,.woven p,label[for=entry],label[for=note]';
+  const text=Array.from(screen.querySelectorAll(selector),el=>el.textContent.trim().replaceAll(' · ','. ').replace(/([^.!?…])$/,'$1.')).join('\n');
+  const finish=ok=>{
+   resetReadingControl();
+   if(!ok)status.textContent=tr('Voice unavailable. Check the tarot voice in Profile or try a different browser.','Voz no disponible. Revisa la voz del tarot en Perfil o prueba otro navegador.')
+  };
+  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return finish(false);
+  speakText(text,false,finish);
+  if(!status.textContent){
+   button.setAttribute('aria-pressed','true');
+   button.textContent=tr('Stop reading','Detener lectura')
+  }
+ };
+}
+window.addEventListener('pagehide',()=>stopSpeech());
 const oldPrefs=settings;
 settings=function(){
  oldPrefs();
@@ -253,11 +289,19 @@ settings=function(){
  const menu=$('#narrator'),test=screen.querySelector('.voice-test');
  const box=document.createElement('div');
  box.className='voices';
- box.id='story-voices';box.setAttribute('role','radiogroup');box.setAttribute('aria-label',tr('Narrator','Voz narrativa'));
- screen.querySelector('label[for=narrator]')?.remove();
+ box.id='story-voices';box.setAttribute('role','radiogroup');box.setAttribute('aria-label',tr('Recorded voice for horoscopes and crystals','Voz grabada para horóscopos y cristales'));
+
  box.innerHTML=tr(['Charlotte','Connor'],['Violeta','Diego']).map(n=>`<label><input style="width:auto" type="radio" name="story" value="${n}" ${n===name()?'checked':''}> ${n}</label>`).join('');
- if(menu)menu.replaceWith(box);else test.parentNode.before(box);
- box.insertAdjacentHTML('beforebegin',`<label>${tr('Narrator','Voz narrativa')}</label>`);
+ if(menu){
+  const preview=()=>speakText(tr('A new path opens before you.','Un nuevo camino se abre ante ti.'),true);
+  menu.onchange=()=>{save('caminoNarrator-'+lang,menu.value);preview()};
+  test.parentNode.insertAdjacentHTML('beforebegin',`<div class="voice-row"><button id="previewTarot">${tr('Test tarot voice','Probar voz del tarot')}</button><button id="stopPreview">${tr('Stop','Detener')}</button></div>`);
+  $('#previewTarot').onclick=preview;
+  $('#stopPreview').onclick=()=>stopSpeech()
+ }
+ test.textContent=tr('Test recording','Probar grabación');
+ test.parentNode.before(box);
+ box.insertAdjacentHTML('beforebegin',`<label>${tr('Recorded voice for horoscopes and crystals','Voz grabada para horóscopos y cristales')}</label>`);
  for(const el of screen.querySelectorAll('.switchrow input[type=checkbox]'))el.setAttribute('aria-label',el.closest('.switchrow').querySelector('b,span').textContent);
  box.onchange=e=>{save('reader-'+lang,e.target.value);test.click()};
  test.onclick=()=>play([''],tr('At dusk, a single star appeared above the hills.','Al anochecer, una estrella apareció sobre las colinas.'))
@@ -272,9 +316,9 @@ const showResults=result;
 result=function(){
  showResults();document.body.dataset.room='reading';screen.querySelectorAll('article.panel').forEach((a,i)=>{
  if(drawn.length>1)a.querySelector('.eyebrow').textContent=(i+1)+' · '+roles(mode)[i];
- const b=a.querySelector('.voice-row button');if(b)b.textContent=tr('Listen to summary','Escuchar resumen');if(b)b.onclick=()=>play([drawn[i].id,133+(mode===6?0:mode===7?1:mode)],a.innerText)
  });
  if(drawn.length>1)screen.querySelector('article:last-of-type').insertAdjacentHTML('afterend',`<section class="panel woven"><h3>${tr('Your cards together','Tus cartas en conjunto')}</h3><p>${esc(synthesis())}</p></section>`);
+ readingControl();
  const saveButton=screen.querySelector('button[onclick="storeReading()"]');
  if(saveButton)saveButton.insertAdjacentHTML('beforebegin',`<div id="reflection" class="panel"><label for="entry">${questionFor()}</label><textarea rows="4" maxlength="2000" id="entry"></textarea></div>`)
 };

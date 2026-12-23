@@ -1,5 +1,5 @@
 'use strict';
-const trailKey = 'caminoMysticTrail';
+let trailKey = read('caminoPathNight', false) ? 'caminoShadowTrail' : 'caminoMysticTrail';
 const stops = {
   cave: {
     x: 20,
@@ -7,15 +7,6 @@ const stops = {
     card: 9,
     name: ['Crystal Cave', 'Cueva de cristal'],
     icon: 'gem',
-    options: [9, 19, 16],
-    clue: [
-      'The cave swallows every sound. Find the solitary traveler who carries a lantern into the dark.',
-      'La cueva se traga cada sonido. Busca al viajero solitario que lleva una lámpara en la oscuridad.',
-    ],
-    gift: [
-      'The Hermit lights your amethyst. You can see a bridge through the mist.',
-      'El Ermitaño enciende tu amatista. Ves un puente entre la niebla.',
-    ],
   },
   cottage: {
     x: 80,
@@ -23,15 +14,6 @@ const stops = {
     card: 3,
     name: ['Oracle’s Cottage', 'Casa del oráculo'],
     icon: 'lantern',
-    options: [7, 3, 11],
-    clue: [
-      'The oracle hands you a seed. Which card can nurture it into a garden?',
-      'La vidente te da una semilla. ¿Qué carta puede cuidarla hasta que se convierta en un jardín?',
-    ],
-    gift: [
-      'The Empress grows a rose around a shard of quartz. Its light reveals a bridge.',
-      'La Emperatriz hace crecer una rosa alrededor de un cuarzo. Su luz revela un puente.',
-    ],
   },
   bridge: {
     x: 50,
@@ -39,15 +21,6 @@ const stops = {
     card: 14,
     name: ['Twin Rivers', 'Dos Ríos'],
     icon: 'star',
-    options: [14, 15, 16],
-    clue: [
-      'Two rivers pull the bridge in opposite directions. Who can bring the waters into balance?',
-      'Dos ríos tiran del puente en direcciones opuestas. ¿Quién puede equilibrar las aguas?',
-    ],
-    gift: [
-      'Temperance steadies the bridge. Two trails open on the far bank.',
-      'La Templanza estabiliza el puente. Se abren dos senderos en la otra orilla.',
-    ],
   },
   tree: {
     x: 19,
@@ -55,15 +28,6 @@ const stops = {
     card: 17,
     name: ['Wishing Tree', 'Árbol de deseos'],
     icon: 'star',
-    options: [13, 17, 18],
-    clue: [
-      'A girl hangs a wish for better days among the blossoms. Which card offers hope after a difficult time?',
-      'Una niña cuelga un deseo entre las flores. ¿Qué carta ofrece esperanza después de un momento difícil?',
-    ],
-    gift: [
-      'The Star turns every blossom into a tiny lantern. The sanctuary comes into view.',
-      'La Estrella convierte cada flor en un farol. El santuario aparece a lo lejos.',
-    ],
   },
   falls: {
     x: 81,
@@ -71,15 +35,6 @@ const stops = {
     card: 2,
     name: ['Whispering Falls', 'Cascada'],
     icon: 'moon',
-    options: [2, 4, 7],
-    clue: [
-      'The waterfall drowns out every voice but your own. Which card asks you to trust your intuition?',
-      'El agua ahoga todas las voces salvo la tuya. ¿Qué carta te invita a confiar en tu intuición?',
-    ],
-    gift: [
-      'The High Priestess parts the water. Behind it, a silver stair leads to the sanctuary.',
-      'La Sacerdotisa separa las aguas. Una escalera plateada lleva al santuario.',
-    ],
   },
   temple: { x: 50, y: 21, name: ['Sanctuary', 'Santuario'], icon: 'crown' },
 };
@@ -119,12 +74,62 @@ const endings = [
     'Una rosa cae en el estanque y el agua vuelve a los pozos del pueblo.',
   ],
 ];
-let trail = read(trailKey, { steps: [], endings: [] }),
+const shadows = [
+  [
+    'Keeper of Embers',
+    'Guardián de las brasas',
+    'You free the last firefly from its glass cage. The lost trail burns bright again.',
+    'Liberas la última luciérnaga de su jaula. El sendero perdido vuelve a brillar.',
+  ],
+  [
+    'Keeper of Echoes',
+    'Guardián de los ecos',
+    'A buried bell rings below the pool. The village remembers its forgotten name.',
+    'Una campana suena bajo el agua. El pueblo recuerda su nombre olvidado.',
+  ],
+  [
+    'Keeper of Thorns',
+    'Guardián de las espinas',
+    'The thorns withdraw from the gate. A midnight rose opens in your palm.',
+    'Las espinas se apartan del portal. Una rosa de medianoche se abre en tu mano.',
+  ],
+  [
+    'Keeper of Fog',
+    'Guardián de la niebla',
+    'You lead the ferryman through the mist. One by one, the sleeping windows glow.',
+    'Guías al barquero entre la niebla. Una a una, las ventanas se iluminan.',
+  ],
+];
+function loadTrail() {
+  const t = read(trailKey, { steps: [], endings: [] });
+  t.dark = trailKey === 'caminoShadowTrail';
+  t.encounters ??= {};
+  t.detours ??= [];
+  return t;
+}
+const routeEndings = () => (trail.dark ? shadows : endings);
+function switchTrail(dark) {
+  save(trailKey, trail);
+  trailKey = dark ? 'caminoShadowTrail' : 'caminoMysticTrail';
+  save('caminoPathNight', dark);
+  trail = loadTrail();
+  showPath();
+}
+const trailCard = (id) => trail.encounters[id]?.id ?? stops[id].card;
+function detours() {
+  const [first, , second] = trail.steps;
+  if (!first || trail.steps.length === 4) return [];
+  return [
+    first === 'cave' ? 'cottage' : 'cave',
+    second ? (second === 'tree' ? 'falls' : 'tree') : null,
+  ].filter((id) => id && !trail.detours.includes(id));
+}
+let trail = loadTrail(),
   attempt = [],
   order = [];
 const routeId = () => Number(trail.steps[0] === 'cottage') * 2 + Number(trail.steps[2] === 'falls');
 function available() {
-  if ([2, 5].includes(stageNumber())) return [];
+  if (![1, 3, 5, 8].includes(stageNumber())) return [];
   return [['cave', 'cottage'], ['bridge'], ['tree', 'falls'], ['temple'], []][trail.steps.length];
 }
 function showPath() {
@@ -144,81 +149,130 @@ function showPath() {
     t('Cross the bridge with your first card.', 'Cruza el puente con tu primera carta.'),
     t('Follow the flowers or the sound of water.', 'Sigue las flores o el sonido del agua.'),
     t('Bring your three cards to the sanctuary.', 'Lleva tus tres cartas al santuario.'),
-    endings[routeId()][l()],
+    routeEndings()[routeId()][l()],
   ];
-  const objective =
-    stageNumber() === 2
-      ? t('Clear 24 crystals to reach the bridge.', 'Elimina 24 cristales para llegar al puente.')
-      : stageNumber() === 5
-        ? t('Find four pairs to open the sanctuary.', 'Encuentra cuatro parejas para abrir el santuario.')
-        : instructions[n];
-  root.innerHTML = `<div class="pathHead">${eyebrow(complete ? t('Journey complete', 'Viaje completado') : stageLabel() + ' · ' + stageName())}<h1>El Camino Místico</h1><p role="status">${objective}</p></div>
- <div class="map ${complete ? 'complete' : ''}"><img src="el-camino.webp" width="1122" height="1402" alt="">
+  const objective = complete
+    ? instructions[n]
+    : {
+        2: t(
+          'Clear the crystal pass to reach the bridge.',
+          'Despeja el paso de cristal para llegar al puente.',
+        ),
+        4: t(
+          'Restore the torn card to reveal the next fork.',
+          'Reconstruye la carta para revelar el desvío.',
+        ),
+        6: t('Find the matching pairs at the garden gate.', 'Encuentra las parejas en la puerta del jardín.'),
+        7: t(
+          'Repeat the lanterns’ song to open the sanctuary.',
+          'Repite el canto de los faroles para abrir el santuario.',
+        ),
+      }[stageNumber()] || instructions[n];
+  root.innerHTML = `<div class="pathHead"><h1>El Camino Místico</h1>
+  <div class="switchMode"><button aria-pressed="${!trail.dark}" onclick="switchTrail(false)">${ico('sun')} ${t('Light', 'Luz')}</button><button aria-pressed="${trail.dark}" onclick="switchTrail(true)">${ico('moon')} ${t('Dark', 'Oscuridad')}</button></div>
+  ${eyebrow(complete ? t('Journey complete', 'Viaje completado') : stageLabel() + ' · ' + stageName())}
+  <p role="status">${objective}</p></div>
+ <div class="map ${trail.dark ? 'night' : ''} ${complete ? 'complete' : ''}"><img src="el-camino.webp" width="1122" height="1402" alt="">
  <svg class="trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${route.map((d) => `<path d="${paths[d]}" fill="none" stroke="#ffe995" stroke-width=".85" stroke-linecap="round" stroke-dasharray=".3 2"/>`).join('')}</svg>
  ${Object.entries(stops)
    .map(([id, d]) => {
-     const clear = steps.includes(id),
-       open = choices.includes(id);
-     return `<button class="location ${open ? 'open' : clear ? 'visited' : 'locked'}" style="left:${d.x}%;top:${d.y}%" onclick="visit('${id}')" aria-label="${d.name[l()]} · ${open ? t('Travel', 'Viajar') : clear ? t('Visited', 'Visitado') : t('Locked', 'Bloqueado')}" ${open ? '' : 'disabled'}>${ico(clear ? 'check' : open ? d.icon : 'lock')}${open ? `<span>${d.name[l()]}</span>` : ''}</button>`;
+     const clear = steps.includes(id) || trail.detours.includes(id),
+       side = detours().includes(id),
+       open = choices.includes(id) || side;
+     return `<button class="location ${side ? 'detour' : ''} ${open ? 'open' : clear ? 'visited' : 'locked'}" style="left:${d.x}%;top:${d.y}%" onclick="visit('${id}')" aria-label="${d.name[l()]} · ${open ? t('Travel', 'Viajar') : clear ? t('Visited', 'Visitado') : t('Locked', 'Bloqueado')}" ${open ? '' : 'disabled'}>${ico(clear ? 'check' : side ? 'star' : open ? d.icon : 'lock')}${open ? `<span>${side ? t('Side quest', 'Misión extra') : d.name[l()]}</span>` : ''}</button>`;
    })
    .join('')}
  ${secrets()}${stagePin()}
  ${!n ? `<span class="traveler" style="left:${last.x}%;top:${last.y}%">${ico('lantern')}</span>` : ''}
  </div>
  <div class="pouch"><div class="hand">${range(3)
-   .map((i) => (steps[i] ? tarot(stops[steps[i]].card) : `<i>${ico('star')}</i>`))
+   .map((i) => (steps[i] ? tarot(trailCard(steps[i]), false, trail.dark) : `<i>${ico('star')}</i>`))
    .join('')}</div>
  <div><strong>${Math.min(n, 3)} / 3 ${t('cards', 'cartas')}</strong><small>${done.length} / 4 ${t('endings', 'finales')}</small></div>
- <button onclick="inventory()" aria-label="${t('Keepsakes', 'Tesoros')}">${ico('gem')} ${bag.length}/8</button></div>
+ <button onclick="inventory()" aria-label="${t('Keepsakes', 'Tesoros')}">${ico('gem')} ${kept(trail.dark)}/8</button></div>
  ${complete ? `<button class="wide gold" onclick="ending()">${t('View ending', 'Ver final')}</button>` : ''}`;
 }
 function visit(id) {
-  if (!available().includes(id)) return;
+  if (!available().includes(id) && !detours().includes(id)) return;
   attempt = [];
   if (id === 'temple') {
-    order = shuffle(trail.steps.map((s) => stops[s].card));
+    order = shuffle(trail.steps.map(trailCard));
+    trail.lamps ??= shuffle(order);
+    save(trailKey, trail);
     return gate();
   }
   if (id === 'bridge') return bridgeTrial();
   riddle(id);
 }
+function encounter(id) {
+  if (!trail.encounters[id]) {
+    const exclude = [
+      ...trail.steps.map(trailCard),
+      ...Object.values(trail.encounters).map((q) => q.id),
+      ...(trail.trial?.cards || []).map((q) => q.id),
+    ];
+    const num = takeFresh(trail.dark ? 'shadow' : 'visitors', range(78), 1, exclude)[0];
+    trail.encounters[id] = { id: num, options: alternatives(num, range(78), 3) };
+    save(trailKey, trail);
+  }
+  return trail.encounters[id];
+}
 function riddle(id) {
-  const d = stops[id];
-  order = shuffle(d.options);
+  const q = encounter(id);
+  const intro = trail.dark
+    ? t('Which reversed card casts this shadow?', '¿Qué carta invertida proyecta esta sombra?')
+    : t('Which card fits this story?', '¿Qué carta encaja con esta historia?');
+  const clue = trail.dark ? readings[q.id][2 + l()] : stories[q.id][l()];
   dialog(
-    d.name[l()],
-    `${id === 'bridge' ? eyebrow('Tarot Master · 3 / 3') : ''}<p>${d.clue[l()]}</p><div class="pathsChoice">${order.map((i) => `<button onclick="tryStop('${id}',${i},this)">${tarot(i)}<span>${cardName(i)}</span></button>`).join('')}</div><p id="guide" role="status">${t('Choose a card', 'Elige una carta')}</p>`,
+    stops[id].name[l()],
+    `${eyebrow(detours().includes(id) ? t('Side quest · Bonus card', 'Misión extra · Carta extra') : id === 'bridge' ? t('Final trial', 'Prueba final') : trail.dark ? t('Dark path', 'Camino oscuro') : t('Light path', 'Camino de luz'))}
+ <p>${clue}</p><div class="pathsChoice">${q.options.map((i) => `<button onclick="tryStop('${id}',${i},this)">${tarot(i, false, trail.dark)}<span>${cardName(i)}</span></button>`).join('')}</div><p id="guide" role="status">${intro}</p>`,
   );
 }
 function tryStop(id, i, button) {
-  if (!available().includes(id)) return;
-  if (i !== stops[id].card) {
-    $('#guide').textContent = deck[i][2 + l()] + ' · ' + t('Try a different card.', 'Prueba con otra carta.');
+  const side = detours().includes(id);
+  if (!available().includes(id) && !side) return;
+  const q = encounter(id);
+  if (i !== q.id) {
+    $('#guide').textContent =
+      cardName(i) +
+      ' · ' +
+      (trail.dark ? readings[i][2 + l()] : insight(i)) +
+      ' ' +
+      t('Try again.', 'Vuelve a intentar.');
     button.disabled = true;
     notes([262, 220]);
     return;
   }
   const loot = collect(id);
-  completeStop(id);
+  if (side) {
+    trail.detours.push(id);
+    save('caminoPower', read('caminoPower', 0) + 1);
+    save(trailKey, trail);
+    showPath();
+  } else completeStop(id);
   dialog(
     cardName(i),
-    `<div class="prize">${tarot(i)}</div><p>${stops[id].gift[l()]}</p>${loot}<button class="wide gold" onclick="pop.close()">${t('Continue the journey', 'Seguir el viaje')}${ico('next')}</button>`,
+    `<div class="prize">${tarot(i, false, trail.dark)}</div>
+ <p>${trail.dark ? t('In the light', 'En la luz') + ' · ' : ''}${readings[i][l()]}</p>
+ ${side ? eyebrow(t('+1 Crystal Match card', '+1 carta para Crystal Match')) : ''}${loot}
+ <button class="wide gold" onclick="pop.close()">${t('Continue the journey', 'Seguir el viaje')}${ico('next')}</button>`,
   );
 }
 function gate() {
-  const sequence = [1, 2, 0].map((i) => stops[trail.steps[i]].card);
+  const sequence = trail.lamps;
   dialog(
     stops.temple.name[l()],
     `<p>${t('Light the three lamps in the order of their meanings.', 'Enciende las tres lámparas en el orden de sus significados.')}</p>
- <div class="lamps">${sequence.map((id, i) => `<span class="${i < attempt.length ? 'lit' : ''}">${ico('lantern')}${deck[id][2 + l()]}</span>`).join('')}</div>
- <div class="pathsChoice">${order.map((i) => `<button onclick="lightLamp(${i})" ${attempt.includes(i) ? 'disabled' : ''}>${tarot(i)}<span>${cardName(i)}</span></button>`).join('')}</div><p id="guide" role="status">${t('Find', 'Busca')} · ${deck[sequence[attempt.length]][2 + l()]}</p>`,
+ <div class="lamps">${sequence.map((id, i) => `<span class="${i < attempt.length ? 'lit' : ''}">${ico('lantern')}${insight(id)}</span>`).join('')}</div>
+ <div class="pathsChoice">${order.map((i) => `<button onclick="lightLamp(${i})" ${attempt.includes(i) ? 'disabled' : ''}>${tarot(i)}<span>${cardName(i)}</span></button>`).join('')}</div><p id="guide" role="status">${t('Find', 'Busca')} · ${insight(sequence[attempt.length])}</p>`,
   );
 }
 function lightLamp(i) {
-  const need = stops[trail.steps[[1, 2, 0][attempt.length]]].card;
+  const need = trail.lamps[attempt.length];
   if (i !== need) {
     $('#guide').textContent =
-      cardName(i) + ' · ' + deck[i][2 + l()] + '. ' + t('Look for ', 'Busca ') + deck[need][2 + l()] + '.';
+      cardName(i) + ' · ' + insight(i) + '. ' + t('Look for ', 'Busca ') + insight(need) + '.';
     notes([294, 262]);
     return;
   }
@@ -240,7 +294,7 @@ function completeStop(id) {
   notes([392, 494, 587, 784]);
 }
 function ending() {
-  const e = endings[routeId()];
+  const e = routeEndings()[routeId()];
   dialog(
     e[l()],
     `<div class="award">${ico('crown')}</div><p>${e[2 + l()]}</p>
@@ -249,7 +303,7 @@ function ending() {
   );
 }
 function newTrail() {
-  trail = { steps: [], endings: trail.endings };
+  trail = { steps: [], endings: trail.endings, dark: trail.dark, encounters: {}, detours: [] };
   save(trailKey, trail);
   pop.close();
   showPath();
@@ -257,20 +311,27 @@ function newTrail() {
 function pathBook() {
   dialog(
     t('Journey journal', 'Diario del viaje'),
-    `<button class="wide" onclick="inventory()">${ico('gem')} ${t('Keepsakes', 'Tesoros')} · ${bag.length} / 8</button><p>${
+    `<button class="wide" onclick="inventory()">${ico('gem')} ${t('Keepsakes', 'Tesoros')} · ${kept(trail.dark)} / 8</button><p>${
       trail.steps
         .slice(0, 3)
-        .map((id) => stops[id].name[l()] + ' · ' + cardName(stops[id].card))
+        .map((id) => stops[id].name[l()] + ' · ' + cardName(trailCard(id)))
         .join('<br>') || t('Your cards will appear here.', 'Aquí aparecerán tus cartas.')
     }</p>
- ${endings.map((e, i) => `<p>${ico(trail.endings.includes(i) ? 'crown' : 'lock')} ${trail.endings.includes(i) ? e[l()] : t('Undiscovered', 'Sin descubrir')}<br><small>${stops[i < 2 ? 'cave' : 'cottage'].name[l()]} · ${stops[i % 2 ? 'falls' : 'tree'].name[l()]}</small></p>`).join('')}
+ ${routeEndings()
+   .map(
+     (e, i) =>
+       `<p>${ico(trail.endings.includes(i) ? 'crown' : 'lock')} ${trail.endings.includes(i) ? e[l()] : t('Undiscovered', 'Sin descubrir')}<br><small>${stops[i < 2 ? 'cave' : 'cottage'].name[l()]} · ${stops[i % 2 ? 'falls' : 'tree'].name[l()]}</small></p>`,
+   )
+   .join('')}
  ${trail.steps.length === 4 ? `<button class="gold wide" onclick="newTrail()">${t('New journey', 'Nuevo viaje')}</button>` : ''}`,
   );
 }
 function pathHelp() {
   dialog(
     'El Camino Místico',
-    `<p>${t('Visit glowing places, clear 24 crystals, and pass the bridge keeper’s tarot trial. Flip two cards at a time to find four matching pairs. Carry three cards to the sanctuary and light its lamps.', 'Visita lugares brillantes, despeja 24 cristales y supera la prueba de tarot. Voltea dos cartas a la vez para encontrar cuatro parejas. Lleva tres cartas al santuario y enciende sus lámparas.')}</p><p>${t('Look for three sparkling treasures on the map and five more at the stops. Tap the gem counter to see clues. Each fork changes your ending. Discover all four to earn four extra cards for Crystal Match.', 'Hay tres tesoros brillantes en el mapa y cinco en las paradas. Toca el contador de gemas para ver pistas. Cada desvío cambia el final. Descubre los cuatro para ganar cuatro cartas extra en Crystal Match.')}</p>`,
+    `<p>${t('Light tells stories with upright cards. Dark explores reversals with tougher challenges. Switch paths anytime. Each saves its own eight stages and four endings.', 'Luz cuenta historias con cartas derechas. Oscuridad explora cartas invertidas con retos más difíciles. Cambia de camino cuando quieras. Cada uno guarda sus ocho etapas y cuatro finales.')}</p>
+    <p>${t('Follow the lit stops. Optional side quests earn blast cards. Clear the crystal pass, read the cards, rebuild a painting, find pairs, echo the lanterns and light the sanctuary lamps.', 'Sigue las paradas iluminadas. Las misiones extra dan cartas de poder. Despeja los cristales, lee las cartas, reconstruye una imagen, encuentra parejas, repite los faroles y enciende el santuario.')}</p>
+    <p>${t('Each path has three floating treasures. Five more come from the stops. Tap your gem counter for clues.', 'Cada camino tiene tres tesoros flotantes. Hay otros cinco en las paradas. Toca el contador de gemas para ver pistas.')}</p>`,
   );
 }
 function walkTrail() {

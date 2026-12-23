@@ -364,14 +364,41 @@ small {
 .tarot.rev {
   transform: rotate(180deg);
 }
+.tarot .numeral {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9%;
+  height: 19%;
+  color: #f5d9a3;
+  font:
+    normal 10cqw/1 Georgia,
+    serif;
+}
+.tarot .numeral:after,
+.tarot .numeral:before {
+  content: '';
+  width: 23%;
+  height: 1px;
+  background: #d8b77a99;
+}
+.board .numeral,
+.enlarge .numeral {
+  display: none;
+}
+.board .tarot img,
+.enlarge .tarot img {
+  margin-top: 3%;
+  object-fit: cover;
+}
 .tarot img {
   display: block;
   width: 94%;
-  height: 83%;
-  margin: 3% auto 0;
-  object-fit: cover;
+  height: 63%;
+  margin: 0 auto;
+  object-fit: contain;
   border-bottom: 1px solid #ddb876;
-  border-radius: 5% 5% 0 0;
+  border-top: 1px solid #ddb876;
 }
 .tarot b {
   display: grid;
@@ -1615,4 +1642,475 @@ body.still *:after {
   #findIt {
     margin-block: 8px;
   }
+}
+/* Parallel journeys */
+.switchMode {
+  margin: 10px auto;
+  display: flex;
+  padding: 3px;
+  border-radius: 28px;
+  border: 1px solid var(--stroke);
+  background: #100c23ca;
+  max-width: 365px;
+}
+.switchMode button {
+  border-radius: 22px;
+  font-size: 14px;
+  min-height: 39px;
+  flex: 1;
+  color: var(--muted);
+  font-weight: 650;
+}
+.switchMode [aria-pressed='true'] {
+  background: linear-gradient(120deg, #ffebbd, #dfa863);
+  color: #21132f;
+  box-shadow: 0 2px 10px #09041355;
+}
+.pathHead .switchMode button + button[aria-pressed='true'] {
+  background: linear-gradient(120deg, #b699fe, #82d3fe);
+}
+.pathHead p {
+  margin-top: 3px;
+}
+.pathHead {
+  margin-bottom: 11px;
+}
+.pathHead h1 {
+  font-size: clamp(30px, 8.7vw, 41px);
+}
+.night > img {
+  filter: hue-rotate(23deg) saturate(0.8) brightness(0.79);
+}
+.night > img {
+  z-index: -2;
+}
+.night:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 30% 4%, #c8b9ff88, #b896f666 2.7%, transparent 13%),
+    linear-gradient(150deg, #36005977, #141b5c33 45%, #1f0049a8);
+  z-index: -1;
+  pointer-events: none;
+}
+.night .location.open {
+  background: linear-gradient(135deg, #563774, #150e33);
+  color: #b8ecff;
+}
+.night .location.open span {
+  background: #1c1036;
+  color: #d6eaff;
+  border-color: #9bc0ffc4;
+}
+.location.detour {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  animation: none;
+  box-shadow: 0 0 12px #98f9ed;
+  color: #9affed;
+}
+.location.detour span {
+  font-size: 11px;
+  color: #abffe6;
+}
+.location.trial {
+  z-index: 2;
+}
+.location.trial span {
+  font-size: 12px;
+}
+.turner .wordFace {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--gold);
+  font: 700 clamp(12px, 3.5vw, 17px) / 1.12 var(--title);
+  padding: 3px;
+  color: #fee2a6;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  background: linear-gradient(160deg, #512e5f, #131127);
+}
+.songPanel {
+  text-align: center;
+  margin: 18px auto;
+  padding: 20px;
+  border-radius: 22px;
+  border: 1px solid var(--stroke);
+  background:
+    linear-gradient(#150d25bd, #130e26b3),
+    url(../el-camino.webp) center/cover;
+}
+.songGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  max-width: 340px;
+  margin: 22px auto;
+}
+.songGrid button {
+  color: var(--glow);
+  aspect-ratio: 1;
+  flex-direction: column;
+  font-weight: 650;
+  border-radius: 48% 48% 19px 19px;
+  border: 2px solid currentColor;
+  background: #150c23d6;
+}
+.songGrid .ico {
+  width: 42%;
+  height: 42%;
+}
+.songGrid button.lit,
+.songGrid button:not(:disabled):active {
+  background: var(--glow);
+  color: #120b25;
+  box-shadow: 0 0 26px var(--glow);
+}
+.songDots {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin: 18px;
+}
+.songDots i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--gold);
+  transform: rotate(45deg);
+}
+.songDots i.lit {
+  background: var(--gold);
+}
+#echo {
+  min-height: 50px;
+}
+/* Crystal quests */
+.matchTitle h1 {
+  padding-bottom: 0;
+}
+.questStatus {
+  background: linear-gradient(115deg, #332046aa, #1c1b3c);
+  border-radius: 16px;
+  border: 1px solid var(--stroke);
+  padding: 3px 14px 10px;
+  margin: 8px auto;
+}
+.questStatus .between {
+  gap: 6px;
+  min-height: 36px;
+  font: 700 19px var(--title);
+  color: var(--gold);
+}
+.questStatus button {
+  font: inherit;
+  min-height: 36px;
+  text-align: left;
+  gap: 5px;
+}
+.questStatus .ico {
+  height: 18px;
+  width: 18px;
+}
+.questStatus #score {
+  font:
+    600 13px DM,
+    sans-serif;
+  color: #fff;
+  white-space: nowrap;
+}
+.targets {
+  display: flex;
+  align-items: center;
+  gap: 3px 13px;
+  justify-content: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.targets span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.targets span.met {
+  color: #89f6c7;
+}
+.targets .gem {
+  width: 24px;
+  height: 24px;
+}
+.levelGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.levelGrid button {
+  flex-direction: column;
+  gap: 2px;
+  font: 700 22px var(--title);
+  border: 1px solid var(--stroke);
+  background: #39244d;
+  padding: 5px 0;
+}
+.levelGrid button:disabled {
+  opacity: 0.6;
+  background: #131022;
+}
+.levelGrid small {
+  color: var(--gold);
+  font-size: 12px;
+  min-height: 17px;
+}
+.levelGrid .ico {
+  width: 14px;
+  height: 14px;
+}
+.levelGrid .here {
+  border-color: var(--gold);
+}
+.medal {
+  font-size: 44px;
+  color: #ffdb71;
+  letter-spacing: 7px;
+  text-shadow: 0 0 24px #f9b04c;
+}
+.medal .ico {
+  width: 60px;
+  height: 60px;
+}
+.board button.sealed:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 21%;
+  border: 2px solid #94e8ff;
+  box-shadow:
+    inset 0 0 13px #53b8ff,
+    0 0 5px #69d6ff;
+  z-index: 2;
+  background: linear-gradient(142deg, #ffffff66 10%, transparent 12% 73%, #a3f9ff5e 75%, transparent 87%);
+}
+.board button.seal2:before {
+  border: 4px double #feec9b;
+  box-shadow:
+    inset 0 0 12px #ffaa28,
+    0 0 6px #ffc975;
+}
+.burst {
+  position: absolute;
+  animation: shock 0.56s ease-out both;
+}
+.burst i {
+  position: absolute;
+  left: -55vmax;
+  top: -2px;
+  height: 5px;
+  width: 110vmax;
+  background: #fff;
+  box-shadow:
+    0 0 6px 3px currentColor,
+    0 0 23px 7px currentColor;
+}
+.burst.eclipse i {
+  background: #fff6c7;
+  box-shadow:
+    0 0 11px 4px #ffbc65,
+    0 0 29px 11px #fd67db;
+}
+.boardFrame:has(.burst) {
+  overflow: hidden;
+}
+@keyframes shock {
+  from {
+    opacity: 0.95;
+    scale: 0.02;
+  }
+  45% {
+    opacity: 0.76;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+body.still .burst {
+  display: none;
+}
+#tip {
+  min-height: 54px;
+  padding: 9px 2%;
+}
+@media (max-width: 360px) {
+  .questStatus {
+    padding-inline: 8px;
+  }
+  .targets {
+    font-size: 12px;
+    column-gap: 7px;
+  }
+  .questStatus .between {
+    font-size: 17px;
+  }
+}
+/* Tarot jigsaw */
+.poster.jigsawPoster {
+  background: linear-gradient(110deg, #1e2143, #4e346b);
+}
+.jigsawPoster > div {
+  position: absolute;
+  right: 12%;
+  top: 12%;
+  width: 19%;
+  transform: rotate(11deg);
+}
+.jigsawPoster .tarot {
+  width: 100%;
+}
+.jigsawPoster > div .ico {
+  position: absolute;
+  bottom: 0;
+  right: -27%;
+  width: 65%;
+  height: auto;
+  fill: #3e2857;
+  color: #ffdb8d;
+  transform: rotate(-26deg);
+}
+.album {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 11px;
+  margin-top: 18px;
+}
+.album button {
+  flex-direction: column;
+  justify-content: start;
+  gap: 5px;
+  font: 700 18px/1.08 var(--title);
+}
+.album .tarot {
+  width: 100%;
+}
+.album small {
+  color: var(--gold);
+  font-size: 13px;
+}
+:is([data-page='jigsaw'], [data-page='restore']) h1 {
+  font-size: clamp(27px, 8vw, 38px);
+}
+.jigFrame {
+  width: min(89%, max(215px, calc(100svh - 382px)), 375px);
+  margin: 12px auto 8px;
+  border-radius: 13px;
+  padding: 6px 6px 0;
+  border: 1px solid #f1c27b;
+  background: linear-gradient(135deg, #4a3050, #170e25 66%);
+  box-shadow:
+    0 0 22px #a274df4f,
+    0 11px 23px #090412a1;
+}
+.jigFrame b {
+  display: block;
+  text-align: center;
+  font: 700 20px/1.6 var(--title);
+  color: #ffdb9e;
+}
+.jigField {
+  display: grid;
+  grid-template-columns: repeat(var(--w), 1fr);
+  border-radius: 8px;
+  background-size: cover;
+  background-position: center;
+  background-color: #171129dd;
+  background-blend-mode: multiply;
+  outline: 1px solid #d1a46b77;
+  overflow: hidden;
+}
+.jigField button,
+.tray button {
+  display: block;
+  aspect-ratio: var(--h) / var(--w);
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  touch-action: manipulation;
+  border-radius: 0;
+}
+.jigField svg,
+.tray svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.jigField button:disabled {
+  z-index: 1;
+  pointer-events: none;
+}
+.jigField .litSlot path {
+  fill: #f7bd6277;
+  stroke: #ffdd89;
+  stroke-width: 3;
+}
+.snapped {
+  animation: snap 0.43s ease-out;
+}
+@keyframes snap {
+  0% {
+    scale: 0.88;
+    filter: brightness(2);
+  }
+}
+.piecePrompt {
+  text-align: center;
+  font-size: 14px;
+  color: #f3e3fa;
+  min-height: 2.9em;
+  display: grid;
+  place-items: center;
+  margin: 6px auto;
+}
+.tray {
+  display: flex;
+  justify-content: center;
+  gap: 9%;
+  background: #0e0c20a8;
+  border: 1px solid var(--stroke);
+  border-radius: 17px;
+  padding: 14px 10px;
+  margin: 4px 0 13px;
+}
+.tray button {
+  touch-action: none;
+  width: min(17%, 72px);
+  cursor: grab;
+  filter: drop-shadow(0 3px 4px #000);
+}
+.tray button[aria-pressed='true'] {
+  z-index: 4;
+  filter: drop-shadow(0 0 5px #f8d769);
+  scale: 1.08;
+}
+.tray button[aria-pressed='true'] svg > path {
+  stroke: #ffe28f;
+  stroke-width: 3;
+}
+.jigPeek {
+  width: 80%;
+  margin: 12px auto;
+  border: 1px solid #f5c271;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.jigPeek img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }

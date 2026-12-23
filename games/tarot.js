@@ -11,7 +11,7 @@ const modes = [
   ],
   ['gem', 'Mystic', 'Mística', 'Suits and numbers', 'Palos y números', 1],
   ['moon', 'Oracle', 'Oráculo', 'Reversed meanings', 'Cartas invertidas', 2],
-  ['crown', 'Tarot Master', 'Maestría', 'Read for a visitor', 'Lee para un visitante', 4],
+  ['crown', 'Tarot Master', 'Maestría', '78 visitor stories', '78 historias', 4],
 ];
 // A visitor asks for a particular quality. The feedback connects that quality to the card.
 const stories = {
@@ -118,7 +118,13 @@ function question({ mode, id }) {
     id,
     ...shuffle(poolFor(mode).filter((n) => n !== id)).slice(0, mode === 4 ? 2 : 3),
   ]);
-  return { mode, id, offset, options, choice: null };
+  return {
+    mode,
+    id,
+    offset,
+    options: mode === 4 ? alternatives(id, poolFor(mode), 3) : options,
+    choice: null,
+  };
 }
 function startQuiz(mode, confirm = false) {
   if (lesson && !lesson.finished && !confirm) {
@@ -131,9 +137,7 @@ function startQuiz(mode, confirm = false) {
   const set =
     mode === -1
       ? revision()
-      : shuffle(poolFor(mode))
-          .slice(0, 10)
-          .map((id) => ({ id, mode }));
+      : takeFresh(mode === 4 ? 'visitors' : 'tarot' + mode, poolFor(mode), 10).map((id) => ({ id, mode }));
   if (!set.length) return go('quiz');
   lesson = { mode, questions: set.map(question), index: 0, points: 0, finished: false };
   save(playKey, lesson);
@@ -141,7 +145,7 @@ function startQuiz(mode, confirm = false) {
 }
 function summary(q) {
   const id = q.id;
-  return `<strong>${cardName(id)} · ${deck[id][(q.offset === 4 ? 4 : 2) + l()]}</strong><p>${readings[id][(q.offset === 4 ? 2 : 0) + l()]}</p>`;
+  return `<strong>${cardName(id)} · ${q.offset === 4 ? deck[id][4 + l()] : insight(id)}</strong><p>${readings[id][(q.offset === 4 ? 2 : 0) + l()]}</p>`;
 }
 function showRound() {
   const { questions, index, points } = lesson,
@@ -153,7 +157,7 @@ function showRound() {
     t('What does this card mean?', '¿Qué significa esta carta?'),
     t('Which meaning fits this card?', '¿Qué significa esta carta?'),
     t('What does this reversal suggest?', '¿Qué sugiere esta carta invertida?'),
-    stories[q.id]?.[l()],
+    stories[q.id]?.[l()] + (q.id >= 22 ? t(' Which card fits?', ' ¿Qué carta encaja?') : ''),
   ][q.mode];
   root.innerHTML = `<section class="round">
  <div class="between">${eyebrow(modes[q.mode][1 + l()])}<b>${index + 1} / ${questions.length}</b><span class="score">${ico('star')} ${points}</span></div>
@@ -168,7 +172,7 @@ function showRound() {
    .map((id, i) => {
      const right = done && id === q.id,
        wrong = done && !ok && id === q.choice;
-     return `<button class="${right ? 'correct' : wrong ? 'wrong' : ''}" onclick="answer(${id})" ${done ? 'disabled' : ''}>${q.mode === 4 ? tarot(id) : `<i>${String.fromCharCode(65 + i)}</i>`}<span>${deck[id][q.offset + l()]}</span>${right || wrong ? ico(right ? 'check' : 'close') : ''}</button>`;
+     return `<button class="${right ? 'correct' : wrong ? 'wrong' : ''}" onclick="answer(${id})" ${done ? 'disabled' : ''}>${q.mode === 4 ? tarot(id) : `<i>${String.fromCharCode(65 + i)}</i>`}<span>${q.mode === 2 ? insight(id) : deck[id][q.offset + l()]}</span>${right || wrong ? ico(right ? 'check' : 'close') : ''}</button>`;
    })
    .join('')}</div>
  ${
@@ -247,7 +251,7 @@ function showJournal() {
        e,
      ) => `<article class="entry"><button onclick="dialog(cardName(${e.id}),tarot(${e.id},false,${e.offset === 4}),'enlarge')" aria-label="${t('Enlarge', 'Ampliar')} ${cardName(e.id)}">${tarot(e.id, false, e.offset === 4)}</button>
  <div><small class="${e.ok ? 'good' : 'miss'}">${e.ok ? t('Correct', 'Correcto') : t('Review', 'Repasar')} · ${e.offset === 4 ? t('Reversed', 'Invertida') : t('Upright', 'Derecha')} · ${new Date(e.date).toLocaleDateString(lang)}</small>
- ${summary(e)}${e.ok ? '' : `<small>${t('You chose', 'Elegiste')} · ${deck[e.choice][e.offset + l()]}</small>`}</div></article>`,
+ ${summary(e)}${e.ok ? '' : `<small>${t('You chose', 'Elegiste')} · ${e.mode === 2 ? insight(e.choice) : deck[e.choice][e.offset + l()]}</small>`}</div></article>`,
    )
    .join('')}
  ${shown < log.length ? `<button class="wide" onclick="shown+=24;showJournal()">${t('Show more', 'Ver más')}</button>` : ''}`;
