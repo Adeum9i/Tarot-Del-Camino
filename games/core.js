@@ -9,10 +9,21 @@ function read(key, fallback) {
     return fallback;
   }
 }
+let saveWarningShown = false;
 function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  } catch {
+    if (!saveWarningShown) {
+      saveWarningShown = true;
+      alert(
+        t(
+          'Progress could not be saved. Check your available space and allow website data.',
+          'No se pudo guardar el progreso. Revisa el espacio disponible y permite guardar datos.',
+        ),
+      );
+    }
+  }
 }
 let lang =
   (new URLSearchParams(location.search).get('lang') || read('caminoProfile', {})?.lang) === 'es'

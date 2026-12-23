@@ -17,6 +17,7 @@ const signName=()=>tr(signs[zodiac()],esSigns[zodiac()]);
 const crystalPic=i=>`<img class="crystal-pic" src="${isolated[i]}" alt="">`;
 const line=(copy)=>`<div class="subline">${copy}</div>`;
 home=function(){
+ window.rememberJourney?.();
  const z=zodiac();
  const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span>${title}<b aria-hidden="true">›</b></button>`;
  render('home',`<div class="valley"><h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${tr('Life path','Camino de vida')} ${life()}</div>
@@ -42,6 +43,7 @@ welcome=function(){
  <h2>${tr('Every soul has a path.','Cada alma tiene un camino.')}</h2>
  <p>${tr('Discover yours through tarot, the stars and the magic of crystals.','Descubre el tuyo con el tarot, las estrellas y la magia de los cristales.')}</p>
  <button class="wide primary" onclick="editProfile()">${tr('Begin your journey','Comienza tu camino')}</button>
+ <button class="wide welcomeBackup" onclick="openBackup()">${ico('restore')} ${tr('Back up & restore','Copia y restauración')}</button>
  <button class="wide lang" onclick="lang=lang==='en'?'es':'en';welcome()">English / Español</button>
  </div>`)
 };
@@ -123,6 +125,7 @@ window.profilePage=function(){
  return `<div class="vista identity">${zodiacArt(z)}<div>${eyebrow(tr('Spiritual profile','Perfil espiritual'))}
  <h2>${esc(profile.name)}</h2>${line(signName()+' · '+dateLabel(profile.dob))}</div></div>
  <div class="lucky profile-facts">${facts.map(([k,v])=>`<div><small>${k}</small><h3>${v}</h3></div>`).join('')}</div>
+ ${rowAction('openBackup()','backup',tr('Back up & restore','Copia y restauración'),tr('Move your progress to the Home Screen or a new phone','Lleva tu progreso a la pantalla de inicio o a otro teléfono'))}
  ${chapter(tr('Your birth cards','Tus cartas natales'))}
  <div class="birth-list">${ids.map(id=>`<button onclick="cardDetail(${id},settings)">${photo(id)}<span><strong>${cardName(id)}</strong><small>${tr(cards[id][2],cards[id][3])}</small></span>${ico('arrow')}</button>`).join('')}</div>
  <p class="muted">${tr('These cards come from your life path number. Other tarot traditions may use a different method.','Estas cartas se basan en tu número de camino de vida. Otras tradiciones pueden usar otro método.')}</p>
@@ -132,11 +135,16 @@ window.profilePage=function(){
  <div class="panel settings-row"><b>${tr('Geode sound','Sonido de geoda')}</b><button id="geodeSound" aria-pressed="${sound}">${sound?tr('On','Sí'):tr('Off','No')}</button></div>`
 };
 const oldEdit=editProfile;
-editProfile=function(){
- stopSpeech();oldEdit();
+editProfile=function(fresh=false){
+ stopSpeech();
+ // The original form reads the current profile to prefill the birthday picker.
+ const current=profile;
+ if(fresh)profile=null;
+ try{oldEdit()}finally{profile=current}
  document.body.dataset.room='edit';
  screen.querySelector('h2').outerHTML=vista(tr('About you','Sobre ti'),tr('Your profile','Tu perfil'));
  const form=$('#pf');
+ if(fresh)form.dataset.fresh='true';
  form.classList.add('panel');
  for (const el of form.querySelectorAll('[name]')){
    if(el.name==='dob')continue;
@@ -144,13 +152,17 @@ editProfile=function(){
    el.previousElementSibling.htmlFor=el.id
  }
  const submit=form.querySelector('button');submit.classList.add('wide');
- form.insertAdjacentHTML('afterend',`<button class="wide" onclick="${profile?'settings':'welcome'}()">${tr('Back','Volver')}</button>`)
+ form.insertAdjacentHTML('afterend',`<button class="wide" onclick="${fresh?'chooseJourney':profile?'settings':'welcome'}()">${tr('Back','Volver')}</button>`)
 };
 chooseTheme=function(){
+ const fresh=$('#pf')?.dataset.fresh==='true';
+ if(fresh)draft.theme=0;
  render('settings',`${vista(tr('Make it yours','Hazlo tuyo'),tr('Choose your realm','Elige tu reino'))}
- <div class="grid worlds">${themes.map((theme,i)=>`<button class="theme-tile realm-${i}" style="--base:${palettes[i][0]};--label:${palettes[i][1]}" onclick="finish(${i})">
+ <div class="grid worlds">${themes.map((theme,i)=>`<button class="theme-tile realm-${i}" style="--base:${palettes[i][0]};--label:${palettes[i][1]}" onclick="${fresh?'saveNewJourney':'finish'}(${i})">
  <span class="swatches">${palettes[i].slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</span><strong>${tr(theme[0],theme[1])}</strong>${draft.theme===i?ico('check'):''}</button>`).join('')}</div>
- <p class="muted">${tr('You can change your theme anytime.','Puedes cambiar tu tema cuando quieras.')}</p>`)
+ <p class="muted">${tr('You can change your theme anytime.','Puedes cambiar tu tema cuando quieras.')}</p>
+ ${fresh?`<button class="wide" onclick="chooseJourney()">${tr('Cancel','Cancelar')}</button>`:''}`)
+ if(fresh)$('#nav').replaceChildren();
 };
 
 const gameLink=game=>location.href='games.html?lang='+encodeURIComponent(lang)+'#'+game;
@@ -285,7 +297,7 @@ settings=function(){
  oldPrefs();
  const toggle=$('#geodeSound');
  toggle.onclick=()=>{sound=!sound;save('caminoSound',sound);toggle.textContent=sound?tr('On','Sí'):tr('Off','No');toggle.setAttribute('aria-pressed',sound)};
- screen.insertAdjacentHTML('beforeend',`<p class="muted device">${tr('Your profile, readings and crystals are saved on this device. Clearing website data removes them.','Tu perfil, lecturas y cristales se guardan en este dispositivo. Borrar los datos del sitio los elimina.')}</p>`);
+ screen.insertAdjacentHTML('beforeend',`<p class="muted device">${tr('Your data is saved here. Use Back up & restore before switching browsers, installing the app or clearing website data.','Tus datos se guardan aquí. Usa Copia y restauración antes de cambiar de navegador, instalar la app o borrar datos.')}</p>`);
  const menu=$('#narrator'),test=screen.querySelector('.voice-test');
  const box=document.createElement('div');
  box.className='voices';

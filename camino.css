@@ -275,3 +275,36 @@ input[type=range]{appearance:auto;border:0;background:transparent;padding:0;acce
  .panel{padding:14px}
  #cardlist{gap:16px 9px}
 }
+/* Transfer a local save between the browser and the Home Screen. */
+.transfer .vista.compact{min-height:72px;margin-bottom:17px}
+.transfer .vista h2{font-size:clamp(31px,10cqw,44px)}
+.transfer .backlink{margin:0}
+#transferBack{padding:6px 12px 6px 10px;border-radius:20px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.transfer .wide,.arrival .welcomeBackup,.transfer-success{display:flex;align-items:center;justify-content:center;gap:9px;min-height:49px}
+.transfer .wide .mini-icon,.arrival .welcomeBackup .mini-icon{color:inherit;margin:0;width:20px;height:20px}
+.transfer .panel{margin:0 0 15px}
+.transfer h3{margin:5px 0 0;overflow-wrap:anywhere}
+.transfer p{line-height:1.48}
+.transfer .panel p{margin-bottom:0}
+.transfer .save-summary{background:radial-gradient(ellipse at 100% 0,#9954c11a,transparent 72%),var(--glaze)}
+.save-summary dl{display:grid;grid-template-columns:repeat(3,1fr);gap:13px 8px;border-top:1px solid var(--line);padding-top:13px;margin:13px 0 0}
+.save-summary dl div{display:flex;flex-direction:column-reverse;justify-content:end;text-align:center;min-width:0}
+.save-summary dt{font-size:12px;line-height:1.2;color:var(--soft);overflow-wrap:anywhere}
+.save-summary dd{font:600 23px/1.3 DM,system-ui,sans-serif;margin:0;color:var(--accent)}
+.transfer-tip{margin:9px 4px 20px;text-align:center;color:var(--soft);font-size:13px}
+.transfer-success{font-weight:700;color:var(--accent)}
+.transfer-help{margin-top:23px;border-top:1px solid var(--line);padding-top:13px}
+.transfer-help h3{font-size:22px}
+.transfer-help p{font-size:14px;color:var(--soft);margin:9px 0}
+.saved-journey strong{margin-right:auto;text-align:left;overflow-wrap:anywhere}
+.saved-journey small{color:var(--soft)}
+.saved-journey .mini-icon{flex-shrink:0}
+.journey-choice .lang{min-height:44px;margin:4px 0 0}
+.journey-choice .eyebrow,.journey-choice h2{text-shadow:0 1px 5px var(--bg),0 0 10px var(--bg)}
+.journey-choice .wide{min-height:48px}
+.journey-choice p{line-height:1.42}
+@media(max-height:740px){.journey-choice{padding-top:clamp(140px,31svh,235px)}[data-room=welcome]:has(.journey-choice) .scenery{max-height:57svh}}
+#progressFile{display:none}
+#transferStatus:not(:empty),#restoreStatus:not(:empty){border-left:3px solid var(--accent);padding:11px 13px;background:var(--surface);border-radius:5px}
+#transferStatus:empty,#restoreStatus:empty{margin:0}
+@media(max-width:345px){.transfer .panel{padding:14px}.save-summary dt{font-size:11px}}
