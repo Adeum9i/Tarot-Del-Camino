@@ -1,27 +1,159 @@
 (()=>{
 const animate=()=>motionOn&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-const originalFrame=frame;
-frame=function(){document.body.classList.remove('landing');originalFrame();document.body.classList.toggle('paper',profile?.theme===0&&page!=='settings')};
-home=function(){
- const z=zodiac();
- const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span>${symbol}</span>${title}<b>›</b></button>`;
- render('home',`<div class="valley"><strong>TAROT DEL CAMINO</strong><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${tr('Life path','Camino de vida')} ${life()}</div>
- <h3>${tr('Daily rituals','Rituales diarios')}</h3>
- ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z))}
- ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
- ${row('geode',tr('Daily Geode','Geoda diaria'),gemArt(crystals[0][4]))}
- <h3>${tr('Explore your path','Explora tu camino')}</h3>
- ${row('readMenu',tr('Begin a reading','Iniciar lectura'),'✧')}
- ${row('collection',tr('Crystal collection','Colección de cristales'),'◇')}
- <h3 id="games">${tr('Mystic Games','Juegos Místicos')}</h3>
- ${row('pathGame','El Camino Místico','<i style="width:44px;height:44px;background:url(el-camino.webp) center 18%/150%"></i>')}
- ${row('matchGame','Crystal Match','<i style="width:36px;height:36px;background:url(jewels.png) 0 0/300%"></i>')}
- ${row('quizGame','Tarot Master',cardArt())}
- <h3>${tr('Personal','Personal')}</h3>
- ${row('showJournal',tr('Your journal','Tu diario'),'✎')}
- ${row('settings',tr('Voice & settings','Voz y ajustes'),'♫')}`);
- document.body.classList.add('landing')
+// Page artwork and titles use the same room when a reading or a card opens.
+const eyebrow = text=>`<div class="eyebrow">${text}</div>`;
+const vista=(kicker,title,extra='',cls='')=>`<div class="vista ${cls}"><div>${eyebrow(kicker)}<h2>${title}</h2>${extra}</div></div>`;
+const chapter=title=>`<h3 class="chapter">${title}</h3>`;
+const dateLabel=stamp=>{
+ const date=new Date(stamp+'T12:00:00');
+ if(Number.isNaN(date.getTime()))return esc(stamp);
+ return new Intl.DateTimeFormat(lang,{day:'numeric',month:'long',year:'numeric'}).format(date)
 };
+const cardName=id=>tr(cards[id][0],cards[id][1]);
+const photo=(id,rev=false)=>`<span class="miniature ${rev?'inverted':''}" aria-hidden="true">${id===null||id<22?stillCard(id):suitCard(id,false)}</span>`;
+const bundle=arr=>`<span class="bundle" aria-hidden="true">${arr.slice(0,3).map(d=>photo(d.id,d.rev)).join('')}</span>`;
+const artLink=(fn,scene,title,sub)=>`<button class="art-link ${scene}" onclick="${fn}()"><span><strong>${title}</strong><small>${sub}</small></span>${ico('arrow')}</button>`;
+const routeLink=(fn,image,title,sub)=>`<button class="routeLink" onclick="${fn}">${image}<span class="copy"><strong>${title}</strong><small>${sub}</small></span>${ico('arrow')}</button>`;
+const signName=()=>tr(signs[zodiac()],esSigns[zodiac()]);
+const crystalPic=i=>`<img class="crystal-pic" src="${isolated[i]}" alt="">`;
+const line=(copy)=>`<div class="subline">${copy}</div>`;
+const ritual=(fn,art,title)=>`<button class="ritual" onclick="${fn}()"><span class="tile-picture">${art}</span><strong>${title}</strong></button>`;
+home=function(){
+ const today=dateKey();
+ const card=daily?.date===today?daily.drawn[0]:null;
+ render('home',`${vista(dateLabel(today),tr('Welcome, ','Hola, ')+esc(profile.name),line(signName()+' · '+tr('Life path ','Camino de vida ')+life()),'home-title')}
+ ${chapter(tr('Daily rituals','Rituales diarios'))}
+ <div class="rituals">
+ ${ritual('horoscope',zodiacArt(zodiac()),tr('Horoscope','Horóscopo'))}
+ ${ritual('dailyFlip',card?photo(card.id,card.rev):photo(null),'Tarot')}
+ ${ritual('geode',crystalPic(gems[today]??0),tr('Geode','Geoda'))}
+ </div>
+ ${chapter(tr('Explore your path','Explora tu camino'))}
+ ${artLink('readMenu','table',tr('Begin a reading','Iniciar lectura'),tr('Choose from seven spreads','Elige entre siete tiradas'))}
+ ${routeLink('collection()',crystalPic(1),tr('Crystal collection','Colección de cristales'),new Set(Object.values(gems)).size+' / '+crystals.length+tr(' discovered',' descubiertos'))}
+ ${chapter(tr('Mystic Games','Juegos Místicos'))}
+ ${artLink('pathGame','village','El Camino Místico',tr('Your journey through the valley','Tu viaje por el valle'))}
+ <div class="game-pair"><button onclick="matchGame()"><i></i>Crystal Match</button><button onclick="quizGame()">${bundle([{id:17},{id:2},{id:19}])}Tarot Master</button></div>
+ ${chapter(tr('Personal','Personal'))}
+ ${artLink('showJournal','desk',tr('Your journal','Tu diario'),tr('Readings and reflections','Lecturas y reflexiones'))}
+ ${rowAction('settings()','settings',tr('Profile and settings','Perfil y ajustes'),tr('Language, voice and theme','Idioma, voz y tema'))}`)
+};
+welcome=function(){
+ render('welcome',`<div class="arrival center">
+ ${eyebrow(tr('Your sacred space','Tu espacio sagrado'))}
+ <h2>${tr('Every soul has a path.','Cada alma tiene un camino.')}</h2>
+ <p>${tr('Discover yours through tarot, the stars and the magic of crystals.','Descubre el tuyo con el tarot, las estrellas y la magia de los cristales.')}</p>
+ <button class="wide primary" onclick="editProfile()">${tr('Begin your journey','Comienza tu camino')}</button>
+ <button class="wide lang" onclick="lang=lang==='en'?'es':'en';welcome()">English / Español</button>
+ </div>`)
+};
+library=function(query='',suit=0,scroll=0){
+ const suits=[['All','Todas'],['Major','Mayores'],['Wands','Bastos'],['Cups','Copas'],['Swords','Espadas'],['Pentacles','Oros']];
+ render('library',`${vista(tr('Living Arcana','Arcanos vivientes'),tr('The 78 cards','Las 78 cartas'))}
+ <div class="search-field">${ico('search')}<input id="cardsearch" type="search" placeholder="${tr('Search by card or meaning','Busca una carta o significado')}" aria-label="${tr('Search cards','Buscar cartas')}"></div>
+ <div class="filter-strip" id="suits">${suits.map((s,i)=>`<button data-suit="${i}">${tr(...s)}</button>`).join('')}</div>
+ <div id="cardlist"></div>`);
+ const search=$('#cardsearch');search.value=query;
+ const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const fill=()=>{
+  $('#suits').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===suit));
+  const term=fold(search.value.trim());
+  $('#cardlist').innerHTML=cards.map((c,id)=>{
+   const group=id<22?1:2+Math.floor((id-22)/14);
+   if(suit&&suit!==group||!c.slice(0,4).some(x=>fold(x).includes(term)))return '';
+   return `<button class="gallery-card" data-card="${id}">${photo(id)}<strong>${cardName(id)}</strong><small>${tr(c[2],c[3])}</small></button>`
+  }).join('')||`<p role="status">${tr('No matching cards','No hay cartas coincidentes')}</p>`
+ };
+ search.oninput=fill;
+ $('#suits').onclick=e=>{const el=e.target.closest('button');if(el){suit=Number(el.dataset.suit);fill()}};
+ $('#cardlist').onclick=e=>{
+  const el=e.target.closest('button');if(!el)return;
+  const y=window.scrollY;
+  cardDetail(Number(el.dataset.card),()=>library(search.value,suit,y))
+ };
+ fill();
+ const active=$('#suits [aria-pressed=true]');
+ if(active)$('#suits').scrollLeft=active.offsetLeft-$('#suits').offsetLeft-20;
+ if(scroll)window.scrollTo(0,scroll)
+};
+cardDetail=function(id,back=library){
+ const c=cards[id],r=readings[id];
+ render('library',`<button id="deckBack" class="backlink">‹ ${back===settings?tr('Profile','Perfil'):tr('Cards','Cartas')}</button>
+ <div class="center focus-panel panel">
+ <div class="face">${cardArt(id)}</div>
+ ${eyebrow(id<22?tr('Major Arcana','Arcanos mayores'):tr('Minor Arcana','Arcanos menores'))}
+ <h2>${cardName(id)}</h2><p>${tr(c[2],c[3])}</p>
+ <div class="meaning">${eyebrow(tr('Upright','Derecha'))}<p>${tr(r[0],r[1])}</p></div>
+ <div class="meaning">${eyebrow(tr('Reversed','Invertida'))}<p>${tr(r[2],r[3])}</p></div>
+ <div class="quote">${eyebrow(tr('Reflection','Reflexión'))}<p>${tr(r[4],r[5])}</p></div>${readingVoice()}</div>`);
+ $('#deckBack').onclick=()=>back()
+};
+showJournal=function(){
+ openedJournal=-1;
+ const last=latestCrystalDate();
+ const total=journal.length;
+ const count=total===1?tr('1 saved reading','1 lectura guardada'):total+tr(' saved readings',' lecturas guardadas');
+ render('showJournal',`${vista(tr('Your reflections','Tus reflexiones'),tr('My journal','Mi diario'),line(count))}
+ ${total?journal.map((j,i)=>`<button class="routeLink journal-open" onclick="journalDetail(${i})">
+ ${bundle(j.drawn)}<span class="copy"><small class="stamp">${dateLabel(j.date)}</small><strong>${tr(...modes[j.mode])}</strong>
+ <span class="names">${j.drawn.map(d=>cardName(d.id)).join(' · ')}</span>
+ ${j.question?`<span class="intention">${esc(j.question)}</span>`:''}
+ ${j.note?`<span class="note-label">${ico('quill')}${tr('Reflection saved','Reflexión guardada')}</span>`:''}</span>${ico('arrow')}</button>`).join(''):
+ `<div class="panel blank center">${ico('quill')}<h3>${tr('Your first entry','Tu primera entrada')}</h3>
+ <p>${tr('Save a reading to keep the cards, your question and your notes together.','Guarda una lectura para reunir tus cartas, tu pregunta y tus notas.')}</p>
+ <button class="wide primary" onclick="readMenu()">${tr('Begin a reading','Iniciar lectura')}</button></div>`}
+ ${chapter(tr('Your crystals','Tus cristales'))}
+ ${last?routeLink("crystalDetail('"+last+"')",crystalPic(gems[last]),tr(crystals[gems[last]][0],crystals[gems[last]][1]),dateLabel(last)):''}
+ ${rowAction('collection()','collection',tr('Crystal collection','Colección de cristales'),tr('See your discoveries','Ver tus descubrimientos'))}`)
+};
+collection=function(){
+ const dates=Object.keys(gems).sort().reverse();
+ render('showJournal',`${vista(tr('Your treasures','Tus tesoros'),tr('Crystal collection','Colección de cristales'),line(new Set(Object.values(gems)).size+' / '+crystals.length+' '+tr('discovered','descubiertos')))}
+ ${dates.length?`<div class="specimens">${dates.map(date=>{
+  const id=gems[date],c=crystals[id];
+  return `<button onclick="crystalDetail('${date}')">${crystalPic(id)}<strong>${tr(c[0],c[1])}</strong><small>${tr(c[2],c[3])}</small><small>${dateLabel(date)}</small></button>`
+ }).join('')}</div>`:`<div class="panel blank center">${crystalPic(0)}<p>${tr('Open your first Daily Geode to begin your collection.','Abre tu primera geoda diaria para iniciar tu colección.')}</p></div>`}
+ <button class="wide primary" onclick="geode()">${tr('Daily Geode','Geoda del día')}</button>`);
+ document.body.dataset.room='gems'
+};
+window.profilePage=function(){
+ const z=zodiac(),a=astro[z%12],total=life();
+ const birth=total>21?total%10+Math.floor(total/10):total;
+ const ids=[birth,...(birth>9?[birth%10+Math.floor(birth/10)]:[])].filter(i=>i>=1&&i<=21);
+ const facts=[[tr('Element','Elemento'),tr(a[0],a[1])],[tr('Ruling planet','Planeta regente'),tr(a[2],a[3])],[tr('Life path','Camino de vida'),total]];
+ return `<div class="vista identity">${zodiacArt(z)}<div>${eyebrow(tr('Spiritual profile','Perfil espiritual'))}
+ <h2>${esc(profile.name)}</h2>${line(signName()+' · '+dateLabel(profile.dob))}</div></div>
+ <div class="lucky profile-facts">${facts.map(([k,v])=>`<div><small>${k}</small><h3>${v}</h3></div>`).join('')}</div>
+ ${chapter(tr('Your birth cards','Tus cartas natales'))}
+ <div class="birth-list">${ids.map(id=>`<button onclick="cardDetail(${id},settings)">${photo(id)}<span><strong>${cardName(id)}</strong><small>${tr(cards[id][2],cards[id][3])}</small></span>${ico('arrow')}</button>`).join('')}</div>
+ <p class="muted">${tr('These cards come from your life path number. Other tarot traditions may use a different method.','Estas cartas se basan en tu número de camino de vida. Otras tradiciones pueden usar otro método.')}</p>
+ ${chapter(tr('Preferences','Preferencias'))}
+ ${rowAction('editProfile()','settings',tr('Edit profile & language','Editar perfil e idioma'),tr('Name, birthday and language','Nombre, fecha de nacimiento e idioma'))}
+ ${rowAction('draft={...profile};chooseTheme()','spark',tr('Change theme','Cambiar tema'),tr(...themes[profile.theme||0].slice(0,2)))}
+ <div class="panel settings-row"><b>${tr('Geode sound','Sonido de geoda')}</b><button id="geodeSound" aria-pressed="${sound}">${sound?tr('On','Sí'):tr('Off','No')}</button></div>`
+};
+const oldEdit=editProfile;
+editProfile=function(){
+ stopSpeech();oldEdit();
+ document.body.dataset.room='edit';
+ screen.querySelector('h2').outerHTML=vista(tr('About you','Sobre ti'),tr('Your profile','Tu perfil'));
+ const form=$('#pf');
+ form.classList.add('panel');
+ for (const el of form.querySelectorAll('[name]')){
+   if(el.name==='dob')continue;
+   el.id='profile-'+el.name;
+   el.previousElementSibling.htmlFor=el.id
+ }
+ const submit=form.querySelector('button');submit.classList.add('wide');
+ form.insertAdjacentHTML('afterend',`<button class="wide" onclick="${profile?'settings':'welcome'}()">${tr('Back','Volver')}</button>`)
+};
+chooseTheme=function(){
+ render('settings',`${vista(tr('Make it yours','Hazlo tuyo'),tr('Choose your realm','Elige tu reino'))}
+ <div class="grid worlds">${themes.map((theme,i)=>`<button class="theme-tile realm-${i}" style="--base:${palettes[i][0]};--label:${palettes[i][1]}" onclick="finish(${i})">
+ <span class="swatches">${palettes[i].slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</span><strong>${tr(theme[0],theme[1])}</strong>${draft.theme===i?ico('check'):''}</button>`).join('')}</div>
+ <p class="muted">${tr('You can change your theme anytime.','Puedes cambiar tu tema cuando quieras.')}</p>`)
+};
+
 const gameLink=game=>location.href='games.html?lang='+encodeURIComponent(lang)+'#'+game;
 window.pathGame=()=>gameLink('path');
 window.matchGame=()=>gameLink('match');
@@ -58,15 +190,30 @@ function synthesis(){
  return tr(...lines[mode])
 }
 readMenu=function(){
- render('readMenu','<h2>'+tr('Begin a reading','Iniciar lectura')+'</h2>'+[6,3,2,1,4,5,7].map(i=>`<button class="pathRow" onclick="start(${i})">${tr(...modes[i])}<b>${roles(i).length>1?roles(i).length+tr(' cards',' cartas'):tr('1 card','1 carta')} ›</b></button>`).join(''))
+ const spreadsList=[
+ [6,[0],tr('One card for a moment of clarity','Una carta para aclarar tus ideas')],
+ [3,[1,7],tr('Situation, challenge, opportunity','Situación, reto, oportunidad')],
+ [2,[6,3],tr('You, connection, potential','Tú, vínculo, potencial')],
+ [1,[9,10,17],tr('How your story is unfolding','Cómo evoluciona tu historia')],
+ [4,[2,14,21],tr('Energy, lessons and direction','Energía, lecciones y rumbo')],
+ [5,[18,11],tr('Hidden influences and advice','Influencias ocultas y consejo')],
+ [7,[4,5,19],tr('A deeper look at your situation','Una mirada profunda a tu situación')]
+ ];
+ render('readMenu',`${vista(tr('Your tarot table','Tu mesa de tarot'),tr('Readings','Lecturas'))}
+ ${spreadsList.map(([id,art,description])=>{
+ const n=roles(id).length;
+ return `<button class="routeLink spreadChoice" onclick="start(${id})">
+ ${bundle(art.map(id=>({id})))}<span class="copy"><small class="stamp">${n===1?tr('1 card','1 carta'):n+tr(' cards',' cartas')}</small><strong>${tr(...modes[id])}</strong>
+ <small>${description}</small></span>${ico('arrow')}</button>`
+ }).join('')}`)
 };
 pickScreen=function(){
  const positions=roles(mode),count=positions.length;
  const picks=pool.slice(0,count).map(id=>({id,rev:Math.random()<.3}));
- render('readMenu',`<h2>${tr(...modes[mode])}</h2><label for="q">${tr('Your intention (optional)','Tu intención (opcional)')}</label><input id="q" maxlength="300"><div class="row spread${mode}">${picks.map((d,i)=>`<div><small>${count===1?'':mode===7?i+1:positions[i]}</small><button class="flip" aria-label="${tr('Flip','Voltear')} ${positions[i]}"><span>${cardArt()}</span><span></span></button></div>`).join('')}</div>
+ render('readMenu',`${vista(tr("Your reading","Tu lectura"),tr(...modes[mode]),"","compact")}<label for="q">${tr('Your intention (optional)','Tu intención (opcional)')}</label><input id="q" maxlength="300"><div class="row spread${mode}">${picks.map((d,i)=>`<div><small>${count===1?'':mode===7?i+1:positions[i]}</small><button class="flip" aria-label="${tr('Flip','Voltear')} ${positions[i]}"><span>${cardArt()}</span><span></span></button></div>`).join('')}</div>
  <button id="all" class="primary">${count===1?tr('Flip card','Voltear carta'):tr('Reveal all','Revelar todas')}</button>
  <button onclick="readMenu()">${tr('Readings','Lecturas')}</button><div id="summary">${mode===7?positions.map((t,i)=>`<div>${i+1}. ${t}</div>`).join(''):''}</div>`);
- const buttons=[...screen.querySelectorAll('.flip')],all=$('#all'),summary=$('#summary');
+ document.body.dataset.room='reading';const buttons=[...screen.querySelectorAll('.flip')],all=$('#all'),summary=$('#summary');
  let finished=0;
  function flip(i,delay=0){
  const el=buttons[i],d=picks[i];if(el.disabled)return;
@@ -102,22 +249,31 @@ function play(list,fallback){
 }
 const oldPrefs=settings;
 settings=function(){
- oldPrefs();const menu=$('#narrator'),test=screen.querySelector('.voice-test');
+ oldPrefs();
+ const toggle=$('#geodeSound');
+ toggle.onclick=()=>{sound=!sound;save('caminoSound',sound);toggle.textContent=sound?tr('On','Sí'):tr('Off','No');toggle.setAttribute('aria-pressed',sound)};
+ screen.insertAdjacentHTML('beforeend',`<p class="muted device">${tr('Your profile, readings and crystals are saved on this device. Clearing website data removes them.','Tu perfil, lecturas y cristales se guardan en este dispositivo. Borrar los datos del sitio los elimina.')}</p>`);
+ const menu=$('#narrator'),test=screen.querySelector('.voice-test');
  const box=document.createElement('div');
+ box.className='voices';
+ box.id='story-voices';box.setAttribute('role','radiogroup');box.setAttribute('aria-label',tr('Narrator','Voz narrativa'));
+ screen.querySelector('label[for=narrator]')?.remove();
  box.innerHTML=tr(['Charlotte','Connor'],['Violeta','Diego']).map(n=>`<label><input style="width:auto" type="radio" name="story" value="${n}" ${n===name()?'checked':''}> ${n}</label>`).join('');
  if(menu)menu.replaceWith(box);else test.parentNode.before(box);
+ box.insertAdjacentHTML('beforebegin',`<label>${tr('Narrator','Voz narrativa')}</label>`);
+ for(const el of screen.querySelectorAll('.switchrow input[type=checkbox]'))el.setAttribute('aria-label',el.closest('.switchrow').querySelector('b,span').textContent);
  box.onchange=e=>{save('reader-'+lang,e.target.value);test.click()};
  test.onclick=()=>play([''],tr('At dusk, a single star appeared above the hills.','Al anochecer, una estrella apareció sobre las colinas.'))
 };
 const oldSky=horoscope;
 horoscope=function(){
- oldSky();const z=zodiac()%12,i=hashText(dateKey()+'|'+z)%dailyThemes.length;
+ oldSky();document.body.dataset.room='sky';const z=zodiac()%12,i=hashText(dateKey()+'|'+z)%dailyThemes.length;
  const b=screen.querySelector('.horoscope-listen');if(b)b.onclick=()=>play([108+i,121+z],screen.innerText)
 };
 const questionFor=()=>tr('What stands out to you in this reading?','¿Qué te llama la atención de esta lectura?');
 const showResults=result;
 result=function(){
- showResults();screen.querySelectorAll('article.panel').forEach((a,i)=>{
+ showResults();document.body.dataset.room='reading';screen.querySelectorAll('article.panel').forEach((a,i)=>{
  if(drawn.length>1)a.querySelector('.eyebrow').textContent=(i+1)+' · '+roles(mode)[i];
  const b=a.querySelector('.voice-row button');if(b)b.textContent=tr('Listen to summary','Escuchar resumen');if(b)b.onclick=()=>play([drawn[i].id,133+(mode===6?0:mode===7?1:mode)],a.innerText)
  });
@@ -126,7 +282,7 @@ result=function(){
  if(saveButton)saveButton.insertAdjacentHTML('beforebegin',`<div id="reflection" class="panel"><label for="entry">${questionFor()}</label><textarea rows="4" maxlength="2000" id="entry"></textarea></div>`)
 };
 const journalView=journalDetail;
-journalDetail=function(i){journalView(i);$('#reflection')?.remove();const label=screen.querySelector('label[for=note]');if(label)label.textContent=questionFor()};
+journalDetail=function(i){journalView(i);document.body.dataset.room='memory';$('#reflection')?.remove();const label=screen.querySelector('label[for=note]');if(label)label.textContent=questionFor()};
 const saveResult=storeReading;
 storeReading=function(){
  const note=$('#entry')?.value||'';saveResult();
@@ -136,7 +292,7 @@ storeReading=function(){
 function displayGem(id){
  const stage=screen.querySelector('.gem-stage');if(!stage)return;
  const panel=document.createElement('div');panel.className='turntable';stage.replaceWith(panel);
- panel.insertAdjacentHTML('beforeend',`<div class="sky"><canvas width="720" height="660" tabindex="0" aria-label="${esc(tr('Rotate crystal','Girar cristal'))}"></canvas></div><p>${tr('Swipe to rotate or tap Spin','Desliza para girar o toca Girar')}</p><button id="left" aria-label="Turn left">↶</button> <button id="auto">${tr('Spin','Girar')}</button> <button id="center">${tr('Reset','Centrar')}</button> <button id="right" aria-label="Turn right">↷</button>`);
+ panel.insertAdjacentHTML('beforeend',`<div class="sky"><canvas width="720" height="660" tabindex="0" aria-label="${esc(tr('Rotate crystal','Girar cristal'))}"></canvas></div><p>${tr('Swipe to rotate or tap Spin','Desliza para girar o toca Girar')}</p><button id="left" aria-label="${tr('Turn left','Girar a la izquierda')}">↶</button> <button id="auto">${tr('Spin','Girar')}</button> <button id="center">${tr('Reset','Centrar')}</button> <button id="right" aria-label="${tr('Turn right','Girar a la derecha')}">↷</button>`);
  const c=panel.querySelector('canvas'),ctx=c.getContext('2d'),faces=[],tau=Math.PI*2;
  let seed=82;const rand=()=> (seed=seed*16807%2147483647)/2147483647;
  const point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r*.92,z];
@@ -203,6 +359,6 @@ function mount(id){
  if(b)b.onclick=()=>play([78+id],crystalMessage(crystals[id]))
 }
 const dailyGem=gemScreen,detail=crystalDetail;
-gemScreen=function(a){dailyGem(a);if(hits===3)mount(gems[dateKey()]??gemId())};
-crystalDetail=function(date){detail(date);if(gems[date]!==undefined)mount(gems[date])};
+gemScreen=function(a){dailyGem(a);document.body.dataset.room='geode';if(hits===3)mount(gems[dateKey()]??gemId())};
+crystalDetail=function(date){detail(date);if(gems[date]!==undefined){document.body.dataset.room='gemDetail';mount(gems[date])}};
 })();

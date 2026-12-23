@@ -1,14 +1,15 @@
-const CACHE = 'camino-arcana-games-12';
+const CACHE = 'camino-arcana-realms-13';
 const ASSETS = [
   './index.html',
-  './camino.css?v=8',
-  './camino.js?v=10',
+  './camino.css?v=9',
+  './camino.js?v=11',
   './meanings.js',
   './games.html',
   './jewels.png',
   './landscape.png',
   './amethyst.png',
   './el-camino.webp',
+  './realms.webp',
   './games/style.css?v=1',
   './games/fonts/cormorant-garamond.woff2',
   './games/fonts/dm-sans.woff2',
