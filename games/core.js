@@ -180,11 +180,30 @@ pop.onclick = (e) => {
   }
 };
 function showGames() {
+  const quest = read('caminoCrystalQuest', null);
+  const classic = read('caminoCrystalMode', 'quest') === 'classic';
+  const board = classic
+    ? t('Classic', 'Clásico') + ' · ' + read('caminoMatchBest', 0).toLocaleString(lang)
+    : quest
+      ? t('Level ', 'Nivel ') + (quest.level + 1) + ' · ' + quests[quest.level][l()]
+      : t('Match gems and unleash tarot powers', 'Combina gemas y activa las cartas');
+  const route =
+    trail.steps.length || bag.length
+      ? (trail.dark ? t('Dark', 'Oscuridad') : t('Light', 'Luz')) + ' · ' + stageLabel()
+      : t('Light the way to the sanctuary', 'Ilumina el camino al santuario');
+  const round =
+    lesson && !lesson.finished
+      ? t('Resume', 'Continuar') + ' · ' + (lesson.index + 1) + ' / ' + lesson.questions.length
+      : t('Five ways to read the cards', 'Cinco formas de leer las cartas');
+  const pieces = read(puzzleKey, null);
+  const painting = pieces?.loose.length
+    ? t('Pieces left', 'Piezas restantes') + ' · ' + pieces.loose.length
+    : t('Restore all 22 paintings', 'Restaura las 22 ilustraciones');
   root.innerHTML = `<div class="intro">${eyebrow('Tarot del Camino')}<h1>${t('Mystic Games', 'Juegos Místicos')}</h1></div>
- <button class="poster adventure" onclick="go('path')"><span>${eyebrow(t('Adventure', 'Aventura'))}<strong>El Camino Místico</strong><small>${t('Light the way to the sanctuary', 'Ilumina el camino al santuario')}</small></span>${ico('next')}</button>
- <button class="poster" onclick="go('quiz')"><span>${eyebrow(t('Learn', 'Aprende'))}<strong>Tarot Master</strong><small>${t('Five ways to read the cards', 'Cinco formas de leer las cartas')}</small></span>${fan()}</button>
- <button class="poster jigsawPoster" onclick="go('puzzle')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>${puzzleTitle()}</strong><small>${t('Restore all 22 paintings', 'Restaura las 22 ilustraciones')}</small></span><div>${tarot(17)}${ico('puzzle')}</div></button>
- <button class="poster crystal" onclick="go('match')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>Crystal Match</strong><small>${t('Match gems and unleash tarot powers', 'Combina gemas y activa las cartas')}</small></span><div class="cluster">${gem(1)}${gem(0)}${gem(4)}</div></button>`;
+ <button class="poster adventure" onclick="go('path')"><span>${eyebrow(t('Adventure', 'Aventura'))}<strong>El Camino Místico</strong><small>${route}</small></span>${ico('next')}</button>
+ <button class="poster" onclick="go('quiz')"><span>${eyebrow(t('Learn', 'Aprende'))}<strong>Tarot Master</strong><small>${round}</small></span>${fan()}</button>
+ <button class="poster jigsawPoster" onclick="go('puzzle')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>${puzzleTitle()}</strong><small>${painting}</small></span><div>${tarot(17)}${ico('puzzle')}</div></button>
+ <button class="poster crystal" onclick="go('match')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>Crystal Match</strong><small>${board}</small></span><div class="cluster">${gem(1)}${gem(0)}${gem(4)}</div></button>`;
 }
 function render() {
   document.documentElement.lang = lang;

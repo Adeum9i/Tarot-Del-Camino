@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-saves-16';
+const CACHE = 'camino-arcana-profile-17';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -7,18 +7,21 @@ const ASSETS = [
   './icon-512.png',
   './icon.svg',
   './cards/art.js?v=15',
-  './camino.css?v=16',
-  './camino.js?v=16',
-  './progress.js?v=16',
-  './games/core.js?v=16',
+  './camino.css?v=17',
+  './camino.js?v=17',
+  './progress.js?v=17',
+  './games/core.js?v=17',
   './meanings.js',
   './games.html',
-  './jewels.png',
-  './landscape.png',
-  './amethyst.png',
+  './media/card-back.webp',
+  ...['mist', 'gold', 'fire', 'water', 'dark'].map((name) => './media/' + name + '.webp'),
+  ...Array.from({ length: 30 }, (_, i) => './media/crystal-' + i + '.webp'),
+  './media/jewels.webp',
+  './media/landscape.webp',
+  './media/amethyst.webp',
   './el-camino.webp',
   './realms.webp',
-  './games/style.css?v=2',
+  './games/style.css?v=17',
   './games/fonts/cormorant-garamond.woff2',
   './games/fonts/dm-sans.woff2',
   ...['deck', 'tarot', 'treasures', 'crystal', 'path', 'stages', 'puzzle', 'quests', 'encounters'].map(
@@ -30,7 +33,16 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS.map((path) => new Request(path, { cache: 'reload' }))))
+      .then((cache) =>
+        // The opening page may have just loaded these versioned resources.
+        // Reuse those responses and refresh the unversioned entry points.
+        cache.addAll(
+          ASSETS.map((path) => {
+            const reusable = path.includes('?v=') || path.startsWith('./media/');
+            return new Request(path, { cache: reusable ? 'default' : 'reload' });
+          }),
+        ),
+      )
       .then(() => self.skipWaiting()),
   );
 });

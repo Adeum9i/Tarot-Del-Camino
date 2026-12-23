@@ -372,7 +372,7 @@
     try {
       sessionStorage.setItem(noticeKey, 'done');
     } catch {}
-    location.replace('./index.html?view=backup&v=16');
+    location.replace('./index.html?view=backup&v=17');
   }
 
   const title = () => tr('Back up & restore', 'Copia y restauración');

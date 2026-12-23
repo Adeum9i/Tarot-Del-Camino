@@ -114,7 +114,7 @@ body[data-room=home]{
 [data-room=home] main{padding-inline:18px;--accent:#774722;--line:#ba8950}
 [data-room=home] nav{background:#121e36;--soft:#e8dbca;--accent:#ffd886}
 .valley{
- background:url(landscape.png) center/cover;
+ background:url(media/landscape.webp) center/cover;
  aspect-ratio:1.5;
  text-align:center;
  color:#fff3d2;
@@ -132,7 +132,7 @@ body[data-room=home]{
 .pathRow span svg,.path-landscape{width:44px;height:44px}
 .path-landscape{background:url(el-camino.webp) center 18%/150%}
 .path-puzzle{width:36px;height:36px;background:url(cards/star.webp?v=15) center/cover;border-radius:50%}
-.path-crystal{width:36px;height:36px;background:url(jewels.png) 0 0/300%}
+.path-crystal{width:36px;height:36px;background:url(media/jewels.webp) 0 0/300%}
 .pathRow b{margin-left:auto;flex:none;font:14px system-ui;color:var(--accent)}
 @media(hover:hover){.pathRow:hover{background:#7747220a}}
 
@@ -247,7 +247,7 @@ input[type=range]{appearance:auto;border:0;background:transparent;padding:0;acce
 .theme-tile.realm-0{--scene:0% 0%}
 .theme-tile.realm-1{--scene:100% 100%}
 .theme-tile.realm-2:before{background:url(el-camino.webp) 50% 39%/cover}
-.theme-tile.realm-3:before{background:url(landscape.png) center/cover}
+.theme-tile.realm-3:before{background:url(media/landscape.webp) center/cover}
 .theme-tile.realm-4{--scene:100% 0%}
 .theme-tile.realm-5{--scene:0% 100%}
 .worlds .theme-tile strong{font-size:21px;text-shadow:0 2px 3px var(--base)}
@@ -308,3 +308,52 @@ input[type=range]{appearance:auto;border:0;background:transparent;padding:0;acce
 #transferStatus:not(:empty),#restoreStatus:not(:empty){border-left:3px solid var(--accent);padding:11px 13px;background:var(--surface);border-radius:5px}
 #transferStatus:empty,#restoreStatus:empty{margin:0}
 @media(max-width:345px){.transfer .panel{padding:14px}.save-summary dt{font-size:11px}}
+/* Profile groups share one outline, with the same tap target for links and disclosures. */
+.preferences{border:1px solid var(--line);border-radius:18px;background:var(--glaze);box-shadow:var(--tile-shadow);margin:12px 0}
+.preferences>*+*{border-top:1px solid var(--line)}
+.preferences .pref-link,.preferences summary,.preferences .stat-link{
+ width:100%;display:flex;align-items:center;text-align:left;gap:13px;min-height:53px;margin:0;
+ padding:11px 15px;background:transparent;color:var(--ink);font:550 15px/1.3 DM,system-ui,sans-serif;
+ list-style:none;cursor:pointer;box-shadow:none
+}
+.preferences summary::-webkit-details-marker{display:none}
+.preferences .pref-link,.preferences .stat-link{border-inline:0;border-bottom:0;border-radius:0}
+.preferences .pref-link:first-child,.preferences .stat-link{border-top:0}
+.preferences .mini-icon{width:21px;height:21px;color:var(--accent);margin:0;flex:none}
+.preferences .chevron,.preferences .stat-link>.mini-icon{color:var(--soft);width:16px;height:16px}
+.preferences span{flex:1;min-width:0}
+.preferences summary small{font-size:13px;color:var(--soft);font-weight:400}
+.preferences details{scroll-margin-top:calc(12px + env(safe-area-inset-top))}
+.preferences details[open] summary{color:var(--accent)}
+.preferences details[open] .chevron{transform:rotate(90deg)}
+.preferences .pref-body{margin:0 15px;padding:8px 0 14px;border-top:1px solid var(--line)}
+.preferences summary:focus-visible,.preferences .pref-link:focus-visible{outline:2px solid var(--accent);outline-offset:-4px;border-radius:15px}
+.preferences .stat-link{padding:11px 0;font-weight:650}
+.preferences .stat-link+.stat-link{border-top:1px solid var(--line)}
+.preferences .stat-link small,.preferences .switchrow small{display:block;color:var(--soft);font-weight:400;margin-top:3px}
+.preferences progress{display:block;height:6px;accent-color:var(--accent);width:100%;margin-top:8px}
+.preferences .birth-list button{background:none;box-shadow:none;padding:9px;border:0}
+.preferences .switchrow{min-height:52px;margin:0;padding:10px 0;cursor:pointer}
+.preferences #narrator,.preferences input[type=range]{width:100%;min-width:0}
+.preferences fieldset{border:none;min-width:0;margin:20px 0 8px;padding:0 0 17px;border-bottom:1px solid var(--line)}
+.preferences legend{padding:0;font-size:13px;margin-bottom:8px}
+.preferences .voice-row button{padding-inline:10px}
+.preferences .voices input{width:auto}
+.preferences p{margin:8px 0 4px;color:var(--soft);font-size:14px}
+#languages{display:flex;gap:8px;margin-top:6px}
+#languages button{flex:1;min-height:44px}
+#languages [aria-pressed=true]{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+@media(max-width:360px){.preferences .pref-link,.preferences summary{font-size:14px;padding-inline:12px;gap:10px}.preferences .voices label{font-size:13px;padding-inline:6px}}
+
+/* Keep filtering in reach on a long deck. */
+.identity.vista{min-height:clamp(106px,35cqw,190px);margin-bottom:17px}
+.deck-tools{position:sticky;top:env(safe-area-inset-top);z-index:4;isolation:isolate;padding-top:7px}
+.deck-tools:before{content:'';position:absolute;inset:calc(-1 * env(safe-area-inset-top)) calc(-1 * var(--gutter)) 0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);z-index:-1}
+.deck-tools .filter-strip{padding:8px 0 10px;scroll-padding:6px}
+.deck-tools .filter-strip button{min-height:44px;padding:8px 13px}
+#cardlist,.gallery-card{scroll-margin-top:calc(132px + env(safe-area-inset-top))}
+#journalSearch{padding-left:45px;margin:0;font-size:15px}
+#entries .journal-open[hidden]{display:none}
+#entries .journal-open:first-child{margin-top:14px}
+#entries .journal-open{content-visibility:auto;contain-intrinsic-size:auto 126px}
+[data-room=memory] .backlink{margin:0}

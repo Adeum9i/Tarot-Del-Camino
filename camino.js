@@ -47,14 +47,51 @@ welcome=function(){
  <button class="wide lang" onclick="lang=lang==='en'?'es':'en';welcome()">English / Español</button>
  </div>`)
 };
+// These positions and queries only live in the current window.
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const deckPlace={query:'',suit:0,y:0},journalPlace={query:'',y:0};
+function rememberLists(){
+ if($('#cardsearch'))Object.assign(deckPlace,{
+  query:$('#cardsearch').value,
+  suit:Number($('#suits [aria-pressed=true]').dataset.suit),y:window.scrollY
+ });
+ if($('#journalSearch'))Object.assign(journalPlace,{query:$('#journalSearch').value,y:window.scrollY})
+}
+let currentSpread=null,pausedReading=null;
+window.visitTab=tab=>{
+ rememberLists();
+ if(page==='readMenu'&&document.body.dataset.room==='reading'&&tab!==page){
+  if($('#q')&&currentSpread)pausedReading={mode,picks:currentSpread,intention:$('#q').value,
+   revealed:[...screen.querySelectorAll('.flip')].map(b=>b.disabled),y:window.scrollY};
+  else if($('#entry'))pausedReading={mode,drawn,question,note:$('#entry').value,y:window.scrollY}
+ }
+ const views={home:'',readMenu:'readings',library:'cards',showJournal:'journal',settings:'profile'};
+ const view=views[tab];
+ const path=location.pathname+(view?'?view='+view:'');
+ if(location.pathname+location.search+location.hash!==path)history.replaceState(null,'',path);
+ if(tab==='library')return library(deckPlace.query,deckPlace.suit,page===tab&&$('#cardsearch')?0:deckPlace.y);
+ if(tab==='showJournal')return showJournal(journalPlace.query,page===tab&&$('#journalSearch')?0:journalPlace.y);
+ if(tab==='readMenu'&&pausedReading&&page!==tab){
+  const saved=pausedReading;
+  pausedReading=null;
+  mode=saved.mode;
+  if(saved.picks)pickScreen(saved);
+  else{
+   drawn=saved.drawn;question=saved.question;
+   result();$('#entry').value=saved.note
+  }
+  window.scrollTo(0,saved.y);
+  return
+ }
+ ({home,readMenu,settings})[tab]()
+};
 library=function(query='',suit=0,scroll=0){
  const suits=[['All','Todas'],['Major','Mayores'],['Wands','Bastos'],['Cups','Copas'],['Swords','Espadas'],['Pentacles','Oros']];
  render('library',`${vista(tr('Living Arcana','Arcanos vivientes'),tr('The 78 cards','Las 78 cartas'))}
- <div class="search-field">${ico('search')}<input id="cardsearch" type="search" placeholder="${tr('Search by card or meaning','Busca una carta o significado')}" aria-label="${tr('Search cards','Buscar cartas')}"></div>
- <div class="filter-strip" id="suits">${suits.map((s,i)=>`<button data-suit="${i}">${tr(...s)}</button>`).join('')}</div>
+ <div class="deck-tools"><div class="search-field">${ico('search')}<input id="cardsearch" type="search" placeholder="${tr('Search by card or meaning','Busca una carta o significado')}" aria-label="${tr('Search cards','Buscar cartas')}"></div>
+ <div class="filter-strip" id="suits">${suits.map((s,i)=>`<button data-suit="${i}">${tr(...s)}</button>`).join('')}</div></div>
  <div id="cardlist"></div>`);
  const search=$('#cardsearch');search.value=query;
- const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const fill=()=>{
   $('#suits').querySelectorAll('button').forEach((el,i)=>el.setAttribute('aria-pressed',i===suit));
   const term=fold(search.value.trim());
@@ -64,12 +101,17 @@ library=function(query='',suit=0,scroll=0){
    return `<button class="gallery-card" data-card="${id}">${photo(id)}<strong>${cardName(id)}</strong><small>${tr(c[2],c[3])}</small></button>`
   }).join('')||`<p role="status">${tr('No matching cards','No hay cartas coincidentes')}</p>`
  };
- search.oninput=fill;
- $('#suits').onclick=e=>{const el=e.target.closest('button');if(el){suit=Number(el.dataset.suit);fill()}};
+ const refresh=()=>{
+  fill();
+  const list=$('#cardlist'),tools=$('.deck-tools');
+  if(list.getBoundingClientRect().top<tools.getBoundingClientRect().bottom)list.scrollIntoView({block:'start'})
+ };
+ search.oninput=refresh;
+ $('#suits').onclick=e=>{const el=e.target.closest('button');if(el){suit=Number(el.dataset.suit);refresh()}};
  $('#cardlist').onclick=e=>{
   const el=e.target.closest('button');if(!el)return;
-  const y=window.scrollY;
-  cardDetail(Number(el.dataset.card),()=>library(search.value,suit,y))
+  rememberLists();
+  cardDetail(Number(el.dataset.card),()=>library(deckPlace.query,deckPlace.suit,deckPlace.y))
  };
  fill();
  const active=$('#suits [aria-pressed=true]');
@@ -86,26 +128,39 @@ cardDetail=function(id,back=library){
  <div class="meaning">${eyebrow(tr('Upright','Derecha'))}<p>${tr(r[0],r[1])}</p></div>
  <div class="meaning">${eyebrow(tr('Reversed','Invertida'))}<p>${tr(r[2],r[3])}</p></div>
  <div class="quote">${eyebrow(tr('Reflection','Reflexión'))}<p>${tr(r[4],r[5])}</p></div></div>`);
- $('#deckBack').onclick=()=>back();
+ $('#deckBack').onclick=()=>back===settings?settings('birth'):back();
  readingControl(true)
 };
-showJournal=function(){
+showJournal=function(query='',scroll=0){
  openedJournal=-1;
  const last=latestCrystalDate();
  const total=journal.length;
  const count=total===1?tr('1 saved reading','1 lectura guardada'):total+tr(' saved readings',' lecturas guardadas');
+ const prompt=tr('Search cards, questions or notes','Busca cartas, preguntas o notas');
  render('showJournal',`${vista(tr('Your reflections','Tus reflexiones'),tr('My journal','Mi diario'),line(count))}
- ${total?journal.map((j,i)=>`<button class="routeLink journal-open" onclick="journalDetail(${i})">
+ ${total?`<div class="search-field">${ico('search')}<input type="search" id="journalSearch" aria-label="${prompt}" placeholder="${prompt}" autocomplete="off"></div>
+ <div id="entries">${journal.map((j,i)=>`<button class="routeLink journal-open" onclick="journalDetail(${i})">
  ${bundle(j.drawn)}<span class="copy"><small class="stamp">${dateLabel(j.date)}</small><strong>${tr(...modes[j.mode])}</strong>
  <span class="names">${j.drawn.map(d=>cardName(d.id)).join(' · ')}</span>
  ${j.question?`<span class="intention">${esc(j.question)}</span>`:''}
- ${j.note?`<span class="note-label">${ico('quill')}${tr('Reflection saved','Reflexión guardada')}</span>`:''}</span>${ico('arrow')}</button>`).join(''):
+ ${j.note?`<span class="note-label">${ico('quill')}${tr('Reflection saved','Reflexión guardada')}</span>`:''}</span>${ico('arrow')}</button>`).join('')}</div>
+ <p id="noEntries" role="status" hidden>${tr('No readings match your search.','No hay lecturas que coincidan con tu búsqueda.')}</p>`:
  `<div class="panel blank center">${ico('quill')}<h3>${tr('Your first entry','Tu primera entrada')}</h3>
  <p>${tr('Save a reading to keep the cards, your question and your notes together.','Guarda una lectura para reunir tus cartas, tu pregunta y tus notas.')}</p>
  <button class="wide primary" onclick="readMenu()">${tr('Begin a reading','Iniciar lectura')}</button></div>`}
  ${chapter(tr('Your crystals','Tus cristales'))}
  ${last?routeLink("crystalDetail('"+last+"')",crystalPic(gems[last]),tr(crystals[gems[last]][0],crystals[gems[last]][1]),dateLabel(last)):''}
- ${rowAction('collection()','collection',tr('Crystal collection','Colección de cristales'),tr('See your discoveries','Ver tus descubrimientos'))}`)
+ ${rowAction('collection()','collection',tr('Crystal collection','Colección de cristales'),tr('See your discoveries','Ver tus descubrimientos'))}`);
+ if(!total)return;
+ const search=$('#journalSearch'),entries=[...$('#entries').children];
+ const terms=journal.map(j=>fold([j.date,dateLabel(j.date),...modes[j.mode],j.question,j.note,...j.drawn.map(d=>cards[d.id].slice(0,2).join(' '))].join(' ')));
+ search.value=query;
+ search.oninput=()=>{
+  const term=fold(search.value.trim());
+  entries.forEach((el,i)=>el.hidden=!terms[i].includes(term));
+  $('#noEntries').hidden=entries.some(el=>!el.hidden)
+ };
+ search.oninput();window.scrollTo(0,scroll)
 };
 collection=function(){
  const dates=Object.keys(gems).sort().reverse();
@@ -117,22 +172,119 @@ collection=function(){
  <button class="wide primary" onclick="geode()">${tr('Daily Geode','Geoda del día')}</button>`);
  document.body.dataset.room='gems'
 };
-window.profilePage=function(){
+// The five main tabs stay fixed. Group secondary controls inside Profile.
+Object.assign(icons, {
+ audio: '<path d="M3 10h3l5-5v14l-5-5H3zM15 8q4 4 0 8M18 5q7 7 0 14"/>',
+ globe: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/>',
+ privacy: '<path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM8 12l3 3 5-6"/>',
+ award: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 2v5m-5 1h10"/>'
+});
+const prefTitle=(icon,title,hint='')=>`${ico(icon)}<span>${title}</span>${hint?`<small>${hint}</small>`:''}${ico('arrow','mini-icon chevron')}`;
+const pref=(key,icon,title,body,hint='')=>`<details id="pref-${key}"><summary>${prefTitle(icon,title,hint)}</summary><div class="pref-body">${body}</div></details>`;
+const prefLink=(action,icon,title)=>`<button class="pref-link" onclick="${action}">${prefTitle(icon,title)}</button>`;
+const toggleRow=(id,title,on,info='')=>`<label class="switchrow"><span>${title}${info?`<small>${info}</small>`:''}</span><input id="${id}" type="checkbox" ${on?'checked':''}></label>`;
+
+function achievements(){
+ const countIds=key=>Object.keys(load(key,{})).length;
+ const learned=new Set(load('caminoQuizJournalV1',[]).filter(x=>x.ok).map(x=>x.id)).size;
+ const entries=[
+  ['pathGame','El Camino Místico',load('caminoKeepsakes',[]).length,11,tr('treasures','tesoros')],
+  ['matchGame','Crystal Match',countIds('caminoQuestStars'),18,tr('levels won','niveles ganados')],
+  ['quizGame','Tarot Master',learned,78,tr('cards learned','cartas aprendidas')],
+  ['puzzleGame',tr('Tarot Jigsaw','Rompecabezas'),countIds('caminoRestored'),66,tr('puzzles solved','puzles resueltos')]
+ ];
+ return entries.map(([fn,title,n,total,unit])=>`<button class="stat-link" onclick="${fn}()"><span>${title}<small>${n} / ${total} ${unit}</small><progress value="${n}" max="${total}" aria-label="${title}"></progress></span>${ico('arrow')}</button>`).join('');
+}
+function audioPreferences(){
+ return `${toggleRow('narration',tr('Narration','Narración'),voiceOn,tr('Read tarot, horoscopes and crystals aloud','Leer en voz alta las cartas, el horóscopo y los cristales'))}
+ ${window.speechSynthesis?`<label for="narrator">${tr('Tarot voice on this device','Voz del dispositivo para el tarot')}</label><select id="narrator"></select>
+ <label for="voice-speed">${tr('Reading speed','Velocidad de lectura')} · <output id="rate-value">${narrationRate()}×</output></label>
+ <input id="voice-speed" type="range" min="0.75" max="1.25" step="0.05" value="${narrationRate()}">
+ <div class="voice-row"><button id="previewTarot">${tr('Test tarot voice','Probar voz del tarot')}</button><button id="stopPreview">${tr('Stop','Detener')}</button></div>`:`<p class="muted">${tr('This browser has no tarot voice.','Este navegador no ofrece una voz para el tarot.')}</p>`}
+ <fieldset><legend>${tr('Recorded voice for horoscopes and crystals','Voz grabada para horóscopos y cristales')}</legend>
+ <div class="voices" id="story-voices">${tr(['Charlotte','Connor'],['Violeta','Diego']).map(n=>`<label><input type="radio" name="story" value="${n}" ${n===name()?'checked':''}> ${n}</label>`).join('')}</div>
+ <div class="voice-row"><button class="voice-test">${tr('Test recording','Probar grabación')}</button><button class="voice-stop">${tr('Stop','Detener')}</button></div></fieldset>
+ ${toggleRow('geodeSound',tr('Geode sound','Sonido de geoda'),sound)}
+ ${toggleRow('music',tr('Ambient music','Música ambiental'),musicEnabled)}
+ <label for="volume">${tr('Music volume','Volumen de música')} · <output id="music-value">${musicVolume}%</output></label>
+ <input id="volume" type="range" min="0" max="100" value="${musicVolume}">`
+}
+function profilePage(){
  const z=zodiac(),a=astro[z%12],total=life();
  const birth=total>21?total%10+Math.floor(total/10):total;
  const ids=[birth,...(birth>9?[birth%10+Math.floor(birth/10)]:[])].filter(i=>i>=1&&i<=21);
  const facts=[[tr('Element','Elemento'),tr(a[0],a[1])],[tr('Ruling planet','Planeta regente'),tr(a[2],a[3])],[tr('Life path','Camino de vida'),total]];
+ const birthCards=`<div class="birth-list">${ids.map(id=>`<button onclick="cardDetail(${id},settings)">${photo(id)}<span><strong>${cardName(id)}</strong><small>${tr(cards[id][2],cards[id][3])}</small></span>${ico('arrow')}</button>`).join('')}</div>
+ <p class="muted">${tr('These cards come from your life path number. Other tarot traditions may use a different method.','Estas cartas se basan en tu número de camino de vida. Otras tradiciones pueden usar otro método.')}</p>`;
+ const appearance=`<button class="stat-link" onclick="draft={...profile};chooseTheme()"><span>${tr('Change theme','Cambiar tema')}<small>${tr(...themes[profile.theme||0].slice(0,2))}</small></span>${ico('arrow')}</button>
+ ${toggleRow('motion',tr('Living motion','Movimiento vivo'),motionOn,tr('Card and geode effects','Efectos de cartas y geodas'))}`;
+ const language=`<div id="languages">${[['en','English'],['es','Español']].map(([key,label])=>`<button lang="${key}" aria-pressed="${key===lang}">${label}</button>`).join('')}</div>`;
+ const help=`<p>${tr('Your journal and games are saved on this device. Anyone using this browser or app can switch between its journeys.','Tu diario y tus juegos se guardan en este dispositivo. Quien use este navegador o app puede cambiar entre los caminos guardados.')}</p>
+ <p>${tr('Use Back up & restore before switching browsers, installing the Home Screen app or clearing website data. Back up each journey separately and keep the files private.','Usa Copia y restauración antes de cambiar de navegador, instalar la app o borrar datos. Guarda una copia privada de cada camino.')}</p>
+ <p>${tr('Tap the question mark in a game for instructions. Some voices need an internet connection.','Toca el signo de interrogación en un juego para ver las instrucciones. Algunas voces necesitan conexión a internet.')}</p>`;
  return `<div class="vista identity">${zodiacArt(z)}<div>${eyebrow(tr('Spiritual profile','Perfil espiritual'))}
  <h2>${esc(profile.name)}</h2>${line(signName()+' · '+dateLabel(profile.dob))}</div></div>
  <div class="lucky profile-facts">${facts.map(([k,v])=>`<div><small>${k}</small><h3>${v}</h3></div>`).join('')}</div>
- ${rowAction('openBackup()','backup',tr('Back up & restore','Copia y restauración'),tr('Move your progress to the Home Screen or a new phone','Lleva tu progreso a la pantalla de inicio o a otro teléfono'))}
- ${chapter(tr('Your birth cards','Tus cartas natales'))}
- <div class="birth-list">${ids.map(id=>`<button onclick="cardDetail(${id},settings)">${photo(id)}<span><strong>${cardName(id)}</strong><small>${tr(cards[id][2],cards[id][3])}</small></span>${ico('arrow')}</button>`).join('')}</div>
- <p class="muted">${tr('These cards come from your life path number. Other tarot traditions may use a different method.','Estas cartas se basan en tu número de camino de vida. Otras tradiciones pueden usar otro método.')}</p>
- ${chapter(tr('Preferences','Preferencias'))}
- ${rowAction('editProfile()','settings',tr('Edit profile & language','Editar perfil e idioma'),tr('Name, birthday and language','Nombre, fecha de nacimiento e idioma'))}
- ${rowAction('draft={...profile};chooseTheme()','spark',tr('Change theme','Cambiar tema'),tr(...themes[profile.theme||0].slice(0,2)))}
- <div class="panel settings-row"><b>${tr('Geode sound','Sonido de geoda')}</b><button id="geodeSound" aria-pressed="${sound}">${sound?tr('On','Sí'):tr('Off','No')}</button></div>`
+ <div class="preferences">
+ ${prefLink('editProfile()','settings',tr('My information','Mis datos'))}
+ ${pref('birth','library',tr('My birth cards','Mis cartas natales'),birthCards)}
+ ${pref('games','award',tr('Achievements & treasures','Logros y tesoros'),achievements())}
+ </div><div class="preferences">
+ ${pref('sound','audio',tr('Voice & music','Voz y música'),audioPreferences())}
+ ${pref('look','spark',tr('Appearance','Apariencia'),appearance)}
+ ${pref('language','globe',tr('Language','Idioma'),language,tr('English','Español'))}
+ </div><div class="preferences">
+ ${prefLink('openBackup()','backup',tr('Back up & restore','Copia y restauración'))}
+ ${pref('privacy','privacy',tr('Privacy & help','Privacidad y ayuda'),help)}
+ </div>`
+}
+settings=function(section=''){
+ render('settings',profilePage());
+ const sections=[...screen.querySelectorAll('.preferences details')];
+ for(const current of sections){
+  current.ontoggle=()=>{
+   if(!current.open){if(current.id==='pref-sound')stopSpeech();return}
+   for(const other of sections)if(other!==current)other.open=false;
+   const top=current.getBoundingClientRect().top;
+   if(top<0||top>window.innerHeight*.44)current.scrollIntoView({block:'start'})
+  }
+ }
+ const selected=sections.find(el=>el.id==='pref-'+section);
+ if(selected)selected.open=true;
+ $('#languages').onclick=e=>{
+  const next=e.target.closest('button')?.lang;
+  if(!next||next===lang)return;
+  lang=next;profile.lang=lang;save('caminoProfile',profile);
+  settings('language');
+  $('#languages [aria-pressed=true]').focus({preventScroll:true});
+ };
+ $('#geodeSound').onchange=e=>{sound=e.target.checked;save('caminoSound',sound)};
+ $('#narration').onchange=e=>{voiceOn=e.target.checked;save('caminoVoice',voiceOn);if(!voiceOn)stopSpeech()};
+ $('#motion').onchange=e=>{motionOn=e.target.checked;save('caminoMotion',motionOn);applyMotion()};
+ $('#music').onchange=e=>{
+  musicEnabled=e.target.checked;save('caminoMusic',musicEnabled);
+  if(musicEnabled)ambientUnlock();else ambientStop()
+ };
+ $('#volume').oninput=e=>{
+  musicVolume=Number(e.target.value);save('caminoMusicVolume',musicVolume);
+  $('#music-value').textContent=musicVolume+'%';
+  if(musicBus)musicBus.gain.setTargetAtTime(musicVolume/100,musicContext.currentTime,.1)
+ };
+ const menu=$('#narrator'),test=screen.querySelector('.voice-test');
+ if(menu){
+  fillNarrators();
+  const preview=()=>speakText(tr('A new path opens before you.','Se abre un nuevo camino ante ti.'),true);
+  menu.onchange=()=>{save('caminoNarrator-'+lang,menu.value);preview()};
+  $('#voice-speed').oninput=e=>{
+   stopSpeech();save('caminoRate-'+lang,Number(e.target.value));
+   $('#rate-value').textContent=e.target.value+'×'
+  };
+  $('#previewTarot').onclick=preview;
+  $('#stopPreview').onclick=()=>stopSpeech()
+ }
+ $('#story-voices').onchange=e=>{save('reader-'+lang,e.target.value);test.click()};
+ test.onclick=()=>play([''],tr('At dusk, a single star appeared above the hills.','Al anochecer, una estrella apareció sobre las colinas.'));
+ screen.querySelector('.voice-stop').onclick=()=>stopSpeech()
 };
 const oldEdit=editProfile;
 editProfile=function(fresh=false){
@@ -152,16 +304,22 @@ editProfile=function(fresh=false){
    el.previousElementSibling.htmlFor=el.id
  }
  const submit=form.querySelector('button');submit.classList.add('wide');
+ if(profile&&!fresh)submit.textContent=tr('Save changes','Guardar cambios');
  form.insertAdjacentHTML('afterend',`<button class="wide" onclick="${fresh?'chooseJourney':profile?'settings':'welcome'}()">${tr('Back','Volver')}</button>`)
 };
 chooseTheme=function(){
  const fresh=$('#pf')?.dataset.fresh==='true';
+ if(profile&&$('#pf')&&!fresh){
+  profile=draft;
+  save('caminoProfile',profile);
+  return settings()
+ }
  if(fresh)draft.theme=0;
  render('settings',`${vista(tr('Make it yours','Hazlo tuyo'),tr('Choose your realm','Elige tu reino'))}
  <div class="grid worlds">${themes.map((theme,i)=>`<button class="theme-tile realm-${i}" style="--base:${palettes[i][0]};--label:${palettes[i][1]}" onclick="${fresh?'saveNewJourney':'finish'}(${i})">
  <span class="swatches">${palettes[i].slice(0,3).map(c=>`<i style="background:${c}"></i>`).join('')}</span><strong>${tr(theme[0],theme[1])}</strong>${draft.theme===i?ico('check'):''}</button>`).join('')}</div>
  <p class="muted">${tr('You can change your theme anytime.','Puedes cambiar tu tema cuando quieras.')}</p>
- ${fresh?`<button class="wide" onclick="chooseJourney()">${tr('Cancel','Cancelar')}</button>`:''}`)
+ ${fresh||profile?`<button class="wide" onclick="${fresh?'chooseJourney()':"settings('look')"}">${tr('Cancel','Cancelar')}</button>`:''}`)
  if(fresh)$('#nav').replaceChildren();
 };
 
@@ -202,6 +360,7 @@ function synthesis(){
  return tr(...lines[mode])
 }
 readMenu=function(){
+ pausedReading=null;
  const spreadsList=[
  [6,[0],tr('One card for a moment of clarity','Una carta para aclarar tus ideas')],
  [3,[1,7],tr('Situation, challenge, opportunity','Situación, reto, oportunidad')],
@@ -219,19 +378,21 @@ readMenu=function(){
  <small>${description}</small></span>${ico('arrow')}</button>`
  }).join('')}`)
 };
-pickScreen=function(){
+pickScreen=function(saved=null){
+ pausedReading=null;
  const positions=roles(mode),count=positions.length;
- const picks=pool.slice(0,count).map(id=>({id,rev:Math.random()<.3}));
+ const picks=saved?.picks||pool.slice(0,count).map(id=>({id,rev:Math.random()<.3}));
  render('readMenu',`${vista(tr("Your reading","Tu lectura"),tr(...modes[mode]),"","compact")}<label for="q">${tr('Your intention (optional)','Tu intención (opcional)')}</label><input id="q" maxlength="300"><div class="row spread${mode}">${picks.map((d,i)=>`<div><small>${count===1?'':mode===7?i+1:positions[i]}</small><button class="flip" aria-label="${tr('Flip','Voltear')} ${positions[i]}"><span>${cardArt()}</span><span></span></button></div>`).join('')}</div>
  <button id="all" class="primary">${count===1?tr('Flip card','Voltear carta'):tr('Reveal all','Revelar todas')}</button>
  <button onclick="readMenu()">${tr('Readings','Lecturas')}</button><div id="summary">${mode===7?positions.map((t,i)=>`<div>${i+1}. ${t}</div>`).join(''):''}</div>`);
  document.body.dataset.room='reading';const buttons=[...screen.querySelectorAll('.flip')],all=$('#all'),summary=$('#summary');
+ currentSpread=picks;
  let finished=0;
- function flip(i,delay=0){
+ function flip(i,delay=0,restored=false){
  const el=buttons[i],d=picks[i];if(el.disabled)return;
  el.disabled=true;el.lastElementChild.innerHTML=cardArt(d.id);
  if(d.rev)el.lastElementChild.querySelector('svg').style.transform='rotate(180deg)';
- el.style.transition=animate()?'transform .74s ease-in-out '+delay+'ms':'none';el.classList.add('turned');
+ el.style.transition=!restored&&animate()?'transform .74s ease-in-out '+delay+'ms':'none';el.classList.add('turned');
  setTimeout(()=>{
  if(!el.isConnected||++finished<count)return;
  drawn=picks;question=$('#q').value;
@@ -240,10 +401,14 @@ pickScreen=function(){
  result();screen.querySelector('article')?.before(row);
  screen.querySelectorAll('article .face').forEach(e=>e.hidden=true);
  row.querySelectorAll('button').forEach((b,j)=>{b.disabled=false;b.onclick=()=>screen.querySelectorAll('article')[j].scrollIntoView({block:'start'})});
- },animate()?delay+810:0)
+ },!restored&&animate()?delay+810:0)
  }
  buttons.forEach((b,i)=>b.onclick=()=>flip(i));
- all.onclick=()=>buttons.forEach((_,i)=>flip(i,370*i))
+ all.onclick=()=>buttons.forEach((_,i)=>flip(i,370*i));
+ if(saved){
+  $('#q').value=saved.intention;
+  saved.revealed.forEach((up,i)=>{if(up)flip(i,0,true)})
+ }
 };
 let player;
 const cancel=stopSpeech;
@@ -292,32 +457,6 @@ function readingControl(detail=false){
  };
 }
 window.addEventListener('pagehide',()=>stopSpeech());
-const oldPrefs=settings;
-settings=function(){
- oldPrefs();
- const toggle=$('#geodeSound');
- toggle.onclick=()=>{sound=!sound;save('caminoSound',sound);toggle.textContent=sound?tr('On','Sí'):tr('Off','No');toggle.setAttribute('aria-pressed',sound)};
- screen.insertAdjacentHTML('beforeend',`<p class="muted device">${tr('Your data is saved here. Use Back up & restore before switching browsers, installing the app or clearing website data.','Tus datos se guardan aquí. Usa Copia y restauración antes de cambiar de navegador, instalar la app o borrar datos.')}</p>`);
- const menu=$('#narrator'),test=screen.querySelector('.voice-test');
- const box=document.createElement('div');
- box.className='voices';
- box.id='story-voices';box.setAttribute('role','radiogroup');box.setAttribute('aria-label',tr('Recorded voice for horoscopes and crystals','Voz grabada para horóscopos y cristales'));
-
- box.innerHTML=tr(['Charlotte','Connor'],['Violeta','Diego']).map(n=>`<label><input style="width:auto" type="radio" name="story" value="${n}" ${n===name()?'checked':''}> ${n}</label>`).join('');
- if(menu){
-  const preview=()=>speakText(tr('A new path opens before you.','Un nuevo camino se abre ante ti.'),true);
-  menu.onchange=()=>{save('caminoNarrator-'+lang,menu.value);preview()};
-  test.parentNode.insertAdjacentHTML('beforebegin',`<div class="voice-row"><button id="previewTarot">${tr('Test tarot voice','Probar voz del tarot')}</button><button id="stopPreview">${tr('Stop','Detener')}</button></div>`);
-  $('#previewTarot').onclick=preview;
-  $('#stopPreview').onclick=()=>stopSpeech()
- }
- test.textContent=tr('Test recording','Probar grabación');
- test.parentNode.before(box);
- box.insertAdjacentHTML('beforebegin',`<label>${tr('Recorded voice for horoscopes and crystals','Voz grabada para horóscopos y cristales')}</label>`);
- for(const el of screen.querySelectorAll('.switchrow input[type=checkbox]'))el.setAttribute('aria-label',el.closest('.switchrow').querySelector('b,span').textContent);
- box.onchange=e=>{save('reader-'+lang,e.target.value);test.click()};
- test.onclick=()=>play([''],tr('At dusk, a single star appeared above the hills.','Al anochecer, una estrella apareció sobre las colinas.'))
-};
 const oldSky=horoscope;
 horoscope=function(){
  oldSky();document.body.dataset.room='sky';const z=zodiac()%12,i=hashText(dateKey()+'|'+z)%dailyThemes.length;
@@ -335,9 +474,20 @@ result=function(){
  if(saveButton)saveButton.insertAdjacentHTML('beforebegin',`<div id="reflection" class="panel"><label for="entry">${questionFor()}</label><textarea rows="4" maxlength="2000" id="entry"></textarea></div>`)
 };
 const journalView=journalDetail;
-journalDetail=function(i){journalView(i);document.body.dataset.room='memory';$('#reflection')?.remove();const label=screen.querySelector('label[for=note]');if(label)label.textContent=questionFor()};
+journalDetail=function(i){
+ rememberLists();
+ journalView(i);
+ const back=()=>showJournal(journalPlace.query,journalPlace.y);
+ const link=document.createElement('button');
+ link.className='backlink';link.textContent='‹ '+tr('Journal','Diario');
+ screen.prepend(link);
+ link.onclick=back;
+ const bottom=screen.querySelector('button[onclick="showJournal()"]');
+ if(bottom)bottom.onclick=back;
+ document.body.dataset.room='memory';$('#reflection')?.remove();const label=screen.querySelector('label[for=note]');if(label)label.textContent=questionFor()};
 const saveResult=storeReading;
 storeReading=function(){
+ pausedReading=null;
  const note=$('#entry')?.value||'';saveResult();
  const j=journal.find(x=>x.date===dateKey()&&x.mode===mode&&x.question===question&&JSON.stringify(x.drawn)===JSON.stringify(drawn));
  if(j&&note.trim()){j.note=j.note&&j.note!==note?j.note+'\n'+note:note;save('caminoJournal',journal);showJournal()}
@@ -350,7 +500,7 @@ function displayGem(id){
  let seed=82;const rand=()=> (seed=seed*16807%2147483647)/2147483647;
  const point=(a,r,z)=>[Math.cos(a)*r,Math.sin(a)*r*.92,z];
  function tri(a,b,d,h,s,l){faces.push({v:[a,b,d],h,s,l:l+rand()*11})}
- const texture=new Image();texture.src=id?isolated[id]:'amethyst.png';
+ const texture=new Image();texture.src=id?isolated[id]:'media/amethyst.webp';
  let outline=[["3", "63"], ["11", "47"], ["17", "34"], ["25", "29"], ["30", "23"], ["36", "21"], ["40", "14"], ["54", "9"], ["62", "2"], ["69", "4"], ["83", "21"], ["85", "31"], ["98", "46"], ["96", "63"], ["88", "75"], ["80", "91"], ["60", "96"], ["40", "98"], ["22", "94"], ["10", "91"], ["5", "82"]].map(([x,y])=>[(x-50)/50,(y-50)*.01657]);
  function buildShell(){let prev;
  for(const [r,z] of [[0,-.86],[.4,-.79],[.72,-.61],[.92,-.35],[1,0]]){

@@ -343,7 +343,7 @@ small {
 .gem {
   display: block;
   aspect-ratio: 1;
-  background: url(../jewels.png) no-repeat;
+  background: url(../media/jewels.webp) no-repeat;
   background-size: 300%;
   pointer-events: none;
   flex: none;
