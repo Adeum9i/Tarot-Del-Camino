@@ -14,6 +14,7 @@ home=function(){
  ${row('readMenu',tr('Begin a reading','Iniciar lectura'),'✧')}
  ${row('collection',tr('Crystal collection','Colección de cristales'),'◇')}
  <h3 id="games">${tr('Mystic Games','Juegos Místicos')}</h3>
+ ${row('pathGame','El Camino Místico','<i style="width:44px;height:44px;background:url(el-camino.webp) center 18%/150%"></i>')}
  ${row('matchGame','Crystal Match','<i style="width:36px;height:36px;background:url(jewels.png) 0 0/300%"></i>')}
  ${row('quizGame','Tarot Master',cardArt())}
  <h3>${tr('Personal','Personal')}</h3>
@@ -22,6 +23,7 @@ home=function(){
  document.body.classList.add('landing')
 };
 const gameLink=game=>location.href='games.html?lang='+encodeURIComponent(lang)+'#'+game;
+window.pathGame=()=>gameLink('path');
 window.matchGame=()=>gameLink('match');
 window.quizGame=()=>gameLink('quiz');
 window.dailyFlip=()=>start(0);

@@ -1,89 +1,34 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystic Games</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#412750,#151020 65%);color:#e6cc98;font:16px system-ui;min-height:100vh}main{max-width:540px;margin:auto;padding:20px}h1,h2{font-family:Georgia;font-weight:normal;text-align:center}p{color:#d0c2df}button,a{font:inherit;color:inherit;cursor:pointer}button{background:#30203e;border:1px solid #796344;border-radius:12px;padding:12px}button:focus-visible{outline:2px solid gold}.wide{display:block;width:100%;margin:9px 0}.gold{background:#c9a568;color:#21152a;font-weight:bold}.panel{border:1px solid #796344;border-radius:20px;padding:18px;margin:16px 0;background:#251a36}.art{text-align:center;font-size:60px;background:radial-gradient(#694c83,transparent);padding:20px}.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;touch-action:none}.board button{padding:2px;aspect-ratio:1;min-width:0;border-color:#ffffff22;border-radius:8px}.board svg{width:100%;height:100%;display:block}.board .selected{outline:2px solid #ffdf85}.stats{display:flex;justify-content:space-between;gap:8px;font-size:14px}.correct{background:#285943}.wrong{background:#702d42}.spark{animation:flash .3s}@keyframes flash{50%{filter:brightness(2)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
-body{background:radial-gradient(ellipse at 50% 0,#50366c 0,transparent 45%),radial-gradient(ellipse at 0 80%,#163d39,transparent 50%),#100e20;background-attachment:fixed}.panel{background:linear-gradient(145deg,#352744,#171727);border-color:#b99b6866;box-shadow:0 12px 35px #0006}.art{background:radial-gradient(ellipse,#71539b66,transparent 70%);border-radius:16px}.board{gap:4px;padding:7px;background:#100d20;border:1px solid #b99b6877;border-radius:15px}.board button{background:radial-gradient(ellipse at 50% 20%,#544267,#211b35);padding:2px;touch-action:none;transition:filter .15s,transform .15s}.board .selected{outline:2px solid #ffe6a2;filter:brightness(1.5);transform:scale(.94)}.board .clearing{animation:burst .24s forwards}.board .falling{animation:fall .22s ease-out}@keyframes burst{to{opacity:0;transform:scale(1.3);filter:brightness(3)}}@keyframes fall{from{transform:translateY(-12px);opacity:.3}}.gold{background:linear-gradient(135deg,#f4df9c,#ad8050)}.art svg{filter:drop-shadow(0 0 10px #c7a5ff66)}.music{float:right;margin-right:7px;font-size:13px}.board button svg{pointer-events:none}.stats{padding:12px 8px;background:#211a34;border-radius:12px}h1{letter-spacing:1px;text-shadow:0 0 20px #c8a5ff77}
-.jewel{display:block;width:100%;aspect-ratio:1;background:url(jewels.png) no-repeat;background-size:300%;pointer-events:none}
-.art .jewel{display:inline-block;width:26%;vertical-align:middle;filter:drop-shadow(0 4px 6px #130722)}
-.board button{padding:1px;background:linear-gradient(#43345466,#17102599);border:1px solid #dfc5ff19}
-#game{clear:both;padding-top:6px}
- .journal-entry{display:grid;grid-template-columns:minmax(75px,105px) minmax(0,1fr);gap:14px;align-items:start}.journal-entry h3{margin:6px 0;font-family:Georgia}.journal-entry p{font-size:14px;margin:8px 0}.journal-card{padding:0;background:none;border:0;width:100%}.journal-card svg,.journal-large svg{display:block;width:100%;height:auto}.reversed svg{transform:rotate(180deg)}.journal-ok{color:#8dc9a5}.journal-wrong{color:#e99a9a}.journal-dialog{background:#21172e;color:#e6cc98;border:1px solid #b99b68;border-radius:16px;width:min(85vw,360px)}.journal-dialog::backdrop{background:#000b}
-.tarot-cover{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  padding:10% 0;
-  background:radial-gradient(ellipse,#8060a477,transparent 72%);
-  isolation:isolate;
-}
-.cover-card{
-  width:27%;
-  max-width:110px;
-  aspect-ratio:2/3;
-  padding:0.7%;
-  display:grid;
-  grid-template-rows:minmax(0,1fr) 14%;
-  border:1px solid #d8b77a;
-  border-radius:7%;
-  background:#17101a;
-  box-shadow:0 8px 18px #0009;
-  container-type:inline-size;
-}
-.cover-card img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  border-radius:5% 5% 0 0;
-  border-bottom:1px solid #d8b77a;
-}
-.cover-card span{align-self:center;font:10cqw Georgia,serif;color:#f4dfb3;white-space:nowrap}
-.cover-card:first-child{transform:translateX(8%) rotate(-14deg)}
-.cover-card:nth-child(2){transform:translateY(-7%);z-index:1}
-.cover-card:last-child{transform:translateX(-8%) rotate(14deg)}
-</style></head><body><main><a href="index.html" id="home">← Home</a><button style="float:right" id="language">ES</button><button class="music" id="music" aria-pressed="false">♫ Music</button><section id="game"></section></main><script>
-const $=s=>document.querySelector(s), root=$('#game');function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}let lang=new URLSearchParams(location.search).get('lang')||read('caminoProfile',{})?.lang||'en';const t=(a,b)=>lang==='es'?b:a;let page='menu';function labels(){document.documentElement.lang=lang;$('#home').textContent=t('← Home','← Inicio');$('#language').textContent=t('ES','EN')}$('#language').onclick=()=>{lang=t('es','en');labels();show();musicLabel()};
-function coverCard(id,file){
-  return `<div class="cover-card"><img src="cards/${file}.webp" alt=""><span>${t(deck[id][0],deck[id][1])}</span></div>`
-}
-function menu(){page='menu';show()}function show(){labels();if(page==='match')return draw();if(page==='quiz')return quizDraw();if(page==='journal')return journalDraw();root.innerHTML=`<h1>✧ ${t('Mystic Games','Juegos Místicos')} ✧</h1><p style="text-align:center">${t('Play, discover and expand your wisdom.','Juega, descubre y amplía tu sabiduría.')}</p><div class="panel"><div class="art">${gem(0)} ${gem(2)} ${gem(4)}</div><h2>Crystal Match</h2><p>${t('Match crystals and unlock new levels.','Combina cristales y desbloquea niveles.')}</p><button class="wide gold" onclick="startMatch()">${t('Play game','Jugar')}</button></div><div class="panel">
-<div class="art tarot-cover" aria-hidden="true">
-  ${coverCard(17,'star')}
-  ${coverCard(2,'high-priestess')}
-  ${coverCard(19,'sun')}
-</div>
-<h2>Tarot Master</h2><p>${t('Learn the meanings of all 78 cards.','Aprende los significados de las 78 cartas.')}</p>${[0,1,2].map((n)=>`<button class="wide" onclick="startQuiz(${n})">${[t('Beginner','Principiante'),t('Intermediate','Intermedio'),t('Expert','Experto')][n]}</button>`).join('')}<button class="wide gold" onclick="journal()">${t('Tarot Master Journal','Diario de Tarot Master')}</button></div>`}const colors=['#b875ff','#ff91b8','#ffcf65','#64dfad','#68c8ff','#b0a8cf'];function gem(n){
- return `<span aria-hidden="true" class="jewel" style="background-position:${n%3*50}% ${Math.floor(n/3)*50}%"></span>`
-}
-let board=[],score=0,selected=-1,msg='';const rand=()=>Math.floor(Math.random()*6);function matches(b){let m=new Set;for(let r=0;r<8;r++)for(let c=0;c<8;c++){let i=r*8+c;if(c<6&&b[i]===b[i+1]&&b[i]===b[i+2]){let j=c;while(j<8&&b[r*8+j]===b[i])m.add(r*8+j++)}if(r<6&&b[i]===b[i+8]&&b[i]===b[i+16]){let j=r;while(j<8&&b[j*8+c]===b[i])m.add(j++*8+c)}}return m}function adjacent(a,b){return Math.abs(a%8-b%8)+Math.abs((a/8|0)-(b/8|0))===1}function swap(b,a,c){[b[a],b[c]]=[b[c],b[a]]}function playable(b){for(let a=0;a<64;a++)for(let c of [a+1,a+8])if(c<64&&adjacent(a,c)){swap(b,a,c);let ok=matches(b).size;swap(b,a,c);if(ok)return true}return false}function fresh(){do{board=[];for(let i=0;i<64;i++){let n;do{n=rand()}while((i%8>1&&board[i-1]===n&&board[i-2]===n)||(i>=16&&board[i-8]===n&&board[i-16]===n));board.push(n)}}while(!playable(board))}function startMatch(){if(busy)return;page='match';let s=read('caminoMatchV1',null);score=s?.score||0;board=s?.board||[];if(board.length!==64||matches(board).size||!playable(board))fresh();selected=-1;msg='';draw()}function draw(){root.innerHTML=`<button onclick="menu()">← ${t('Games','Juegos')}</button><h1>Crystal Match</h1><div class="stats"><span>${t('Score','Puntos')}: ${score}</span><span>${t('Level','Nivel')}: ${1+Math.floor(score/300)}</span><span>${t('Best','Récord')}: ${read('caminoMatchBest',0)}</span></div><p>${t('Tap two neighboring crystals or swipe to match three.','Toca dos cristales vecinos o desliza para combinar tres.')}</p><div class="board">${board.map((n,i)=>`<button data-i="${i}" class="${selected===i?'selected':''}" aria-label="${['Amethyst','Rose quartz','Citrine','Emerald','Aquamarine','Moonstone'][n]} ${i+1}">${gem(n)}</button>`).join('')}</div><p aria-live="polite">${msg}</p><button class="wide" onclick="if(!busy){fresh();selected=-1;persist();draw()}">${t('Shuffle board','Mezclar tablero')}</button>`;const grid=root.querySelector('.board');let start=null,ignoreClick=0;function pick(i){if(busy)return;if(selected>=0&&adjacent(selected,i))return move(selected,i);selected=selected===i?-1:i;grid.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('selected',j===selected));}grid.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b&&Date.now()>ignoreClick)pick(+b.dataset.i)});grid.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-i]');if(!b||busy)return;start=[+b.dataset.i,e.clientX,e.clientY];try{grid.setPointerCapture(e.pointerId)}catch{}});grid.addEventListener('pointerup',e=>{if(!start)return;let [i,x,y]=start;start=null;let dx=e.clientX-x,dy=e.clientY-y;ignoreClick=Date.now()+400;if(Math.max(Math.abs(dx),Math.abs(dy))>14){let j=i+(Math.abs(dx)>Math.abs(dy)?Math.sign(dx):8*Math.sign(dy));if(j>=0&&j<64&&adjacent(i,j))move(i,j)}else pick(i)});grid.addEventListener('pointercancel',()=>start=null);}function persist(){save('caminoMatchV1',{board,score});save('caminoMatchBest',Math.max(score,read('caminoMatchBest',0)))}let busy=false;const wait=ms=>new Promise(r=>setTimeout(r,ms));async function move(a,b){if(busy||!adjacent(a,b))return;busy=true;swap(board,a,b);selected=-1;draw();let m=matches(board);await wait(120);if(!m.size){swap(board,a,b);msg=t('Try another pair — make a line of three.','Prueba otro par: forma una línea de tres.');busy=false;if(page==='match')draw();return}let gain=0,round=0;while(m.size&&round++<100){gain+=m.size*10*round;if(m.size>=4){let first=[...m][0];for(let c=0;c<8;c++)m.add((first/8|0)*8+c)}if(page==='match'){for(const i of m)root.querySelector(`[data-i="${i}"]`)?.classList.add('clearing');}chime();await wait(240);for(let c=0;c<8;c++){let keep=[];for(let r=7;r>=0;r--)if(!m.has(r*8+c))keep.push(board[r*8+c]);while(keep.length<8)keep.push(rand());for(let r=7;r>=0;r--)board[r*8+c]=keep[7-r]}if(page==='match'){draw();root.querySelectorAll('.board button').forEach(b=>b.classList.add('falling'))}await wait(220);m=matches(board)}score+=gain;if(m.size||!playable(board))fresh();msg='✦ +'+gain;persist();busy=false;if(page==='match')draw()}
-const major=`The Fool|El Loco|New beginnings|Nuevos comienzos|Recklessness|Imprudencia
-The Magician|El Mago|Resourcefulness|Recursos|Manipulation|Manipulación
-The High Priestess|La Sacerdotisa|Intuition|Intuición|Ignoring intuition|Ignorar la intuición
-The Empress|La Emperatriz|Nurturing|Cuidado|Neglect|Descuido
-The Emperor|El Emperador|Structure|Estructura|Rigidity|Rigidez
-The Hierophant|El Hierofante|Tradition|Tradición|Questioning tradition|Cuestionar la tradición
-The Lovers|Los Enamorados|Alignment|Armonía|Disharmony|Desarmonía
-The Chariot|El Carro|Determination|Determinación|Lack of direction|Falta de dirección
-Strength|La Fuerza|Courage|Valor|Self-doubt|Duda personal
-The Hermit|El Ermitaño|Reflection|Reflexión|Isolation|Aislamiento
-Wheel of Fortune|La Rueda de la Fortuna|Change|Cambio|Resistance to change|Resistencia al cambio
-Justice|La Justicia|Fairness|Equidad|Unfairness|Injusticia
-The Hanged Man|El Colgado|Perspective|Perspectiva|Stalling|Estancamiento
-Death|La Muerte|Transformation|Transformación|Resistance to transformation|Resistencia a la transformación
-Temperance|La Templanza|Balance|Equilibrio|Imbalance|Desequilibrio
-The Devil|El Diablo|Attachments|Apegos|Release|Liberación
-The Tower|La Torre|Disruption|Ruptura|Avoiding change|Evitar el cambio
-The Star|La Estrella|Hope|Esperanza|Discouragement|Desánimo
-The Moon|La Luna|Uncertainty|Incertidumbre|Clarity emerging|Claridad emergente
-The Sun|El Sol|Joy|Alegría|Temporary sadness|Tristeza temporal
-Judgement|El Juicio|Awakening|Despertar|Self-criticism|Autocrítica
-The World|El Mundo|Completion|Plenitud|Unfinished business|Asuntos pendientes`.split('\n').map(x=>x.split('|'));const deck=[...major];for(let suit of ['Wands|Bastos|creativity|creatividad','Cups|Copas|emotions|emociones','Swords|Espadas|thought|pensamiento','Pentacles|Oros|resources|recursos'])for(let rank of ['Ace|As|Opportunity|Oportunidad','Two|Dos|Choice|Elección','Three|Tres|Growth|Crecimiento','Four|Cuatro|Stability|Estabilidad','Five|Cinco|Challenge|Desafío','Six|Seis|Adjustment|Ajuste','Seven|Siete|Assessment|Evaluación','Eight|Ocho|Movement|Movimiento','Nine|Nueve|Maturity|Madurez','Ten|Diez|Completion|Culminación','Page|Sota|Curiosity|Curiosidad','Knight|Caballero|Action|Acción','Queen|Reina|Understanding|Comprensión','King|Rey|Mastery|Dominio']){let [a,b,c,d]=suit.split('|'),[e,f,g,h]=rank.split('|');deck.push([e+' of '+a,f+' de '+b,g+' · '+c,h+' · '+d])}
-let journalArt=null,artSerial=0;
-const tr=t, cards=deck, esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function suitCard(id,effects=true){let suit=Math.floor((id-22)/14),rank=(id-22)%14,n=rank<10?rank+1:1,u='suit'+(++artSerial),title=tr(cards[id][0],cards[id][1]),colors=['#c88b4b','#83b4c5','#a6b6d5','#d8b35e'],c=colors[suit];let symbol=(x,y,scale)=>`<g transform="translate(${x} ${y}) scale(${scale})" stroke="#e9c78b" stroke-width=".7">${[ `<path d="M-2 12L1 -12 4 -12 1 12Z" fill="url(#${u}metal)"/><path d="M1 -7q-9 -6 -7 1q3 3 7 -1M2 -10q9 -6 7 0q-3 4 -7 0" fill="#819569"/>`, `<path d="M-10 -10H10Q9 3 1 4V10H7V12H-7V10H-1V4Q-9 3 -10 -10Z" fill="url(#${u}metal)"/><ellipse cy="-10" rx="10" ry="3" fill="#b8d7de"/>`, `<path d="M0 -15L3 5 1 7H-1L-3 5Z" fill="#d6e2ef"/><path d="M-6 6H6L5 8H1V15H-1V8H-5Z" fill="url(#${u}metal)"/>`, `<circle r="11" fill="url(#${u}metal)"/><circle r="8.5" fill="none"/><path d="M0 -8L4.7 6.5 -7.6 -2.5H7.6L-4.7 6.5Z" fill="none" stroke="#61431e"/>`][suit]}</g>`;let items='';if(rank<10){for(let j=0;j<n;j++){let cols=n<=3?1:n<=6?2:3,rows=Math.ceil(n/cols),row=Math.floor(j/cols),count=Math.min(cols,n-row*cols),col=j%cols;items+=symbol(60+(col-(count-1)/2)*29,82+(row-(rows-1)/2)*(n<=3?40:n===10?30:35),n===1?1.35:n<=3?1.15:n===10?.85:.95)}}else{items=symbol(60,82,2.5)+`<path d="M40 36L45 23 54 34 60 19 66 34 75 23 80 36 77 42H43Z" fill="url(#${u}metal)"/><path d="M31 113Q60 95 89 113L78 130H42Z" fill="#453423" stroke="#b38d55"/>`;}return `<svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="${u}bg"><stop stop-color="${c}" stop-opacity=".42"/><stop offset="1" stop-color="#10101b"/></radialGradient><linearGradient id="${u}metal" x2="1" y2="1"><stop stop-color="#fff1c6"/><stop offset=".35" stop-color="${c}"/><stop offset=".7" stop-color="#60421e"/><stop offset="1" stop-color="#d9ad65"/></linearGradient><clipPath id="${u}clip"><rect x="4" y="4" width="112" height="146" rx="4"/></clipPath></defs><rect width="120" height="180" rx="7" fill="#17101a"/><rect x="4" y="4" width="112" height="146" rx="4" fill="url(#${u}bg)"/><g stroke="#b8945d" stroke-width=".6" fill="none"><path d="M12 144V60Q12 28 60 9Q108 28 108 60V144Z"/><path d="M17 140V60Q17 32 60 15Q103 32 103 60V140Z"/><path d="M9 18Q20 18 20 8M111 18Q100 18 100 8M9 136Q20 136 20 148M111 136Q100 136 100 148"/></g><text x="60" y="23" text-anchor="middle" font-size="6" fill="#e9c78b">${rank<10?['I','II','III','IV','V','VI','VII','VIII','IX','X'][rank]:['PAGE','KNIGHT','QUEEN','KING'][rank-10]}</text>${items}<g clip-path="url(#${u}clip)">${effects?sceneFx(id):""}</g><rect x="3" y="3" width="114" height="174" rx="5" stroke="#d8b77a" fill="none"/><path d="M10 151H110" stroke="#d8b77a"/><text x="60" y="164" fill="#f4dfb3" font-size="${title.length>19?7:9}" text-anchor="middle" font-family="Georgia">${esc(title)}</text><text x="60" y="173" fill="#d8b77a" font-size="4" text-anchor="middle" letter-spacing="1">MINOR ARCANA</text></svg>`}
-
-function journalArtMarkup(id){if(id>=22)return suitCard(id,false);if(!journalArt)return '<span>✦</span>';let title=deck[id][lang==='es'?1:0];return '<svg viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="180" rx="7" fill="#17101a"/><image href="'+journalArt[id]+'" x="3" y="3" width="114" height="148" preserveAspectRatio="xMidYMid slice"/><rect x="3" y="3" width="114" height="174" rx="5" fill="none" stroke="#d8b77a"/><text x="60" y="164" fill="#f4dfb3" font-size="8" text-anchor="middle">'+esc(title)+'</text></svg>'}
-let journalLoading=false;
-async function loadJournalArt(){if(journalArt||journalLoading)return;journalLoading=true;try{let html=await (await fetch('index.html')).text();let match=html.match(/const paintedArt=(\[[^\]]+\]);/);if(!match)throw Error('art');journalArt=JSON.parse(match[1]);if(page==='journal')journalDraw();}catch{if(page==='journal'){let el=$('#journalStatus');if(el)el.textContent=t('Artwork unavailable. Reopen journal to retry.','Arte no disponible. Vuelve a abrir el diario.')}}finally{journalLoading=false}}
-function journal(){page='journal';journalDraw();loadJournalArt()}
-function journalDraw(){let entries=read('caminoQuizJournalV1',[]),l=lang==='es'?1:0,correct=entries.filter(e=>e.ok).length;root.innerHTML='<button onclick="menu()">← '+t('Games','Juegos')+'</button><h1>✧ '+t('Tarot Master Journal','Diario de Tarot Master')+' ✧</h1><div class="stats"><span>'+t('Cards','Cartas')+': '+entries.length+'</span><span>'+t('Correct','Correctas')+': '+correct+'</span><span>'+t('Accuracy','Precisión')+': '+(entries.length?Math.round(correct/entries.length*100):0)+'%</span></div><p id="journalStatus">'+(!journalArt?t('Loading artwork…','Cargando arte…'):'')+'</p>'+(!entries.length?'<p>'+t('Play Tarot Master to start your journal.','Juega Tarot Master para comenzar tu diario.')+'</p>':'')+entries.slice().reverse().map((e,i)=>{let c=deck[e.id],a=deck[e.choice];if(!c||!a)return '';return '<article class="panel journal-entry"><button class="journal-card '+(e.offset===4?'reversed':'')+'" onclick="enlargeJournal('+e.id+','+e.offset+')" aria-label="'+esc(c[l])+'">'+journalArtMarkup(e.id)+'</button><div><small>'+new Date(e.date).toLocaleDateString(lang)+'</small><h3>'+esc(c[l])+'</h3><small>'+ (e.offset===4?t('Reversed','Invertida'):t('Upright','Derecha'))+'</small><p class="'+(e.ok?'journal-ok':'journal-wrong')+'">'+(e.ok?t('✓ Correct','✓ Correcta'):t('✗ Incorrect','✗ Incorrecta'))+'</p><p>'+t('Your answer: ','Tu respuesta: ')+esc(a[e.offset+l])+'</p><p>'+t('Correct meaning: ','Significado correcto: ')+esc(c[e.offset+l])+'</p></div></article>'}).join('')}
-function enlargeJournal(id,offset){let d=document.createElement('dialog');d.className='journal-dialog';d.innerHTML='<button class="wide" aria-label="'+t('Close','Cerrar')+'">'+t('Close','Cerrar')+'</button><div class="journal-large '+(offset===4?'reversed':'')+'">'+journalArtMarkup(id)+'</div>';d.querySelector('button').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
-function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--)swap(a,i,Math.floor(Math.random()*(i+1)));return a}let level=0,questions=[],qi=0,points=0,answered=-1;function startQuiz(n){level=n;let pool=n===0?major:n===1?deck.slice(22):major;questions=shuffle(pool).slice(0,10).map(card=>{let offset=n===2?4:2;return {card,offset,options:shuffle([card,...shuffle(pool.filter(x=>x!==card)).slice(0,3)])}});qi=0;points=0;answered=-1;page='quiz';quizDraw()}function quizDraw(){let q=questions[qi];if(!q){save('caminoQuizBest'+level,Math.max(points,read('caminoQuizBest'+level,0)));root.innerHTML=`<h1>✦ Tarot Master ✦</h1><div class="panel"><h2>${points} / 10</h2><p>${t('Best','Récord')}: ${read('caminoQuizBest'+level,0)}</p><button class="wide gold" onclick="startQuiz(level)">${t('Play again','Jugar otra vez')}</button><button class="wide" onclick="journal()">${t('View journal','Ver diario')}</button><button class="wide" onclick="menu()">${t('Games','Juegos')}</button></div>`;return}let l=lang==='es'?1:0;root.innerHTML=`<button onclick="menu()">← ${t('Games','Juegos')}</button><h1>Tarot Master</h1><div class="stats"><span>${qi+1}/10</span><span>${t('Score','Puntos')}: ${points}</span></div><div class="panel"><div class="art">${level===2?'☽':'✦'}</div><h2>${q.card[l]}</h2><p>${level===2?t('Which meaning fits this reversed card?','¿Qué significado corresponde a esta carta invertida?'):t('Which meaning fits this card?','¿Qué significado corresponde a esta carta?')}</p>${q.options.map((c,i)=>`<button class="wide ${answered>=0?(c===q.card?'correct':i===answered?'wrong':''):''}" ${answered>=0?'disabled':''} onclick="answer(${i})">${c[q.offset+l]}</button>`).join('')}${answered>=0?`<p>${t('Meaning','Significado')}: ${q.card[q.offset+l]}</p><button class="wide gold" onclick="qi++;answered=-1;quizDraw()">${t('Continue','Continuar')}</button>`:''}</div>`}function answer(i){if(answered>=0)return;answered=i;let q=questions[qi],ok=q.options[i]===q.card;let entries=read('caminoQuizJournalV1',[]);entries.push({id:deck.indexOf(q.card),choice:deck.indexOf(q.options[i]),offset:q.offset,ok,date:Date.now()});save('caminoQuizJournalV1',entries);if(ok)points++;quizDraw()}let audio=null,musicTimer=null,step=0;const melody=[72,76,79,83,81,79,76,74,71,74,79,81,79,74,76,79,69,72,76,81,79,76,72,76,71,74,77,79,83,81,77,74];function tone(note,when,duration=.35,volume=.035,type='sine'){if(!audio)return;let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(note-69)/12);g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(volume,when+.018);g.gain.exponentialRampToValueAtTime(.0001,when+duration);o.connect(g);g.connect(audio.destination);o.start(when);o.stop(when+duration+.02)}function chime(){if(musicTimer&&audio)[79,83,86].forEach((n,i)=>tone(n,audio.currentTime+i*.07,.4,.045))}function musicLabel(){$('#music').textContent=musicTimer?t('♫ On','♫ Sí'):t('♫ Music','♫ Música');$('#music').setAttribute('aria-pressed',!!musicTimer)}$('#music').onclick=async()=>{if(musicTimer){clearInterval(musicTimer);musicTimer=null;await audio.suspend();musicLabel();return}try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();await audio.resume();const tick=()=>{let now=audio.currentTime,n=melody[step%melody.length];tone(n,now,.42,.045,'sine');tone(n+12,now,.19,.012);if(step%4===0)tone([48,55,45,55][Math.floor(step/8)%4],now,.7,.025,'triangle');step++};tick();musicTimer=setInterval(tick,235);musicLabel()}catch{ $('#music').textContent=t('Audio unavailable','Audio no disponible')}};document.addEventListener('visibilitychange',()=>{if(document.hidden&&musicTimer){clearInterval(musicTimer);musicTimer=null;audio.suspend();musicLabel()}});show();musicLabel();
-if(location.hash==='#match')startMatch();
-if(location.hash==='#quiz')root.querySelector('.panel:last-child').scrollIntoView();;</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#100e22" />
+    <title>Mystic Games · Tarot del Camino</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="games/style.css?v=1" />
+    <script defer src="meanings.js"></script>
+    <script defer src="games/deck.js?v=1"></script>
+    <script defer src="games/core.js?v=1"></script>
+    <script defer src="games/tarot.js?v=1"></script>
+    <script defer src="games/treasures.js?v=1"></script>
+    <script defer src="games/crystal.js?v=1"></script>
+    <script defer src="games/path.js?v=1"></script>
+    <script defer src="games/stages.js?v=1"></script>
+  </head>
+  <body>
+    <div id="sky" aria-hidden="true"></div>
+    <div id="shell">
+      <header>
+        <a id="back" href="index.html"></a>
+        <button id="help"></button>
+        <button id="music" aria-pressed="false"></button>
+        <button id="language"></button>
+      </header>
+      <main id="game"></main>
+      <div id="notice" role="status"></div>
+    </div>
+    <dialog id="popup" aria-labelledby="popTitle"></dialog>
+  </body>
+</html>
