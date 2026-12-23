@@ -58,14 +58,13 @@ header{position:relative;justify-content:center;gap:8px;height:56px;margin:0;col
 header svg{width:26px;height:32px}
 header h1{font:700 17px/1 var(--display);text-transform:uppercase;letter-spacing:2.3px}
 .scenery{position:absolute;z-index:-1;inset:0 0 auto;aspect-ratio:1.5;overflow:hidden;pointer-events:none;background:#15132a;mask-image:linear-gradient(#000 37%,#000d 54%,#0005 78%,transparent 99%)}
-.scenery:before,.art-link:before,.theme-tile:before{content:'';position:absolute;inset:0;background:url(realms.webp) var(--scene,0% 0%)/201.2% auto no-repeat;z-index:-2}
-.scenery:after,.art-link:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0e092bd9,transparent 34%),linear-gradient(75deg,#100b29c9,transparent 75%)}
+.scenery:before,.theme-tile:before{content:'';position:absolute;inset:0;background:url(realms.webp) var(--scene,0% 0%)/201.2% auto no-repeat;z-index:-2}
+.scenery:after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#0e092bd9,transparent 34%),linear-gradient(75deg,#100b29c9,transparent 75%)}
 @media(min-width:571px){.scenery{mask-image:linear-gradient(#000 40%,transparent 99%),linear-gradient(90deg,transparent,#000 6% 94%,transparent);mask-composite:intersect}}
 [data-room=library]{--scene:100% 0%}
-[data-room=showJournal],[data-room=memory],.desk{--scene:0% 100%}
+[data-room=showJournal],[data-room=memory]{--scene:0% 100%}
 [data-room=settings],[data-room=sky],[data-room=edit]{--scene:100% 100%}
-[data-room=home] .scenery:before,[data-room=welcome] .scenery:before,.art-link.village:before{background:url(el-camino.webp) center 5%/cover}
-[data-room=home] .scenery{aspect-ratio:1.34}
+[data-room=welcome] .scenery:before{background:url(el-camino.webp) center 5%/cover}
 [data-room=welcome] .scenery{aspect-ratio:4/5;mask-image:linear-gradient(#000 55%,transparent)}
 [data-room=welcome] .scenery:after{background:linear-gradient(#0c0826ab,transparent 24%,transparent 46%,#100e2273)}
 :is([data-room=geode],[data-room=gems],[data-room=gemDetail]) .scenery:before{background:url(el-camino.webp) left 86%/172% auto}
@@ -74,13 +73,12 @@ header h1{font:700 17px/1 var(--display);text-transform:uppercase;letter-spacing
 [data-light=true] .scenery:after{background:linear-gradient(#171231e6,transparent 39%)}
 .vista{display:flex;align-items:end;gap:15px;min-height:clamp(120px,41cqw,223px);padding:8px 0 0;margin:0 0 22px;text-shadow:0 2px 8px #0e081b,0 1px 1px #09031b}
 .vista>div{min-width:0}
-.vista.home-title{min-height:clamp(138px,46cqw,240px);margin-bottom:0}
 .vista.compact{min-height:80px}
 .vista h2{font-size:clamp(37px,11.8cqw,52px);line-height:1.02;margin:0;color:#fff4dc}
 .vista .subline{font-size:14px;color:#f5e7f8;margin-top:7px}
 .vista .eyebrow{color:#ffdb99;margin-bottom:5px}
 [data-light=true] .vista,[data-light=true] .vista h2,[data-light=true] .vista .eyebrow,[data-light=true] .vista .subline{color:var(--ink);text-shadow:0 0 8px var(--bg),0 1px 2px var(--bg)}
-h2,h3,.routeLink strong,.art-link strong,.ritual strong,.gallery-card strong,.birth-list strong,.specimens strong,.game-pair button,.theme-tile strong,.sky-copy h2{font-family:var(--display);font-weight:700;letter-spacing:-.022em;line-height:1.08;overflow-wrap:anywhere}
+h2,h3,.routeLink strong,.gallery-card strong,.birth-list strong,.specimens strong,.theme-tile strong,.sky-copy h2{font-family:var(--display);font-weight:700;letter-spacing:-.022em;line-height:1.08;overflow-wrap:anywhere}
 h2{font-size:clamp(32px,8.8cqw,43px)}
 h3{font-size:25px}
 small,.muted,label{font-size:13px}
@@ -92,7 +90,7 @@ button{font-weight:550}
 input,textarea,select{font-size:16px;color:var(--ink);background:var(--surface)}
 input::placeholder,textarea::placeholder{color:var(--soft);opacity:.82}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.panel,.action-row,.ritual,.routeLink,.game-pair button,.birth-list button,.specimens button{background:var(--glaze);border:1px solid var(--line);box-shadow:var(--tile-shadow);border-radius:19px}
+.panel,.action-row,.routeLink,.birth-list button,.specimens button{background:var(--glaze);border:1px solid var(--line);box-shadow:var(--tile-shadow);border-radius:19px}
 .panel{padding:18px}
 .panel p{overflow-wrap:anywhere}
 button.primary,#all{background:linear-gradient(118deg,color-mix(in srgb,var(--accent),white 23%),var(--accent));color:var(--onaccent);border:0;font-weight:700;box-shadow:0 7px 22px color-mix(in srgb,var(--accent) 11%,transparent)}
@@ -107,12 +105,36 @@ nav svg{width:22px;height:22px}
 .arrival h2{font-size:clamp(38px,11.5cqw,55px);margin:9px auto;text-wrap:balance}
 .arrival p{margin:12px auto 18px;color:var(--soft);text-wrap:balance;max-width:330px}
 .arrival .lang{background:none;border:none;box-shadow:none;color:var(--accent)}
-.rituals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.ritual{text-align:center;padding:9px 2px 13px;display:flex;flex-direction:column;align-items:center;gap:6px;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--panel),#9269b8 35%),transparent 66%),var(--glaze)}
-.ritual strong{font-size:clamp(17px,5.3cqw,23px)}
-.tile-picture{display:grid;place-items:center;width:100%;height:clamp(76px,24cqw,108px)}
-.tile-picture .zodiac-art,.tile-picture .crystal-pic{width:84%;height:auto;max-height:100%;object-fit:contain;color:var(--accent)}
-.tile-picture .miniature{width:clamp(44px,14.5cqw,66px);transform:rotate(-8deg)}
+/* Keep the original paper menu on Home. Each destination uses its own theme. */
+body[data-room=home]{
+ background:linear-gradient(90deg,#e6bf87,#ffedcb 16%,#f8e1b9 84%,#e6bf87);
+ color:#291d16;
+}
+[data-room=home] header,[data-room=home] .scenery,body[data-room=home]:before{display:none}
+[data-room=home] main{padding-inline:18px;--accent:#774722;--line:#ba8950}
+[data-room=home] nav{background:#121e36;--soft:#e8dbca;--accent:#ffd886}
+.valley{
+ background:url(landscape.png) center/cover;
+ aspect-ratio:1.5;
+ text-align:center;
+ color:#fff3d2;
+ padding:9cqw 3% 0;
+ text-shadow:0 1px 5px #000;
+ margin:auto -4%;
+ position:relative;
+ font:15px/1.5 system-ui,sans-serif;
+}
+.valley h1{font:bold 6.2cqw Georgia,serif;color:#ffdc87;margin:0}
+.valley h2{font:bold 5.8cqw Georgia,serif;margin:2cqw 0 0;color:#fff3d2;overflow-wrap:anywhere}
+[data-room=home] h3{font:bold 13px system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px;color:#754618;margin:18px 0 4px}
+.pathRow{display:flex;align-items:center;gap:14px;width:100%;font:600 19px Georgia,serif;text-align:left;padding:12px 4px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;color:inherit;box-shadow:none}
+.pathRow span{display:grid;place-items:center;flex:none;height:44px;width:44px;overflow:hidden;border-radius:50%;background:#16233e;color:#fdd585;font-size:24px}
+.pathRow span svg,.path-landscape{width:44px;height:44px}
+.path-landscape{background:url(el-camino.webp) center 18%/150%}
+.path-crystal{width:36px;height:36px;background:url(jewels.png) 0 0/300%}
+.pathRow b{margin-left:auto;flex:none;font:14px system-ui;color:var(--accent)}
+@media(hover:hover){.pathRow:hover{background:#7747220a}}
+
 .miniature{display:block;position:relative;aspect-ratio:2/3;flex:none;filter:drop-shadow(0 4px 6px #08041961)}
 .miniature svg{display:block;width:100%;height:100%;border-radius:6%;outline:1px solid #cfac70b3;outline-offset:-1px}
 .inverted svg{transform:rotate(180deg)}
@@ -121,23 +143,11 @@ nav svg{width:22px;height:22px}
 .bundle .miniature:first-child:not(:only-child){transform:rotate(-13deg)}
 .bundle .miniature:last-child:not(:only-child){transform:rotate(13deg)}
 .bundle .miniature:nth-child(2):not(:last-child){transform:translateY(-4px);z-index:1}
-.routeLink,.art-link{display:flex;align-items:center;gap:15px;width:100%;text-align:left;margin:10px 0;padding:12px 12px 12px 14px}
-.routeLink .copy,.art-link span{display:flex;flex-direction:column;flex:1;gap:3px;min-width:0}
+.routeLink{display:flex;align-items:center;gap:15px;width:100%;text-align:left;margin:10px 0;padding:12px 12px 12px 14px}
+.routeLink .copy{display:flex;flex-direction:column;flex:1;gap:3px;min-width:0}
 .routeLink strong{font-size:23px}
-.routeLink .mini-icon,.art-link .mini-icon,.birth-list .mini-icon{width:16px;flex:none;color:var(--accent)}
+.routeLink .mini-icon,.birth-list .mini-icon{width:16px;flex:none;color:var(--accent)}
 .routeLink .crystal-pic{width:58px;height:55px;object-fit:contain;margin-inline:9px}
-.art-link{min-height:clamp(110px,30cqw,142px);padding:17px;isolation:isolate;position:relative;border-radius:19px;overflow:hidden;color:#fff3d7;box-shadow:var(--tile-shadow);border-color:#e4c17c59;text-shadow:0 2px 5px #150c26}
-.art-link:after{background:linear-gradient(90deg,#100b27f2,#130a28ae 44%,#1309211c 86%)}
-.art-link:before{aspect-ratio:1.5;top:50%;bottom:auto;transform:translateY(-50%)}
-.art-link.village:before{background-position:50% 36%}
-.art-link strong{font-size:clamp(24px,7.5cqw,32px)}
-.art-link small{color:#eee3fa;max-width:65%}
-.art-link .mini-icon{color:#ffdd9d}
-.game-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.game-pair button{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px;padding:12px 8px}
-.game-pair i{flex:none;width:40px;height:40px;background:url(jewels.png) 0 0/300%}
-.game-pair .bundle{width:41px}
-.game-pair .miniature{width:24px;margin:0 -8px}
 
 /* Deck, reading and notebook */
 .search-field{position:relative}
@@ -152,7 +162,7 @@ nav svg{width:22px;height:22px}
 .gallery-card .miniature{width:100%;margin-bottom:5px}
 .gallery-card strong{font-size:clamp(17px,5.3cqw,22px)}
 .gallery-card small{font-size:12px;line-height:1.32}
-@media(hover:hover){.gallery-card:hover .miniature{transform:translateY(-4px)}.routeLink:hover,.ritual:hover,.art-link:hover,.action-row:hover,.birth-list button:hover{border-color:var(--accent)}}
+@media(hover:hover){.gallery-card:hover .miniature{transform:translateY(-4px)}.routeLink:hover,.action-row:hover,.birth-list button:hover{border-color:var(--accent)}}
 .focus-panel{margin-top:0;background:none;box-shadow:none;backdrop-filter:none;border:none;padding:0}
 .focus-panel .face{width:min(65%,214px);margin-top:6px}
 .focus-panel h2{margin:3px 0}
@@ -251,7 +261,6 @@ input[type=range]{appearance:auto;border:0;background:transparent;padding:0;acce
  .routeLink .bundle{width:61px}
  .routeLink .bundle .miniature{width:37px}
  .routeLink strong{font-size:21px}
- .game-pair button{font-size:17px}
  .identity{gap:9px}
  .identity .subline{font-size:13px}
  .panel{padding:14px}

@@ -12,31 +12,28 @@ const dateLabel=stamp=>{
 const cardName=id=>tr(cards[id][0],cards[id][1]);
 const photo=(id,rev=false)=>`<span class="miniature ${rev?'inverted':''}" aria-hidden="true">${id===null||id<22?stillCard(id):suitCard(id,false)}</span>`;
 const bundle=arr=>`<span class="bundle" aria-hidden="true">${arr.slice(0,3).map(d=>photo(d.id,d.rev)).join('')}</span>`;
-const artLink=(fn,scene,title,sub)=>`<button class="art-link ${scene}" onclick="${fn}()"><span><strong>${title}</strong><small>${sub}</small></span>${ico('arrow')}</button>`;
 const routeLink=(fn,image,title,sub)=>`<button class="routeLink" onclick="${fn}">${image}<span class="copy"><strong>${title}</strong><small>${sub}</small></span>${ico('arrow')}</button>`;
 const signName=()=>tr(signs[zodiac()],esSigns[zodiac()]);
 const crystalPic=i=>`<img class="crystal-pic" src="${isolated[i]}" alt="">`;
 const line=(copy)=>`<div class="subline">${copy}</div>`;
-const ritual=(fn,art,title)=>`<button class="ritual" onclick="${fn}()"><span class="tile-picture">${art}</span><strong>${title}</strong></button>`;
 home=function(){
- const today=dateKey();
- const card=daily?.date===today?daily.drawn[0]:null;
- render('home',`${vista(dateLabel(today),tr('Welcome, ','Hola, ')+esc(profile.name),line(signName()+' · '+tr('Life path ','Camino de vida ')+life()),'home-title')}
- ${chapter(tr('Daily rituals','Rituales diarios'))}
- <div class="rituals">
- ${ritual('horoscope',zodiacArt(zodiac()),tr('Horoscope','Horóscopo'))}
- ${ritual('dailyFlip',card?photo(card.id,card.rev):photo(null),'Tarot')}
- ${ritual('geode',crystalPic(gems[today]??0),tr('Geode','Geoda'))}
- </div>
- ${chapter(tr('Explore your path','Explora tu camino'))}
- ${artLink('readMenu','table',tr('Begin a reading','Iniciar lectura'),tr('Choose from seven spreads','Elige entre siete tiradas'))}
- ${routeLink('collection()',crystalPic(1),tr('Crystal collection','Colección de cristales'),new Set(Object.values(gems)).size+' / '+crystals.length+tr(' discovered',' descubiertos'))}
- ${chapter(tr('Mystic Games','Juegos Místicos'))}
- ${artLink('pathGame','village','El Camino Místico',tr('Your journey through the valley','Tu viaje por el valle'))}
- <div class="game-pair"><button onclick="matchGame()"><i></i>Crystal Match</button><button onclick="quizGame()">${bundle([{id:17},{id:2},{id:19}])}Tarot Master</button></div>
- ${chapter(tr('Personal','Personal'))}
- ${artLink('showJournal','desk',tr('Your journal','Tu diario'),tr('Readings and reflections','Lecturas y reflexiones'))}
- ${rowAction('settings()','settings',tr('Profile and settings','Perfil y ajustes'),tr('Language, voice and theme','Idioma, voz y tema'))}`)
+ const z=zodiac();
+ const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span>${title}<b aria-hidden="true">›</b></button>`;
+ render('home',`<div class="valley"><h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${tr('Life path','Camino de vida')} ${life()}</div>
+ <h3>${tr('Daily rituals','Rituales diarios')}</h3>
+ ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z))}
+ ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
+ ${row('geode',tr('Daily Geode','Geoda diaria'),gemArt(crystals[0][4]))}
+ <h3>${tr('Explore your path','Explora tu camino')}</h3>
+ ${row('readMenu',tr('Begin a reading','Iniciar lectura'),'✧')}
+ ${row('collection',tr('Crystal collection','Colección de cristales'),'◇')}
+ <h3 id="games">${tr('Mystic Games','Juegos Místicos')}</h3>
+ ${row('pathGame','El Camino Místico','<i class="path-landscape"></i>')}
+ ${row('matchGame','Crystal Match','<i class="path-crystal"></i>')}
+ ${row('quizGame','Tarot Master',cardArt())}
+ <h3>${tr('Personal','Personal')}</h3>
+ ${row('showJournal',tr('Your journal','Tu diario'),'✎')}
+ ${row('settings',tr('Voice & settings','Voz y ajustes'),'♫')}`);
 };
 welcome=function(){
  render('welcome',`<div class="arrival center">
