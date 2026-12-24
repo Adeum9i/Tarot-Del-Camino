@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-voices-23';
+const CACHE = 'camino-arcana-narration-24';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -8,14 +8,14 @@ const ASSETS = [
   './icon.svg',
   './cards/art.js?v=15',
   './camino.css?v=23',
-  './camino.js?v=23',
+  './camino.js?v=24',
   './guidance.js?v=22',
   './guidance.css?v=22',
   './daily.js?v=20',
   './daily.css?v=21',
   './pisces.js?v=20',
   './zodiac.js?v=21',
-  './progress.js?v=20',
+  './progress.js?v=24',
   './games/core.js?v=18',
   './games/stages.js?v=21',
   './games/crystal.js?v=19',

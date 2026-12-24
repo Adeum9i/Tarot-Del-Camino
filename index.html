@@ -245,7 +245,13 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.s
 let voiceOn = load('caminoVoice', true);
 let motionOn = load('caminoMotion', true);
 let speechSession=0, speechTimer, currentUtterance;
-function stopSpeech(){speechSession++;clearTimeout(speechTimer);currentUtterance=null;try{ if('speechSynthesis' in window) speechSynthesis.cancel(); }catch(e){}}
+function stopSpeech(){
+ speechSession++;
+ clearTimeout(speechTimer);
+ if(!currentUtterance)return;
+ currentUtterance=null;
+ try{speechSynthesis.cancel()}catch(e){}
+}
 function narrators(){
  if(!window.speechSynthesis)return [];
  const locale=navigator.language.toLowerCase();
@@ -256,9 +262,11 @@ function narrators(){
   .filter(v=>navigator.onLine||v.localService!==false).sort((a,b)=>score(b)-score(a));
 }
 function narrationRate(){return Number(load('caminoRate-'+lang,0.9))}
+// Older phone voice selections never opt someone into device narration.
+function deviceReadingEnabled(){return load('caminoDeviceReading',false)===true}
 // Short utterances avoid the long-speech cutoff on mobile. Keep one alive until it ends.
-function speakText(txt,preview=false,finish=()=>{}){
- if((!voiceOn&&!preview)||!window.speechSynthesis||!txt)return finish(false);
+function speakText(txt,finish=()=>{}){
+ if(!voiceOn||!deviceReadingEnabled()||!window.speechSynthesis||!txt)return finish(false);
  const voice=narrators()[0];
  const session=speechSession, language=lang, rate=narrationRate();
  const parts=[];
@@ -368,7 +376,7 @@ function sceneFx(id){
  <circle class="ignition" cx="${x}" cy="${y}" r="90"/></g>`;
 };
 
-</script><link rel="stylesheet" href="camino.css?v=23"><script src="meanings.js"></script><link rel="stylesheet" href="daily.css?v=21"><script src="pisces.js?v=20"></script><script src="zodiac.js?v=21"></script><script src="daily.js?v=20"></script><link rel="stylesheet" href="guidance.css?v=22"><script src="guidance.js?v=22"></script><script src="camino.js?v=23"></script><script src="progress.js?v=20"></script><script>
+</script><link rel="stylesheet" href="camino.css?v=23"><script src="meanings.js"></script><link rel="stylesheet" href="daily.css?v=21"><script src="pisces.js?v=20"></script><script src="zodiac.js?v=21"></script><script src="daily.js?v=20"></script><link rel="stylesheet" href="guidance.css?v=22"><script src="guidance.js?v=22"></script><script src="camino.js?v=24"></script><script src="progress.js?v=24"></script><script>
 if(window.openBackup&&new URLSearchParams(location.search).get('view')==='backup')openBackup();
 else if(window.shouldChooseJourney?.())chooseJourney();
 else if(!profile)welcome();

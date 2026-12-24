@@ -76,6 +76,7 @@
     caminoSound: bool,
     caminoMotion: bool,
     caminoVoice: bool,
+    caminoDeviceReading: bool,
     caminoMusic: bool,
     caminoMusicVolume: int(100),
     'reader-en': one('Charlotte', 'Connor'),

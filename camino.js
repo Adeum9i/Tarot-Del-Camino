@@ -207,15 +207,19 @@ function selectedVoice(){
  const saved=load('reader-'+lang,'');
  return choices.includes(saved)?saved:choices[0];
 }
+function voiceHint(){
+ return voiceOn?selectedVoice():tr('Off','Desactivada');
+}
 function audioPreferences(){
  const chosen=selectedVoice();
  return `${toggleRow('narration',tr('Narration','Narración'),voiceOn,tr('Card summaries, horoscopes and crystals','Resúmenes de cartas, horóscopos y cristales'))}
- <fieldset class="recordedVoices"><legend>${tr('English voice','Voz en español')}</legend>
+ <fieldset class="recordedVoices"><legend>${tr('Default narrator · English','Voz predeterminada · Español')}</legend>
  <div class="voices" id="story-voices">${recordedVoices[lang].map(n=>`<label><input type="radio" name="story" value="${n}" ${n===chosen?'checked':''}> ${n}</label>`).join('')}</div>
  <div class="voice-row"><button class="voice-test">${ico('audio')} ${tr('Preview voice','Probar voz')}</button><button class="voice-stop">${tr('Stop','Detener')}</button></div>
  <small role="status" class="clipStatus"></small>
  <label for="voice-speed">${tr('Reading speed','Velocidad de lectura')} · <output id="rate-value">${narrationRate()}×</output></label>
  <input id="voice-speed" type="range" min="0.75" max="1.25" step="0.05" value="${narrationRate()}">
+ ${window.speechSynthesis && window.SpeechSynthesisUtterance ? toggleRow('deviceReading',tr('Device voice','Voz del dispositivo'),deviceReadingEnabled(),tr('Show a separate button to read the full tarot text aloud.','Mostrar un botón aparte para escuchar la lectura completa del tarot.')) : ''}
  </fieldset>
  ${toggleRow('geodeSound',tr('Geode sound','Sonido de geoda'),sound)}
  ${toggleRow('music',tr('Ambient music','Música ambiental'),musicEnabled)}
@@ -243,7 +247,7 @@ function profilePage(){
  ${pref('birth','library',tr('My birth cards','Mis cartas natales'),birthCards)}
  ${pref('games','award',tr('Achievements & treasures','Logros y tesoros'),achievements())}
  </div><div class="preferences">
- ${pref('sound','audio',tr('Voice & music','Voz y música'),audioPreferences())}
+ ${pref('sound','audio',tr('Voice & music','Voz y música'),audioPreferences(),voiceHint())}
  ${pref('look','spark',tr('Appearance','Apariencia'),appearance)}
  ${pref('language','globe',tr('Language','Idioma'),language,tr('English','Español'))}
  </div><div class="preferences">
@@ -272,7 +276,19 @@ settings=function(section=''){
   $('#languages [aria-pressed=true]').focus({preventScroll:true});
  };
  $('#geodeSound').onchange=e=>{sound=e.target.checked;save('caminoSound',sound)};
- $('#narration').onchange=e=>{voiceOn=e.target.checked;save('caminoVoice',voiceOn);if(!voiceOn)stopSpeech()};
+ const deviceReading=$('#deviceReading');
+ const updateVoiceHint=()=>{
+  $('#pref-sound summary small').textContent=voiceHint();
+  if(deviceReading)deviceReading.disabled=!voiceOn
+ };
+ if(deviceReading)deviceReading.onchange=e=>save('caminoDeviceReading',e.target.checked);
+ updateVoiceHint();
+ $('#narration').onchange=e=>{
+  voiceOn=e.target.checked;
+  save('caminoVoice',voiceOn);
+  if(!voiceOn)stopSpeech();
+  updateVoiceHint()
+ };
  $('#motion').onchange=e=>{motionOn=e.target.checked;save('caminoMotion',motionOn);applyMotion()};
  $('#music').onchange=e=>{
   musicEnabled=e.target.checked;save('caminoMusic',musicEnabled);
@@ -286,6 +302,7 @@ settings=function(section=''){
  const test=screen.querySelector('.voice-test');
  $('#story-voices').onchange=e=>{
   save('reader-'+lang,e.target.value);
+  updateVoiceHint();
   test.click()
  };
  test.onclick=()=>playRecording([''],test);
@@ -497,7 +514,7 @@ function readingControl(detail=false,dayPage=false,cardId){
  const anchor=dayPage?$('#listenHere'):detail?$('#deckBack'):screen.querySelector('h2');
  const label=tr('Summary','Resumen')+' · '+selectedVoice();
  const fullLabel=tr('Full reading with device voice','Lectura completa con voz del dispositivo');
- const device=window.speechSynthesis&&window.SpeechSynthesisUtterance?
+ const device=deviceReadingEnabled()&&window.speechSynthesis&&window.SpeechSynthesisUtterance?
   `<button id="fullReading" aria-pressed="false" data-label="${fullLabel}">${fullLabel}</button>`:'';
  anchor.insertAdjacentHTML('afterend',`<div class="read-tools"><button id="readAloud" class="wide" aria-pressed="false" data-label="${label}">${label}</button>${device}<small class="clipStatus" role="status"></small></div>`);
  const summary=$('#readAloud');
@@ -519,7 +536,7 @@ function readingControl(detail=false,dayPage=false,cardId){
   const text=Array.from(screen.querySelectorAll(selector),el=>el.textContent.trim().replaceAll(' · ','. ').replace(/([^.!?…])$/,'$1.')).join('\n');
   stopSpeech();
   setPlaying(button);
-  speakText(text,false,ok=>{
+  speakText(text,ok=>{
    resetReadingControl();
    if(!ok)status.textContent=tr('Device voice unavailable. Try the recorded summary.','Voz del dispositivo no disponible. Prueba el resumen grabado.')
   })
