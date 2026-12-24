@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-sequence-18';
+const CACHE = 'camino-arcana-waves-19';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -9,9 +9,12 @@ const ASSETS = [
   './cards/art.js?v=15',
   './camino.css?v=18',
   './camino.js?v=18',
-  './progress.js?v=18',
+  './progress.js?v=19',
   './games/core.js?v=18',
   './games/stages.js?v=18',
+  './games/crystal.js?v=19',
+  './games/quests.js?v=19',
+  './games/waves.js?v=19',
   './games/lantern.svg',
   './meanings.js',
   './games.html',
@@ -23,10 +26,10 @@ const ASSETS = [
   './media/amethyst.webp',
   './el-camino.webp',
   './realms.webp',
-  './games/style.css?v=18',
+  './games/style.css?v=19',
   './games/fonts/cormorant-garamond.woff2',
   './games/fonts/dm-sans.woff2',
-  ...['deck', 'tarot', 'treasures', 'crystal', 'path', 'puzzle', 'quests', 'encounters'].map(
+  ...['deck', 'tarot', 'treasures', 'path', 'puzzle', 'encounters'].map(
     (name) => './games/' + name + '.js?v=2',
   ),
   ...Array.from({ length: 22 }, (_, i) => './' + art(i)),

@@ -90,7 +90,10 @@
     next: opt(int(9, 6)),
     powerVersion: opt(count),
   };
-  const goalCounts = dict(one('all', 'cards', 'seals', '0', '1', '2', '3', '4', '5'), count);
+  const goalCounts = dict(
+    one('lights', 'damage', 'all', 'cards', 'seals', '0', '1', '2', '3', '4', '5'),
+    count,
+  );
   const matchData = shape({
     ...board,
     charge: int(3),
@@ -99,6 +102,9 @@
     level: int(17),
     moves: count,
     shuffles: int(2),
+    checkpoint: opt(
+      shape({ board: board.board, charge: int(3), next: int(9, 6), score: count, moves: int(22, 1) }),
+    ),
     seals: dict((k) => /^(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(k), int(2)),
     goals: goalCounts,
     tally: goalCounts,
@@ -168,13 +174,19 @@
     lamps: opt(list(card, 3, 3)),
   });
   const games = {
-    caminoSequenceV1: shape({ sequence: list(int(3), 8, 8), length: int(8, 3), best: int(6), complete: bool }),
+    caminoSequenceV1: shape({
+      sequence: list(int(3), 8, 8),
+      length: int(8, 3),
+      best: int(6),
+      complete: bool,
+    }),
     caminoPower: count,
     caminoWorldReady: bool,
     caminoMatchBest: count,
     caminoMatchV1: shape(board),
     caminoCrystalMode: one('classic', 'quest'),
     caminoCrystalQuest: (x) => matchData(x) && !x.journey,
+    caminoGuardians: unique(one(17, 16, 18), 3),
     caminoQuestStars: dict((k) => /^([0-9]|1[0-7])$/.test(k), int(3, 1)),
     caminoPuzzleV1: puzzle,
     caminoRestored: dict((k) => /^([0-9]|1[0-9]|2[01])-[012]$/.test(k), count),
@@ -373,7 +385,7 @@
     try {
       sessionStorage.setItem(noticeKey, 'done');
     } catch {}
-    location.replace('./index.html?view=backup&v=18');
+    location.replace('./index.html?view=backup&v=19');
   }
 
   const title = () => tr('Back up & restore', 'Copia y restauración');

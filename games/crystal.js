@@ -221,9 +221,13 @@ function hintMove() {
     [linked, other].forEach((i) => tile(i).classList.add('hinted'));
     return;
   }
-  tip = t('Swap the two lit crystals.', 'Intercambia los dos cristales iluminados.');
+  const suggestion = match.checkpoint ? waveHint(match) : possible(match.board);
+  tip =
+    suggestion.length === 1
+      ? t('Tap the highlighted card.', 'Toca la carta resaltada.')
+      : t('Swap the two lit crystals.', 'Intercambia los dos cristales iluminados.');
   drawBoard();
-  possible(match.board).forEach((i) => tile(i).classList.add('hinted'));
+  suggestion.forEach((i) => tile(i).classList.add('hinted'));
 }
 function shuffleBoard() {
   if (busy || match.finished) return;
@@ -370,16 +374,31 @@ async function revealPower(i, run) {
   }
   notes([196, 262, 523, 784]);
 }
+// Keep move feedback in the hint area so it never covers a control.
+function moveFeedback(text) {
+  if (!match.goals || match.journey) return notify(text);
+  const line = $('#tip'),
+    hint = line.textContent;
+  line.textContent = text;
+  line.classList.add('scored');
+  setTimeout(() => {
+    if (!line.isConnected) return;
+    line.textContent = hint;
+    line.classList.remove('scored');
+  }, 1350);
+}
 async function move(a, b, aim) {
   if (busy || match.finished || !['match', 'pass'].includes(view)) return;
   busy = true;
   selected = -1;
   tip = '';
+  const before = match.checkpoint ? { ...match.tally } : null;
   const grid = match.board,
     card = b === undefined;
   let gain = 0,
     combo = 0,
-    earned = false;
+    earned = false,
+    spark = false;
   try {
     let run;
     if (card) {
@@ -428,6 +447,7 @@ async function move(a, b, aim) {
     while (run.hit.size && combo < 35) {
       if (run.longest >= 4 || match.charge >= 3) earned = true;
       combo++;
+      if (before && !spark && !reduced()) spark = flySpark(run);
       if (match.goals) questHit(run);
       else if (match.journey) match.cleared += Array.from(run.hit).filter((i) => !isCard(grid[i])).length;
       const points = run.hit.size * 10 * combo;
@@ -483,6 +503,7 @@ async function move(a, b, aim) {
     if (dealt >= 0) match.charge = 0;
     else match.charge = Math.min(3, match.charge);
     if (run.hit.size || !possible(grid).length) match.board = refill(grid.filter(isCard));
+    const message = before && advanceFinale(match, before);
     if (match.goals && checkQuest()) return;
     if (match.journey && match.cleared >= 24) {
       busy = false;
@@ -496,7 +517,13 @@ async function move(a, b, aim) {
         tile(dealt)?.classList.add('dealt');
         notes([523, 659, 784, 1046]);
       }
-      notify(
+      if (message) {
+        moveFeedback(message);
+        if (!reduced())
+          $('.questStatus').animate([{ filter: 'brightness(1.65)' }, { filter: 'none' }], { duration: 520 });
+        return;
+      }
+      moveFeedback(
         (dealt >= 0
           ? t('Card dealt', 'Carta nueva')
           : combo > 1
@@ -515,7 +542,19 @@ function crystalHelp() {
   dialog(
     t('Tarot powers', 'Poderes del tarot'),
     `<p>${t('Swipe a card onto a neighbor to aim, or onto another card to unleash an Eclipse. Two cards together clear the entire board.', 'Desliza una carta a la casilla vecina para apuntar o sobre otra carta para activar un Eclipse que despeja todo el tablero.')}</p>
- ${match.goals ? `<p>${t('Goals', 'Objetivos')} · ${questSummary(match)}. ${t('Match on or beside seals, or hit them with a card blast. Double seals take two hits. Cards count when activated.', 'Combina sobre un sello o a su lado, o golpéalo con una explosión. Los dobles necesitan dos golpes. Las cartas cuentan cuando se activan.')}</p>${match.journey ? '' : `<p>${t('Each valid move or card blast costs one move. Finish with 2 or 5 moves left for extra stars. You get two free shuffles per board.', 'Cada jugada válida o explosión cuesta un movimiento. Termina con 2 o 5 jugadas para ganar más estrellas. Puedes mezclar dos veces por nivel.')}</p>`}` : ''}
+ ${
+   match.goals
+     ? `<p>${match.journey ? '' : waveLabel(match) + ' · '}${questSummary(match)}</p>
+ ${match.checkpoint ? `<p>${finaleRules(match)}</p>` : ''}
+ <p>${t('Match on or beside seals, or hit them with a card blast. Double seals take two hits. Cards count when activated.', 'Combina sobre un sello o a su lado, o golpéalo con una explosión. Los dobles necesitan dos golpes. Las cartas cuentan.')}</p>
+ ${
+   match.journey
+     ? ''
+     : `<p>${t('Win both waves to advance. Your cards and up to 2 spare moves carry over. Wave 2 has a checkpoint and fresh moves. Finish with 2 or 5 moves left for extra stars.', 'Supera ambas fases para avanzar. Conservas las cartas y hasta 2 jugadas sobrantes. La fase 2 añade jugadas y un punto de guardado. Termina con 2 o 5 jugadas para ganar estrellas extra.')}</p>
+ <p>${t('Each swap that makes a match or triggers a card costs one move. You have two free shuffles per wave.', 'Cada intercambio válido o activación de carta cuesta una jugada. Puedes mezclar dos veces por fase.')}</p>`
+ }`
+     : ''
+ }
  <p>${t('Swipe or tap two neighbors to line up 3 crystals. Tap a glowing tarot card to fire it. Blasts can trigger other cards.', 'Desliza o toca dos gemas vecinas para alinear 3. Toca una carta brillante para activarla. Las explosiones pueden activar otras cartas.')}</p>
  ${powers.map((id, i) => `<div class="powerHelp">${tarot(id)}<div><strong>${cardName(id)}</strong><br>${powerInfo(i + 6)}${i === 3 && !unlocked() ? '<br><small>' + t('Find all 8 treasures in El Camino Místico.', 'Encuentra los 8 tesoros en El Camino Místico.') + '</small>' : ''}</div></div>`).join('')}
  <p>${t('Get a card after 3 successful swaps or a line of 4 or more. Up to 4 cards fit on the board. Each cascade multiplies points.', 'Recibe una carta tras 3 movimientos válidos o una línea de 4 o más. Caben 4 cartas en el tablero. Cada cascada multiplica los puntos.')}</p>
