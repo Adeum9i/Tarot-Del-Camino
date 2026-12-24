@@ -442,17 +442,21 @@ pickScreen=function(saved=null){
 // through the whole spread, and invalidate late callbacks on Stop or navigation.
 let player=null,activeControl=null;
 const cancel=stopSpeech;
+function showPlayback(button,playing){
+ button.setAttribute('aria-pressed',String(playing));
+ if(button.dataset.label)button.textContent=playing?tr('Stop reading','Detener lectura'):button.dataset.label;
+ const stop=button.closest('.dailyAudio')?.querySelector('.dailyStop');
+ if(stop)stop.disabled=!playing
+}
 function setPlaying(button){
  activeControl=button;
- button.setAttribute('aria-pressed','true');
- if(button.dataset.label)button.textContent=tr('Stop reading','Detener lectura')
+ showPlayback(button,true)
 }
 function resetReadingControl(){
  if(!activeControl)return;
  const b=activeControl;
  activeControl=null;
- b.setAttribute('aria-pressed','false');
- if(b.dataset.label)b.textContent=b.dataset.label;
+ showPlayback(b,false);
  const status=screen.querySelector('.clipStatus');
  if(status)status.textContent=''
 }
@@ -467,9 +471,8 @@ stopSpeech=function(){
  audio.removeAttribute('src');
  audio.load()
 };
-function playRecording(clips,button){
+function playRecording(clips,button,voice=selectedVoice()){
  stopSpeech();
- const voice=selectedVoice();
  const audio=player=new Audio();
  const status=screen.querySelector('.clipStatus');
  setPlaying(button);
@@ -496,6 +499,33 @@ function playRecording(clips,button){
  audio.onerror=fail;
  next()
 }
+// Both daily pages use the same saved per-language preference as Profile.
+function dailyPlayer(kind,clips,anchor,device=''){
+ if(!voiceOn)return;
+ const chosen=selectedVoice();
+ const options=recordedVoices[lang].map(name=>`<option ${name===chosen?'selected':''}>${name}</option>`).join('');
+ const caption=kind==='daily'?tr('Card summary','Resumen de la carta'):tr('Daily horoscope','Horóscopo diario');
+ anchor.insertAdjacentHTML('afterend',`<div class="read-tools dailyAudio" role="group" aria-label="${caption}">
+   <div class="dailyBar">
+    <span class="dailyVoice"><select aria-label="${tr('Narrator','Voz')}" id="dailyNarrator">${options}</select></span>
+    <button id="readAloud" class="${kind}-listen" aria-pressed="false">
+     <span class="startClip">${tr('Listen','Escuchar')}</span><span class="replayClip">${tr('Replay','Repetir')}</span>
+    </button>
+    <button class="dailyStop ${kind}-stop" disabled>${tr('Stop','Detener')}</button>
+   </div>
+   ${device}<small class="clipStatus" role="status"></small>
+ </div>`);
+ const bar=anchor.nextElementSibling;
+ const voice=bar.querySelector('select'),listen=bar.querySelector('#readAloud');
+ listen.onclick=()=>playRecording(clips,listen,voice.value);
+ bar.querySelector('.dailyStop').onclick=()=>stopSpeech();
+ voice.onchange=()=>{
+  save('reader-'+lang,voice.value);
+  if(activeControl===listen)listen.click();
+  else bar.querySelector('.clipStatus').textContent=''
+ };
+ return listen
+}
 function recordingRow(kind,clips,anchor){
  if(!voiceOn)return;
  const label=tr('Listen','Escuchar')+' · '+selectedVoice();
@@ -516,15 +546,18 @@ function readingControl(detail=false,dayPage=false,cardId){
  const fullLabel=tr('Full reading with device voice','Lectura completa con voz del dispositivo');
  const device=deviceReadingEnabled()&&window.speechSynthesis&&window.SpeechSynthesisUtterance?
   `<button id="fullReading" aria-pressed="false" data-label="${fullLabel}">${fullLabel}</button>`:'';
- anchor.insertAdjacentHTML('afterend',`<div class="read-tools"><button id="readAloud" class="wide" aria-pressed="false" data-label="${label}">${label}</button>${device}<small class="clipStatus" role="status"></small></div>`);
- const summary=$('#readAloud');
  // 0–77 are cards and 133–138 are the closing reflections for the six themes.
  const theme=mode===6?0:mode===7?1:mode;
  const clips=detail?[cardId]:[...drawn.map(d=>d.id),133+theme];
- summary.onclick=()=>{
-  if(activeControl===summary)return stopSpeech();
-  playRecording(clips,summary)
- };
+ if(dayPage)dailyPlayer('daily',clips,anchor,device);
+ else{
+  anchor.insertAdjacentHTML('afterend',`<div class="read-tools"><button id="readAloud" class="wide" aria-pressed="false" data-label="${label}">${label}</button>${device}<small class="clipStatus" role="status"></small></div>`);
+  const summary=$('#readAloud');
+  summary.onclick=()=>{
+   if(activeControl===summary)return stopSpeech();
+   playRecording(clips,summary)
+  }
+ }
  const button=$('#fullReading');
  if(!button)return;
  const status=screen.querySelector('.clipStatus');
@@ -552,7 +585,7 @@ horoscope=function(){
  sky.style.setProperty('--sign-sky',signColors[z][2]);
  sky.style.setProperty('--sign-horizon',signColors[z][3]);
  sky.style.setProperty('--sign-size',Math.min(11,79/signName().length)+'cqw');
- const listen=recordingRow('horoscope',[108+i,121+z],screen.querySelector('.astro-sections'));
+ const listen=dailyPlayer('horoscope',[108+i,121+z],screen.querySelector('.date-line'));
  if(listen)listen.click()
 };
 const questionFor=()=>tr('What stands out to you in this reading?','¿Qué te llama la atención de esta lectura?');
