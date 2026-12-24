@@ -1,0 +1,609 @@
+button.pathHelp {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  min-height: 42px;
+  width: auto;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  border-radius: 9px;
+  box-shadow: none;
+  margin: 0;
+  font: inherit;
+  line-height: inherit;
+  text-shadow: inherit;
+  cursor: pointer;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+button.pathHelp svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-linecap: round;
+}
+button.valleyHelp {
+  padding: 0 3px;
+  position: relative;
+  min-height: 0;
+}
+button.valleyHelp:after {
+  content: '';
+  position: absolute;
+  inset: -9px 0;
+}
+button.valleyHelp svg {
+  color: #ffde91;
+  filter: drop-shadow(0 1px 1px #141126);
+}
+button.pathHelp:is(:active, :focus-visible) {
+  background: #9182b933;
+}
+.profile-facts .pathCell {
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+}
+.profile-facts button.factHelp {
+  width: 100%;
+  flex: 1;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: center;
+  padding: 14px 3px;
+  white-space: normal;
+}
+.factHelp strong {
+  font:
+    700 clamp(18px, 5.7cqw, 25px) / 1.08 Camino,
+    Georgia,
+    serif;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.factHelp svg {
+  color: var(--accent);
+}
+body:has(dialog.pathSheet[open]) {
+  overflow: hidden;
+}
+dialog.pathSheet,
+dialog.pathSheet * {
+  box-sizing: border-box;
+}
+dialog.pathSheet {
+  max-width: none;
+  width: min(calc(100% - 32px), 392px);
+  padding: 0;
+  margin: auto;
+  inset: 0;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: #ffefd2;
+  background:
+    radial-gradient(ellipse 84% 50% at 50% 0%, #512f67a6, transparent),
+    linear-gradient(158deg, #211735, #14142c);
+  border: 1px solid #e3b572a3;
+  border-radius: 26px;
+  box-shadow:
+    0 25px 80px #050412cc,
+    inset 0 1px 1px #fff1;
+  font:
+    15px/1.52 DM,
+    system-ui,
+    sans-serif;
+  text-align: left;
+  color-scheme: dark;
+}
+dialog.pathSheet::backdrop {
+  background: #05051caa;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+.pathInside {
+  position: relative;
+  isolation: isolate;
+  padding: 17px clamp(17px, 5vw, 25px) 22px;
+}
+.pathInside:before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: 132px;
+  background:
+    radial-gradient(#fce19599 0.5px, transparent 1px) 4px 6px/31px 36px,
+    radial-gradient(#fff9 0.6px, transparent 1px) 12px 14px/57px 42px;
+  mask-image: linear-gradient(black, transparent);
+  z-index: -1;
+}
+.pathInside button,
+.pathInside summary {
+  cursor: pointer;
+  font:
+    600 15px/1.4 DM,
+    system-ui,
+    sans-serif;
+}
+.pathInside button.pathX {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: #ffedcd;
+  height: 44px;
+  width: 44px;
+  min-height: 44px;
+  box-shadow: none;
+}
+.pathX svg {
+  width: 19px;
+  height: 19px;
+}
+.pathNumber {
+  position: relative;
+  width: 95px;
+  height: 95px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(#ecaa5855, transparent 68%);
+  color: #eec477;
+  margin: auto;
+}
+.pathNumber svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.pathNumber span {
+  font:
+    700 42px/1 Camino,
+    Georgia,
+    serif;
+  color: #fff1c7;
+  margin-top: -4px;
+}
+.pathSheet h2#pathTitle {
+  color: #fff2d2;
+  font:
+    700 clamp(26px, 8.5vw, 35px) / 1.1 Camino,
+    Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  text-align: center;
+  margin: 5px 0 13px;
+}
+dialog.pathSheet p {
+  margin: 0;
+  color: #e9e2f1;
+  font: inherit;
+}
+.pathMeaning {
+  margin: 16px 0 4px;
+  border-radius: 15px;
+  padding: 14px 16px;
+  border: 1px solid #eece822e;
+  background: linear-gradient(130deg, #b787cc1f, #aa92f309);
+}
+.pathMeaning strong {
+  display: block;
+  color: #ffdb95;
+  font:
+    700 24px/1.04 Camino,
+    Georgia,
+    serif;
+  margin: 0 0 6px;
+}
+.pathSheet details {
+  border: none;
+  background: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+}
+.pathSheet details summary {
+  display: flex;
+  list-style: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  gap: 12px;
+  color: #f5d491;
+  padding: 7px 1px;
+}
+.pathSheet details summary::-webkit-details-marker {
+  display: none;
+}
+.pathSheet details summary:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  margin-right: 6px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+}
+.pathSheet details[open] summary:after {
+  transform: rotate(225deg);
+}
+.pathSheet p.pathSum {
+  font-weight: 600;
+  color: #ffdfaa;
+  padding: 12px 0;
+}
+.pathInside button.pathDone {
+  width: 100%;
+  min-height: 46px;
+  margin: 3px auto 0;
+  border: 0;
+  padding: 12px;
+  background: linear-gradient(112deg, #ffe3a4, #e8b46c);
+  border-radius: 14px;
+  color: #23162d;
+  font-weight: 750;
+  box-shadow: 0 4px 15px #09081b38;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-motion='off']) .pathSheet[open] {
+    animation: openSheet 0.25s ease-out;
+  }
+}
+@keyframes openSheet {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Daily Horoscope. The daily text and color come from the same reading as before. */
+.charmDefs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.astro-sections {
+  display: grid;
+  gap: 11px;
+}
+.charmTile,
+.luckyCharm {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  text-transform: none;
+  color: #fff4d9;
+  margin: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.charmTile {
+  width: 100%;
+  min-height: 108px;
+  padding: 13px clamp(11px, 3.6cqw, 18px);
+  border-radius: 18px;
+  gap: clamp(10px, 3.1cqw, 17px);
+  text-align: left;
+  background:
+    radial-gradient(ellipse 58% 114% at 10% 46%, var(--edge), transparent 85%),
+    linear-gradient(115deg, var(--base), #17152f 96%);
+  border: 1px solid var(--tone);
+  border-color: color-mix(in srgb, var(--tone) 52%, transparent);
+  box-shadow:
+    inset 0 1px 0 #fff1,
+    0 5px 10px #08061738;
+}
+.charmText {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  z-index: 1;
+  text-shadow: 0 1px 3px #100c22;
+}
+.charmText strong,
+.charmLuck strong {
+  font:
+    700 clamp(19px, 6.25cqw, 25px) / 1.08 Camino,
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
+}
+.charmText > span {
+  color: #e4ddf0;
+  font:
+    400 clamp(14px, 3.92cqw, 16px) / 1.45 DM,
+    system-ui,
+    sans-serif;
+}
+.charmTile .jewelPic {
+  width: clamp(51px, 19cqw, 85px);
+  height: auto;
+  flex: none;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 6px #07031488);
+  pointer-events: none;
+}
+.lucky.charmLuck {
+  gap: 0;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 160% at 50% 75%, #7362af44, transparent),
+    linear-gradient(120deg, #362149, #1e1a34);
+  border: 1px solid #dcbe7b78;
+  border-radius: 18px;
+  min-height: 92px;
+  margin-top: 16px;
+}
+.luckyCharm {
+  --tone: #ffe3a5;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 13px 4px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  white-space: normal;
+}
+.luckyCharm + .luckyCharm:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 14%;
+  height: 72%;
+  width: 1px;
+  background: linear-gradient(transparent, #f3d78cb8, transparent);
+}
+.luckyCharm small {
+  font:
+    500 clamp(11px, 3.4cqw, 13px) / 1.3 DM,
+    sans-serif;
+  color: #ddd0ee;
+  text-wrap: balance;
+}
+.luckyCharm strong {
+  min-height: 28px;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tone);
+  gap: 5px;
+  font-size: clamp(17px, 5.72cqw, 23px);
+  overflow-wrap: anywhere;
+}
+.luckyCharm:nth-child(2) strong {
+  flex-wrap: wrap;
+}
+.luckyCharm .charmPearl {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 100%;
+  background:
+    radial-gradient(
+      circle at 34% 24%,
+      #fffe 3%,
+      #ffffff40 21%,
+      #d7cee219 40%,
+      transparent 58%,
+      #3722445c 78%,
+      #f5d9b38c 96%
+    ),
+    var(--pearl);
+  box-shadow: 0 0 13px color-mix(in srgb, var(--pearl) 47%, transparent);
+  border: 1px solid #ffffff54;
+}
+.luckyCharm:first-child {
+  --tone: #ffb8cd;
+}
+.luckyCharm:first-child strong {
+  font-size: 29px;
+}
+.luckyCharm:last-child {
+  --tone: #9df1d8;
+}
+.luckyCharm:focus-visible {
+  outline-offset: -4px;
+  border-radius: 15px;
+}
+.charmTile:active,
+.luckyCharm:active {
+  filter: brightness(1.16);
+}
+.charmBloom {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1.5px var(--tone),
+    inset 0 0 26px color-mix(in srgb, var(--tone) 34%, transparent);
+}
+.charmBloom i {
+  position: absolute;
+  top: 50%;
+  left: calc(clamp(11px, 3.6cqw, 18px) + clamp(25.5px, 9.5cqw, 42.5px));
+  width: 8px;
+  height: 11px;
+  margin: -5px -4px;
+  background: #fff3c5;
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+.luckyCharm .charmBloom i {
+  left: 50%;
+}
+.jewelPic .needle {
+  transform-origin: 50px 50px;
+  transform: rotate(28deg);
+}
+.jewelPic .orbit {
+  transform-origin: 60px 60px;
+}
+.jewelPic :is(.glint, .emblem, .coinBehind) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-motion='off']) .jewelPic .glint {
+    animation: charmStar var(--period) var(--delay) ease-in-out infinite alternate;
+  }
+  body:not([data-motion='off']) .jewelPic .orbit {
+    animation: charmOrbit 24s var(--shift) linear infinite;
+  }
+  body:not([data-motion='off']) .jewelPic .jewel0 {
+    animation: charmHeart 3.2s ease-in-out infinite;
+  }
+  body:not([data-motion='off']) .jewelPic .needle {
+    animation: charmPoint 6s ease-in-out infinite;
+  }
+  body:not([data-motion='off']) .jewelPic .coinBehind {
+    animation: charmCoin 3s ease-in-out infinite alternate;
+  }
+  body:not([data-motion='off']) .jewelPic .jewel3 {
+    animation: charmMoon 4s ease-in-out infinite alternate;
+  }
+  body:not([data-motion='off']) .charmPearl {
+    animation: charmPearl 3s ease-in-out infinite alternate;
+  }
+  body:not([data-motion='off']) .charmBloom {
+    animation: charmFlash 0.86s ease-out both;
+  }
+  body:not([data-motion='off']) .charmBloom i {
+    animation: charmScatter 0.75s ease-out both;
+  }
+  body:not([data-motion='off']) .charmBloom:before {
+    position: absolute;
+    content: '';
+    inset: 0;
+    background: linear-gradient(110deg, transparent 20%, #fff4ce4a 45%, transparent 70%);
+    animation: charmSweep 0.82s ease-out both;
+  }
+}
+body[data-motion='off'] :is(.charmTile, .luckyCharm, .pathHelp):active {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .charmTile:active,
+  .luckyCharm:active,
+  .pathHelp:active {
+    transform: none;
+  }
+}
+@keyframes charmStar {
+  from {
+    opacity: 0.32;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+@keyframes charmOrbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes charmHeart {
+  0%,
+  11%,
+  24%,
+  100% {
+    transform: scale(0.98);
+  }
+  6% {
+    transform: scale(1.08);
+  }
+  17% {
+    transform: scale(1.045);
+  }
+}
+@keyframes charmPoint {
+  0%,
+  100% {
+    transform: rotate(36deg);
+  }
+  48% {
+    transform: rotate(-14deg);
+  }
+  72% {
+    transform: rotate(22deg);
+  }
+}
+@keyframes charmCoin {
+  from {
+    transform: translateY(4px) rotate(-6deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(8deg);
+  }
+}
+@keyframes charmMoon {
+  from {
+    transform: rotate(-7deg) translateY(2px);
+  }
+  to {
+    transform: rotate(6deg) translateY(-3px);
+  }
+}
+@keyframes charmPearl {
+  to {
+    transform: translateY(-2px);
+    filter: brightness(1.1);
+  }
+}
+@keyframes charmFlash {
+  0%,
+  24% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes charmScatter {
+  from {
+    transform: rotate(var(--angle)) translateY(-12px) scale(0.2);
+  }
+  48% {
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--distance))) scale(1.1);
+    opacity: 0;
+  }
+}
+@keyframes charmSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(110%);
+  }
+}

@@ -22,7 +22,7 @@ home=function(){
  window.rememberJourney?.();
  const z=zodiac();
  const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span>${title}<b aria-hidden="true">›</b></button>`;
- render('home',`<div class="valley"><h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${tr('Life path','Camino de vida')} ${life()}</div>
+ render('home',`<div class="valley"><h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${caminoGuide.pathInfoButton()}</div>
  <h3>${tr('Daily rituals','Rituales diarios')}</h3>
  ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z,true))}
  ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
@@ -219,7 +219,7 @@ function profilePage(){
  const z=zodiac(),a=astro[z%12],total=life();
  const birth=total>21?total%10+Math.floor(total/10):total;
  const ids=[birth,...(birth>9?[birth%10+Math.floor(birth/10)]:[])].filter(i=>i>=1&&i<=21);
- const facts=[[tr('Element','Elemento'),tr(a[0],a[1])],[tr('Ruling planet','Planeta regente'),tr(a[2],a[3])],[tr('Life path','Camino de vida'),total]];
+ const facts=[[tr('Element','Elemento'),tr(a[0],a[1])],[tr('Ruling planet','Planeta regente'),tr(a[2],a[3])]];
  const birthCards=`<div class="birth-list">${ids.map(id=>`<button onclick="cardDetail(${id},settings)">${photo(id)}<span><strong>${cardName(id)}</strong><small>${tr(cards[id][2],cards[id][3])}</small></span>${ico('arrow')}</button>`).join('')}</div>
  <p class="muted">${tr('These cards come from your life path number. Other tarot traditions may use a different method.','Estas cartas se basan en tu número de camino de vida. Otras tradiciones pueden usar otro método.')}</p>`;
  const appearance=`<button class="stat-link" onclick="draft={...profile};chooseTheme()"><span>${tr('Change theme','Cambiar tema')}<small>${tr(...themes[profile.theme||0].slice(0,2))}</small></span>${ico('arrow')}</button>
@@ -230,7 +230,7 @@ function profilePage(){
  <p>${tr('Tap the question mark in a game for instructions. Some voices need an internet connection.','Toca el signo de interrogación en un juego para ver las instrucciones. Algunas voces necesitan conexión a internet.')}</p>`;
  return `<div class="vista identity">${zodiacArt(z)}<div>${eyebrow(tr('Spiritual profile','Perfil espiritual'))}
  <h2>${esc(profile.name)}</h2>${line(signName()+' · '+dateLabel(profile.dob))}</div></div>
- <div class="lucky profile-facts">${facts.map(([k,v])=>`<div><small>${k}</small><h3>${v}</h3></div>`).join('')}</div>
+ <div class="lucky profile-facts">${facts.map(([k,v])=>`<div><small>${k}</small><h3>${v}</h3></div>`).join('')}<div class="pathCell">${caminoGuide.pathInfoButton(true)}</div></div>
  <div class="preferences">
  ${prefLink('editProfile()','settings',tr('My information','Mis datos'))}
  ${pref('birth','library',tr('My birth cards','Mis cartas natales'),birthCards)}
