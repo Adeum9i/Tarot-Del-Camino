@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-guidance-22a';
+const CACHE = 'camino-arcana-voices-23';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -7,8 +7,8 @@ const ASSETS = [
   './icon-512.png',
   './icon.svg',
   './cards/art.js?v=15',
-  './camino.css?v=22',
-  './camino.js?v=22',
+  './camino.css?v=23',
+  './camino.js?v=23',
   './guidance.js?v=22',
   './guidance.css?v=22',
   './daily.js?v=20',
@@ -69,6 +69,42 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.claim()),
   );
 });
+// Phones often request a few bytes at a time. Save the complete short clip
+// once so later range requests still play without a connection.
+async function recordedClip(cache, req) {
+  let clip = await cache.match(req.url);
+  if (!clip) {
+    try {
+      clip = await fetch(req.url);
+    } catch {
+      return new Response(null, { status: 503 });
+    }
+    if (clip.status !== 200) return clip;
+    try {
+      await cache.put(req.url, clip.clone());
+    } catch {
+      // A full cache must not prevent listening online.
+    }
+  }
+  const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get('range') || '');
+  if (!range) return clip;
+  const data = await clip.blob();
+  const start = Number(range[1]);
+  const end = range[2] ? Math.min(Number(range[2]), data.size - 1) : data.size - 1;
+  if (start > end) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + data.size } });
+  }
+  return new Response(data.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': 'audio/mpeg',
+      'Accept-Ranges': 'bytes',
+      'Content-Range': `bytes ${start}-${end}/${data.size}`,
+      'Content-Length': String(end - start + 1),
+    },
+  });
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET' || !req.url.startsWith(self.registration.scope)) return;
@@ -85,6 +121,9 @@ self.addEventListener('fetch', (event) => {
             new URL(req.url).pathname.endsWith('/games.html') ? './games.html' : './index.html',
           )) || Response.error()
         );
+      }
+      if (req.url.startsWith(self.registration.scope + 'audio/') && req.url.endsWith('.mp3')) {
+        return recordedClip(cache, req);
       }
       const hit = await cache.match(req);
       if (hit) return hit;

@@ -255,24 +255,11 @@ function narrators(){
  return speechSynthesis.getVoices().filter(v=>v.lang.split(/[-_]/)[0].toLowerCase()===lang)
   .filter(v=>navigator.onLine||v.localService!==false).sort((a,b)=>score(b)-score(a));
 }
-function narratorChoice(){return load('caminoNarrator-'+lang,'')}
-function fillNarrators(){
- const menu=screen.querySelector('#narrator');
- if(!menu)return;
- const voices=narrators();
- menu.replaceChildren(new Option(tr('Automatic','Automática')+(voices.length?' · '+voices[0].name:''),''));
- for(const voice of voices)menu.add(new Option(voice.name+' ('+voice.lang+')',voice.voiceURI));
- menu.value=voices.some(v=>v.voiceURI===narratorChoice())?narratorChoice():'';
-}
-window.speechSynthesis?.addEventListener('voiceschanged',fillNarrators);
-window.addEventListener('online',fillNarrators);
-window.addEventListener('offline',fillNarrators);
 function narrationRate(){return Number(load('caminoRate-'+lang,0.9))}
 // Short utterances avoid the long-speech cutoff on mobile. Keep one alive until it ends.
 function speakText(txt,preview=false,finish=()=>{}){
- if((!voiceOn&&!preview)||!window.speechSynthesis||!txt)return;
- stopSpeech();
- const voices=narrators(),voice=voices.find(v=>v.voiceURI===narratorChoice())||voices[0];
+ if((!voiceOn&&!preview)||!window.speechSynthesis||!txt)return finish(false);
+ const voice=narrators()[0];
  const session=speechSession, language=lang, rate=narrationRate();
  const parts=[];
  for(const line of txt.trim().replace(/([.!?…])\s+/gu,'$1\n').split(/\n+/)){
@@ -310,7 +297,7 @@ function speakText(txt,preview=false,finish=()=>{}){
  next()
 }
 
-const horoscopeBase=horoscope; horoscope=function(){horoscopeBase(); let z=zodiac()%12,a=astro[z],day=dateKey(),seed=hashText(day+'|'+z),d=dailyThemes[seed%dailyThemes.length]; let txt=tr(signs[z],esSigns[z])+'. '+tr('Your energy today is','Tu energía de hoy es')+' '+tr(d[0],d[1])+'. '+tr(d[2],d[3])+' '+tr(a[4],a[5]); screen.insertAdjacentHTML('beforeend','<div class="voice-row"><button class="primary horoscope-listen">'+tr('Listen','Escuchar')+'</button><button class="horoscope-stop">'+tr('Stop','Detener')+'</button></div>'); let b1=screen.querySelector('.horoscope-listen'), b2=screen.querySelector('.horoscope-stop'); if(b1) b1.onclick=function(){speakText(txt)}; if(b2) b2.onclick=stopSpeech; if(voiceOn) setTimeout(function(){if(b1.isConnected)speakText(txt)},120);};
+
 function crystalShape(id,color){const t=id%6, shine='#ffffff', dark='#26172d'; const extra = Array.from({length:6},function(_,i){return '<circle class="gem-spark" cx="'+(60+(i*27)%140)+'" cy="'+(58+(i*33)%90)+'" r="'+(1.2+(i%3)*.6)+'" fill="#fff3d8" style="animation-delay:'+(i*.24)+'s"/>'}).join('');
  if(t===0) return '<g class="gem-core"><path d="M130 42l28 34-16 84h-24L102 76z" fill="url(#gemgrad)" stroke="'+shine+'" stroke-opacity=".8"/><path d="M130 42v118" stroke="'+dark+'" opacity=".45"/><path d="M102 76h56" stroke="'+shine+'" opacity=".3"/>'+extra+'</g>';
  if(t===1) return '<g class="gem-core"><path d="M82 118l22-43 52-18 30 28-16 56-44 24-40-14z" fill="url(#gemgrad)" stroke="'+shine+'" stroke-opacity=".8"/><path d="M104 75l22 90M156 57l-30 108" stroke="'+dark+'" opacity=".34"/>'+extra+'</g>';
@@ -322,7 +309,7 @@ function floatingCrystalArt(color,id,small){ return '<svg viewBox="0 0 260 220" 
 gemArt=function(color,stage){ if(stage===undefined) stage=3; let idx=crystals.findIndex(function(c){return c[4]===color}); if(stage<3) return rockLayers(color,stage,false); return floatingCrystalArt(color,idx,true); };
 rockLayers=function(color,stage,opening){ let idx=crystals.findIndex(function(c){return c[4]===color}); let inner = (opening? floatingCrystalArt(color,idx,false).replace('<svg viewBox="0 0 260 220" width="100%" style="max-width:320px" aria-label="crystal">','').replace('</svg>','') : ''); let linew=Math.max(1,(stage||1)+1); return '<svg viewBox="0 0 260 220" width="100%" style="max-width:320px" aria-hidden="true"><defs><radialGradient id="stonefill" cx="35%" cy="24%"><stop stop-color="#8f8578"/><stop offset=".62" stop-color="#5d5651"/><stop offset="1" stop-color="#24232a"/></radialGradient><filter id="grainx"><feTurbulence type="fractalNoise" baseFrequency=".14" numOctaves="3" seed="9"/><feColorMatrix type="saturate" values="0"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs><ellipse cx="130" cy="198" rx="76" ry="10" fill="#000" opacity=".3"/>'+(opening?'<g class="gem-emerge">'+inner+'</g>':'')+'<g class="'+(opening&&motionOn?'rock-left':'')+'"><path d="M130 32L90 38 55 60 34 94 28 128 46 161 83 188 130 194 118 162 139 134 120 107 137 78Z" fill="url(#stonefill)" filter="url(#grainx)" stroke="#7d746b" stroke-width="1.6"/></g><g class="'+(opening&&motionOn?'rock-right':'')+'"><path d="M130 32L170 38 205 60 226 94 232 128 214 161 177 188 130 194 118 162 139 134 120 107 137 78Z" fill="url(#stonefill)" filter="url(#grainx)" stroke="#7d746b" stroke-width="1.6"/></g>'+((stage||opening)?'<path class="'+(opening&&motionOn?'crack-fade':'crack-light')+'" d="M130 32L137 78 120 107 139 134 118 162 130 194 '+(stage>=2?'M120 107L82 83 55 60 M139 134L184 116 226 94':'')+'" fill="none" stroke="'+color+'" stroke-width="'+linew+'"/>':'')+(opening&&motionOn?Array.from({length:10},function(_,i){return '<path class="rock-chip" style="--dx:'+((i-5)*16)+'px;--dy:'+(40+(i%3)*12)+'px;animation-delay:'+(i*.03)+'s" d="M'+(122+i%3*6)+' '+(96+i*4)+'l5 -4 5 6 -8 4Z" fill="#807167"/>'}).join(''):'')+'</svg>'; };
 const crackBase=crack; crack=function(){ if(breaking||hits>=3) return; hits++; if(hits<3){ gemScreen(true); return; } breaking=true; let id=gemId(), c=crystals[id], stageEl=screen.querySelector('.gem-stage'); gems[dateKey()]=id; save('caminoGems',gems); if(!stageEl){ breaking=false; gemScreen(); return; } stageEl.disabled=true; stageEl.innerHTML=rockLayers(c[4],3,true); setTimeout(function(){ breaking=false; if(stageEl.isConnected){ gemScreen(); if(voiceOn) screen.querySelector('.crystal-listen')?.click(); } }, motionOn?1280:90); };
-const gemBase=gemScreen; gemScreen=function(a){ gemBase(a); let c=crystals[gems[dateKey()]??gemId()]; if(hits===3 && !screen.querySelector('.voice-row')){ let spoken=tr(c[0],c[1])+'. '+crystalMessage(c)+' '+crystalAffirmation(c); screen.insertAdjacentHTML('beforeend','<div class="voice-row"><button class="primary crystal-listen">'+tr('Listen','Escuchar')+'</button><button class="crystal-stop">'+tr('Stop','Detener')+'</button></div>'); let b1=screen.querySelector('.crystal-listen'), b2=screen.querySelector('.crystal-stop'); if(b1) b1.onclick=function(){speakText(spoken)}; if(b2) b2.onclick=stopSpeech; } };
+
 const homeBase2=home; home=function(){ stopSpeech(); homeBase2(); };
 
 // Scene-specific overlays, clipped to the painted window.
@@ -381,13 +368,14 @@ function sceneFx(id){
  <circle class="ignition" cx="${x}" cy="${y}" r="90"/></g>`;
 };
 
-</script><link rel="stylesheet" href="camino.css?v=22"><script src="meanings.js"></script><link rel="stylesheet" href="daily.css?v=21"><script src="pisces.js?v=20"></script><script src="zodiac.js?v=21"></script><script src="daily.js?v=20"></script><link rel="stylesheet" href="guidance.css?v=22"><script src="guidance.js?v=22"></script><script src="camino.js?v=22"></script><script src="progress.js?v=20"></script><script>
+</script><link rel="stylesheet" href="camino.css?v=23"><script src="meanings.js"></script><link rel="stylesheet" href="daily.css?v=21"><script src="pisces.js?v=20"></script><script src="zodiac.js?v=21"></script><script src="daily.js?v=20"></script><link rel="stylesheet" href="guidance.css?v=22"><script src="guidance.js?v=22"></script><script src="camino.js?v=23"></script><script src="progress.js?v=20"></script><script>
 if(window.openBackup&&new URLSearchParams(location.search).get('view')==='backup')openBackup();
 else if(window.shouldChooseJourney?.())chooseJourney();
 else if(!profile)welcome();
 else {
  const params=new URLSearchParams(location.search), view=params.get('view'), id=params.get('card');
  if(view==='cards'&&/^\d{1,2}$/.test(id)&&cards[Number(id)])cardDetail(Number(id));
+ else if(view==='voices')settings('sound');
  else ({__proto__:null,readings:readMenu,cards:library,journal:showJournal,profile:settings,crystals:collection,horoscope:horoscope,daily:dailyFlip,geode:geode}[view]||home)();
 }
 

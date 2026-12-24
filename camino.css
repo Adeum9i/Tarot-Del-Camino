@@ -193,8 +193,17 @@ body[data-room=home]{
 #readAloud[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
 #readAloud:before{content:'';display:inline-block;margin-right:9px;border:6px solid transparent;border-right:0;border-left:10px solid currentColor}
 #readAloud[aria-pressed=true]:before{border:0;width:11px;height:11px;background:currentColor}
-.read-tools small:not(:empty){display:block;padding:10px;background:var(--surface)}
-#narrator{margin-bottom:12px}
+.read-tools{text-align:center}
+#fullReading{color:var(--soft);min-height:44px;font-size:14px;padding:8px 5px;background:none;border:none;box-shadow:none;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+#fullReading[aria-pressed=true]{background:var(--accent);color:var(--onaccent);width:100%;font-weight:650;text-decoration:none}
+.read-tools:has(#readAloud[aria-pressed=true]) #fullReading,.read-tools:has(#fullReading[aria-pressed=true]) #readAloud{display:none}
+.clipStatus:not(:empty){display:block;padding:9px;background:var(--surface);color:var(--soft);text-align:center;border-radius:12px;font-size:13px}
+.recordedVoices .voice-test{display:flex;align-items:center;justify-content:center;gap:8px}
+.recordedVoices .voice-test svg{width:18px;height:18px;flex:none}
+.voice-row button[aria-pressed=true]{background:var(--accent);color:var(--onaccent)}
+.recordedVoices .voices label{justify-content:center}
+[data-room=sky] .voice-row{margin-bottom:15px}
+[data-room=sky] .clipStatus:not(:empty){margin-bottom:12px}
 article.panel .center h3{font-size:30px;margin:9px 0}
 article.panel .section-head{color:var(--accent);margin:18px 0 0}
 article.panel .face{position:relative}
@@ -335,7 +344,7 @@ input[type=range]{appearance:auto;border:0;background:transparent;padding:0;acce
 .preferences progress{display:block;height:6px;accent-color:var(--accent);width:100%;margin-top:8px}
 .preferences .birth-list button{background:none;box-shadow:none;padding:9px;border:0}
 .preferences .switchrow{min-height:52px;margin:0;padding:10px 0;cursor:pointer}
-.preferences #narrator,.preferences input[type=range]{width:100%;min-width:0}
+.preferences input[type=range]{width:100%;min-width:0}
 .preferences fieldset{border:none;min-width:0;margin:20px 0 8px;padding:0 0 17px;border-bottom:1px solid var(--line)}
 .preferences legend{padding:0;font-size:13px;margin-bottom:8px}
 .preferences .voice-row button{padding-inline:10px}
