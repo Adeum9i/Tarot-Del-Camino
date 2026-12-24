@@ -1751,6 +1751,8 @@ body.still *:after {
   margin: 22px auto;
 }
 .songGrid button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   color: var(--glow);
   aspect-ratio: 1;
   flex-direction: column;
@@ -1763,11 +1765,24 @@ body.still *:after {
   width: 42%;
   height: 42%;
 }
+.songGrid button.pressed,
 .songGrid button.lit,
 .songGrid button:not(:disabled):active {
   background: var(--glow);
   color: #120b25;
   box-shadow: 0 0 26px var(--glow);
+}
+.songGrid button.pressed {
+  background: radial-gradient(ellipse at 50% 38%, #fff9ed, var(--glow) 66%);
+  border-color: #fffbe6;
+  box-shadow: 0 0 22px var(--glow), inset 0 0 12px white;
+}
+.songGrid button.pressed .ico { stroke-width: 2.5; }
+body:not(.still) .songGrid button.pressed { animation: lanternTap .28s ease-out; }
+@keyframes lanternTap {
+  from { transform: scale(.96); }
+  55% { transform: scale(1.015); }
+  to { transform: scale(1); }
 }
 .songDots {
   display: flex;
@@ -1782,7 +1797,9 @@ body.still *:after {
   transform: rotate(45deg);
 }
 .songDots i.lit {
-  background: var(--gold);
+  background: var(--glow, var(--gold));
+  border-color: var(--glow, var(--gold));
+  box-shadow: 0 0 8px var(--glow);
 }
 #echo {
   min-height: 50px;
@@ -2149,7 +2166,7 @@ body.still .burst {
   min-width: 0;
   font-size: clamp(14px, 3.8vw, 17px);
 }
-[data-page='sequence'] .songGrid button:not(.lit):not(:active) {
+[data-page='sequence'] .songGrid button:not(.lit):not(.pressed):not(:active) {
   background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--glow) 14%, #170e26), #120e24eb 82%);
   box-shadow: inset 0 0 0 4px #171028, inset 0 0 0 5px color-mix(in srgb, var(--glow) 26%, transparent);
 }

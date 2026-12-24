@@ -1,15 +1,23 @@
 /* The horoscope text and the orbit have separate spaces at every width. */
-.horoscope-hero.pisces {
+.horoscope-hero.zodiacHero {
   display: flex;
   align-items: center;
   min-height: clamp(180px, 57cqw, 300px);
   background:
-    radial-gradient(ellipse at 82% 90%, #5e397399, transparent 53%),
-    radial-gradient(ellipse at 72% 18%, #1265779c, transparent 50%),
+    radial-gradient(
+      ellipse at 82% 90%,
+      color-mix(in srgb, var(--sign-horizon) 68%, transparent),
+      transparent 53%
+    ),
+    radial-gradient(
+      ellipse at 72% 18%,
+      color-mix(in srgb, var(--sign-sky) 74%, transparent),
+      transparent 50%
+    ),
     linear-gradient(115deg, #0b1028, #1b2145 65%, #0d1e3b);
   border-color: #f8d6a266;
 }
-.pisces:before {
+.zodiacHero:before {
   content: '';
   position: absolute;
   inset: 0;
@@ -20,10 +28,10 @@
     radial-gradient(#efc6ff88 0.45px, transparent 1.2px) 19px 27px / 57px 77px;
   opacity: 0.76;
 }
-.sky-hero.pisces:after {
+.sky-hero.zodiacHero:after {
   display: none;
 }
-.sky-hero.pisces .twinFish {
+.sky-hero.zodiacHero > svg {
   z-index: 0;
   inset: 50% 0 auto auto;
   width: 56%;
@@ -38,26 +46,47 @@
 .roseKoi {
   filter: drop-shadow(0 0 4px #ff90b997);
 }
-.pisces .sky-copy {
+.zodiacHero .sky-copy {
   padding: 15px 0 15px clamp(13px, 4.8cqw, 24px);
   max-width: 48%;
   text-shadow: 0 2px 8px #080320;
 }
-.pisces .sky-copy .eyebrow {
+.zodiacHero .sky-copy .eyebrow {
   font-size: clamp(9.5px, 2.6cqw, 12px);
   letter-spacing: 0.12em;
   line-height: 1.6;
   color: #ffdfac;
 }
-.pisces .sky-copy h2 {
-  font-size: clamp(37px, 11cqw, 58px);
+.zodiacHero .sky-copy h2 {
+  white-space: nowrap;
+  font-size: clamp(20px, var(--sign-size), 58px);
   margin: 11px 0;
   color: #fff2d5;
 }
-.pisces .sky-copy p {
+.zodiacHero .sky-copy p {
   margin: 0;
   font-size: clamp(12px, 3.3cqw, 16px);
   color: #eae0f9;
+}
+
+.zodiacHero .signFigure {
+  filter: drop-shadow(0 1px 3px #060623a3);
+}
+.pathRow[onclick='horoscope()'] > span {
+  background: radial-gradient(circle at 55% 37%, #453562, #102040 74%);
+  box-shadow: inset 0 0 0 1px #dcb774;
+}
+.pathRow[onclick='horoscope()'] > span svg {
+  width: 44px;
+  height: 44px;
+}
+.pathRow .blueKoi,
+.pathRow .roseKoi {
+  filter: none;
+}
+[data-light='true'][data-room='sky'] .backlink {
+  color: #fff3d6;
+  text-shadow: 0 1px 4px #151125;
 }
 
 /* Daily Tarot. Keep the same focal point before and after the flip. */

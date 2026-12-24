@@ -226,6 +226,16 @@ function sequenceWin(firstWin = false) {
 }
 let showToken = 0,
   echoIndex = 0;
+// Press feedback is independent of playback. A quick tap remains visible
+// after release, and the next press always replaces the last one.
+let tapTimer;
+function lightTouch(button) {
+  clearTimeout(tapTimer);
+  root.querySelector('.songGrid .pressed')?.classList.remove('pressed');
+  if (!button) return;
+  button.classList.add('pressed');
+  tapTimer = setTimeout(() => button.classList.remove('pressed'), 320);
+}
 function showLanterns() {
   showToken++;
   echoIndex = 0;
@@ -249,8 +259,15 @@ function showLanterns() {
    .join('')}</div>
  <p id="echo" role="status">${t('Watch the lights, then tap them in the same order.', 'Mira las luces y tócalas en el mismo orden.')}</p>
  <button class="gold wide" id="sing" onclick="sing()">${ico('replay')} ${t('Show sequence', 'Mostrar secuencia')}</button></div>`;
+  const grid = $('.songGrid');
+  grid.onpointerdown = (event) => {
+    const button = event.target.closest('button:enabled');
+    if (button && event.button === 0 && event.isPrimary) lightTouch(button);
+  };
+  grid.onpointercancel = () => lightTouch(null);
 }
 async function sing() {
+  lightTouch(null);
   const board = view;
   const token = ++showToken,
     seq = board === 'sequence' ? sequenceRun : trail.song;
@@ -258,7 +275,10 @@ async function sing() {
   echoIndex = 0;
   buttons.forEach((b) => (b.disabled = true));
   $('#sing').disabled = true;
-  root.querySelectorAll('.songDots i').forEach((n) => n.classList.remove('lit'));
+  root.querySelectorAll('.songDots i').forEach((dot) => {
+    dot.classList.remove('lit');
+    dot.style.removeProperty('--glow');
+  });
   for (const i of seq.sequence.slice(0, seq.length)) {
     if (token !== showToken || view !== board) return;
     buttons[i].classList.add('lit');
@@ -276,9 +296,12 @@ async function sing() {
 function echoNote(i) {
   const standalone = view === 'sequence';
   const song = standalone ? sequenceRun : trail.song;
-  if (!root.querySelector('.songGrid button:enabled')) return;
+  const button = root.querySelectorAll('.songGrid button')[i];
+  if (!button || button.disabled) return;
+  lightTouch(button);
   if (i !== song.sequence[echoIndex]) {
-    showLanterns();
+    root.querySelectorAll('.songGrid button').forEach((b) => (b.disabled = true));
+    root.querySelectorAll('.songDots i').forEach((dot) => dot.classList.remove('lit'));
     $('#echo').textContent = t(
       'Try again. You keep this round.',
       'Inténtalo de nuevo. Conservas esta ronda.',
@@ -287,8 +310,16 @@ function echoNote(i) {
     return;
   }
   notes([lanternNotes[i]]);
-  root.querySelectorAll('.songDots i')[echoIndex++].classList.add('lit');
+  const dot = root.querySelectorAll('.songDots i')[echoIndex++];
+  dot.style.setProperty('--glow', button.style.getPropertyValue('--glow'));
+  dot.classList.add('lit');
   if (echoIndex !== song.length) return;
+  // Save the outcome now, then leave the final light on for one beat.
+  root.querySelectorAll('.songGrid button, #sing').forEach((b) => (b.disabled = true));
+  const afterGlow = (done) =>
+    setTimeout(() => {
+      if (button.isConnected) done();
+    }, 300);
   if (standalone) {
     const firstWin = song.best < 6 && song.length === song.sequence.length;
     song.best = Math.max(song.best, song.length - 2);
@@ -296,18 +327,21 @@ function echoNote(i) {
     if (!song.complete) song.length++;
     save(sequenceKey, song);
     if (firstWin) save('caminoPower', read('caminoPower', 0) + 1);
-    if (song.complete) return sequenceWin(firstWin);
+    if (song.complete) return afterGlow(() => sequenceWin(firstWin));
   } else if (song.length < (trail.dark ? 6 : 5)) {
     song.length++;
     save(trailKey, trail);
   } else {
     trail.songDone = true;
     save(trailKey, trail);
-    go('path');
-    notes([523, 659, 784, 1046]);
-    notify(t('Sanctuary unlocked', 'Santuario abierto'));
-    return;
+    return afterGlow(() => {
+      go('path');
+      notes([523, 659, 784, 1046]);
+      notify(t('Sanctuary unlocked', 'Santuario abierto'));
+    });
   }
-  showLanterns();
-  $('#echo').textContent = t('Perfect! One more light.', '¡Perfecto! Una luz más.');
+  afterGlow(() => {
+    showLanterns();
+    $('#echo').textContent = t('Perfect! One more light.', '¡Perfecto! Una luz más.');
+  });
 }

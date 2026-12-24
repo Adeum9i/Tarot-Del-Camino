@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-daily-20';
+const CACHE = 'camino-arcana-zodiac-21';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -8,13 +8,14 @@ const ASSETS = [
   './icon.svg',
   './cards/art.js?v=15',
   './camino.css?v=18',
-  './camino.js?v=20',
+  './camino.js?v=21',
   './daily.js?v=20',
-  './daily.css?v=20',
+  './daily.css?v=21',
   './pisces.js?v=20',
+  './zodiac.js?v=21',
   './progress.js?v=20',
   './games/core.js?v=18',
-  './games/stages.js?v=18',
+  './games/stages.js?v=21',
   './games/crystal.js?v=19',
   './games/quests.js?v=19',
   './games/waves.js?v=19',
@@ -29,7 +30,7 @@ const ASSETS = [
   './media/amethyst.webp',
   './el-camino.webp',
   './realms.webp',
-  './games/style.css?v=19',
+  './games/style.css?v=21',
   './games/fonts/cormorant-garamond.woff2',
   './games/fonts/dm-sans.woff2',
   ...['deck', 'tarot', 'treasures', 'path', 'puzzle', 'encounters'].map(

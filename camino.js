@@ -16,13 +16,15 @@ const routeLink=(fn,image,title,sub)=>`<button class="routeLink" onclick="${fn}"
 const signName=()=>tr(signs[zodiac()],esSigns[zodiac()]);
 const crystalPic=i=>`<img class="crystal-pic" src="${isolated[i]}" alt="">`;
 const line=(copy)=>`<div class="subline">${copy}</div>`;
+// December wraps to Capricorn, just like January.
+window.skyArt=(z,compact=false)=>signSky(z%12,animate(),compact);
 home=function(){
  window.rememberJourney?.();
  const z=zodiac();
  const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span>${title}<b aria-hidden="true">›</b></button>`;
  render('home',`<div class="valley"><h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${tr('Life path','Camino de vida')} ${life()}</div>
  <h3>${tr('Daily rituals','Rituales diarios')}</h3>
- ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z))}
+ ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z,true))}
  ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
  ${row('geode',tr('Daily Geode','Geoda diaria'),gemArt(crystals[0][4]))}
  <h3>${tr('Explore your path','Explora tu camino')}</h3>
@@ -221,7 +223,7 @@ function profilePage(){
  const birthCards=`<div class="birth-list">${ids.map(id=>`<button onclick="cardDetail(${id},settings)">${photo(id)}<span><strong>${cardName(id)}</strong><small>${tr(cards[id][2],cards[id][3])}</small></span>${ico('arrow')}</button>`).join('')}</div>
  <p class="muted">${tr('These cards come from your life path number. Other tarot traditions may use a different method.','Estas cartas se basan en tu número de camino de vida. Otras tradiciones pueden usar otro método.')}</p>`;
  const appearance=`<button class="stat-link" onclick="draft={...profile};chooseTheme()"><span>${tr('Change theme','Cambiar tema')}<small>${tr(...themes[profile.theme||0].slice(0,2))}</small></span>${ico('arrow')}</button>
- ${toggleRow('motion',tr('Living motion','Movimiento vivo'),motionOn,tr('Card and geode effects','Efectos de cartas y geodas'))}`;
+ ${toggleRow('motion',tr('Living motion','Movimiento vivo'),motionOn,tr('Cards, horoscopes and geodes','Cartas, horóscopos y geodas'))}`;
  const language=`<div id="languages">${[['en','English'],['es','Español']].map(([key,label])=>`<button lang="${key}" aria-pressed="${key===lang}">${label}</button>`).join('')}</div>`;
  const help=`<p>${tr('Your journal and games are saved on this device. Anyone using this browser or app can switch between its journeys.','Tu diario y tus juegos se guardan en este dispositivo. Quien use este navegador o app puede cambiar entre los caminos guardados.')}</p>
  <p>${tr('Use Back up & restore before switching browsers, installing the Home Screen app or clearing website data. Back up each journey separately and keep the files private.','Usa Copia y restauración antes de cambiar de navegador, instalar la app o borrar datos. Guarda una copia privada de cada camino.')}</p>
@@ -465,11 +467,12 @@ window.addEventListener('pagehide',()=>stopSpeech());
 const oldSky=horoscope;
 horoscope=function(){
  oldSky();document.body.dataset.room='sky';const z=zodiac()%12,i=hashText(dateKey()+'|'+z)%dailyThemes.length;
- if(z===2){
-  const sky=screen.querySelector('.horoscope-hero');
-  sky.classList.add('pisces');
-  sky.querySelector('svg').outerHTML=piscesSky(animate());
- }
+ const sky=screen.querySelector('.horoscope-hero');
+ sky.classList.add('zodiacHero');
+ if(z===2)sky.classList.add('pisces');
+ sky.style.setProperty('--sign-sky',signColors[z][2]);
+ sky.style.setProperty('--sign-horizon',signColors[z][3]);
+ sky.style.setProperty('--sign-size',Math.min(11,79/signName().length)+'cqw');
  const b=screen.querySelector('.horoscope-listen');if(b)b.onclick=()=>play([108+i,121+z],screen.innerText)
 };
 const questionFor=()=>tr('What stands out to you in this reading?','¿Qué te llama la atención de esta lectura?');
