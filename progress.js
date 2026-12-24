@@ -68,6 +68,9 @@
   const preferences = {
     caminoProfile: profileData,
     caminoDaily: (x) => reading(x) && x.drawn.length === 1,
+    caminoDailyWeek: (x) =>
+      plain(x) && Object.keys(x).length <= 7 &&
+      Object.entries(x).every(([key, r]) => reading(r) && r.date === key && r.drawn.length === 1),
     caminoJournal: list((x) => reading(x) && int(7)(x.mode)),
     caminoGems: dict(date, int(29)),
     caminoSound: bool,
@@ -385,7 +388,7 @@
     try {
       sessionStorage.setItem(noticeKey, 'done');
     } catch {}
-    location.replace('./index.html?view=backup&v=19');
+    location.replace('./index.html?view=backup&v=20');
   }
 
   const title = () => tr('Back up & restore', 'Copia y restauración');

@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-waves-19';
+const CACHE = 'camino-arcana-daily-20';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -8,8 +8,11 @@ const ASSETS = [
   './icon.svg',
   './cards/art.js?v=15',
   './camino.css?v=18',
-  './camino.js?v=18',
-  './progress.js?v=19',
+  './camino.js?v=20',
+  './daily.js?v=20',
+  './daily.css?v=20',
+  './pisces.js?v=20',
+  './progress.js?v=20',
   './games/core.js?v=18',
   './games/stages.js?v=18',
   './games/crystal.js?v=19',

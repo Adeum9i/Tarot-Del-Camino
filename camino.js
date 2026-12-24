@@ -61,6 +61,7 @@ function rememberLists(){
 let currentSpread=null,pausedReading=null;
 window.visitTab=tab=>{
  rememberLists();
+ if(page==='readMenu'&&document.body.dataset.room==='day'&&tab!==page)pausedReading=dailyView.pause();
  if(page==='readMenu'&&document.body.dataset.room==='reading'&&tab!==page){
   if($('#q')&&currentSpread)pausedReading={mode,picks:currentSpread,intention:$('#q').value,
    revealed:[...screen.querySelectorAll('.flip')].map(b=>b.disabled),y:window.scrollY};
@@ -75,6 +76,7 @@ window.visitTab=tab=>{
  if(tab==='readMenu'&&pausedReading&&page!==tab){
   const saved=pausedReading;
   pausedReading=null;
+  if(saved.day)return dailyView.resume(saved);
   mode=saved.mode;
   if(saved.picks)pickScreen(saved);
   else{
@@ -331,7 +333,8 @@ window.matchGame=()=>gameLink('match');
 window.quizGame=()=>gameLink('quiz');
 window.puzzleGame=()=>gameLink('puzzle');
 window.sequenceGame=()=>gameLink('sequence');
-window.dailyFlip=()=>start(0);
+const dailyView=createDailyView({photo,cardName,signName,readingControl,animate});
+window.dailyFlip=()=>{pausedReading=null;dailyView.open()};
 modes[6]=['Quick Flip','Carta rápida'];contexts[6]=contexts[0];
 modes[7]=['Celtic Cross','Cruz celta'];
 contexts[7]=contexts[1];
@@ -399,7 +402,6 @@ pickScreen=function(saved=null){
  setTimeout(()=>{
  if(!el.isConnected||++finished<count)return;
  drawn=picks;question=$('#q').value;
- if(mode===0){daily={date:dateKey(),drawn,question};save('caminoDaily',daily)}
  const row=screen.querySelector('.row');
  result();screen.querySelector('article')?.before(row);
  screen.querySelectorAll('article .face').forEach(e=>e.hidden=true);
@@ -435,16 +437,16 @@ function resetReadingControl(){
  button.textContent=button.dataset.label;
  button.setAttribute('aria-pressed','false');
 }
-function readingControl(detail=false){
+function readingControl(detail=false,dayPage=false){
  if(!voiceOn)return;
- const anchor=detail?$('#deckBack'):screen.querySelector('h2');
+ const anchor=dayPage?$('#listenHere'):detail?$('#deckBack'):screen.querySelector('h2');
  const label=detail?tr('Listen to card','Escuchar carta'):tr('Listen to full reading','Escuchar lectura completa');
  anchor.insertAdjacentHTML('afterend',`<div class="read-tools"><button id="readAloud" class="wide" aria-pressed="false" data-label="${label}">${label}</button><small role="status"></small></div>`);
  const button=$('#readAloud'),status=button.nextElementSibling;
  button.onclick=()=>{
   if(button.getAttribute('aria-pressed')==='true')return stopSpeech();
   status.textContent='';
-  const selector=detail?'.focus-panel h2,.focus-panel .eyebrow,.focus-panel p':
+  const selector=dayPage?'[data-say]':detail?'.focus-panel h2,.focus-panel .eyebrow,.focus-panel p':
     '#screen>h2,#screen>h2~p.muted,article .eyebrow,article h3,article .pill,article .section-head,article p,.woven h3,.woven p,label[for=entry],label[for=note]';
   const text=Array.from(screen.querySelectorAll(selector),el=>el.textContent.trim().replaceAll(' · ','. ').replace(/([^.!?…])$/,'$1.')).join('\n');
   const finish=ok=>{
@@ -463,6 +465,11 @@ window.addEventListener('pagehide',()=>stopSpeech());
 const oldSky=horoscope;
 horoscope=function(){
  oldSky();document.body.dataset.room='sky';const z=zodiac()%12,i=hashText(dateKey()+'|'+z)%dailyThemes.length;
+ if(z===2){
+  const sky=screen.querySelector('.horoscope-hero');
+  sky.classList.add('pisces');
+  sky.querySelector('svg').outerHTML=piscesSky(animate());
+ }
  const b=screen.querySelector('.horoscope-listen');if(b)b.onclick=()=>play([108+i,121+z],screen.innerText)
 };
 const questionFor=()=>tr('What stands out to you in this reading?','¿Qué te llama la atención de esta lectura?');
@@ -479,6 +486,12 @@ result=function(){
 const journalView=journalDetail;
 journalDetail=function(i){
  rememberLists();
+ if(journal[i]?.mode===0){
+  openedJournal=i;
+  dailyView.memory(i);
+  screen.querySelectorAll('button[onclick="showJournal()"]').forEach(button=>button.onclick=()=>showJournal(journalPlace.query,journalPlace.y));
+  return
+ }
  journalView(i);
  const back=()=>showJournal(journalPlace.query,journalPlace.y);
  const link=document.createElement('button');
@@ -491,6 +504,7 @@ journalDetail=function(i){
 const saveResult=storeReading;
 storeReading=function(){
  pausedReading=null;
+ if(mode===0&&document.body.dataset.room==='day')return dailyView.store();
  const note=$('#entry')?.value||'';saveResult();
  const j=journal.find(x=>x.date===dateKey()&&x.mode===mode&&x.question===question&&JSON.stringify(x.drawn)===JSON.stringify(drawn));
  if(j&&note.trim()){j.note=j.note&&j.note!==note?j.note+'\n'+note:note;save('caminoJournal',journal);showJournal()}
