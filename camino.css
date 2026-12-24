@@ -133,6 +133,7 @@ body[data-room=home]{
 .path-landscape{background:url(el-camino.webp) center 18%/150%}
 .path-puzzle{width:36px;height:36px;background:url(cards/star.webp?v=15) center/cover;border-radius:50%}
 .path-crystal{width:36px;height:36px;background:url(media/jewels.webp) 0 0/300%}
+.path-sequence{width:44px;height:44px;background:radial-gradient(ellipse,#ffad6055,transparent 68%),url(games/lantern.svg) center/contain no-repeat}
 .pathRow b{margin-left:auto;flex:none;font:14px system-ui;color:var(--accent)}
 @media(hover:hover){.pathRow:hover{background:#7747220a}}
 

@@ -2114,3 +2114,77 @@ body.still .burst {
   object-fit: cover;
   display: block;
 }
+/* Lantern Sequence shares its four symbols with the El Camino challenge. */
+.poster.sequencePoster {
+  background:
+    linear-gradient(100deg, #1c142e 9%, #391641da 47%, #2312346b),
+    url(../el-camino.webp) 12% 71% / cover;
+}
+.sequencePoster img {
+  position: absolute;
+  height: 94%;
+  right: 4%;
+  width: 38%;
+  filter: drop-shadow(0 8px 15px #ff9b4666);
+}
+[data-page='sequence'] .intro h1 {
+  font-size: clamp(30px, 9.8vw, 48px);
+}
+[data-page='sequence'] .intro {
+  padding: 3px 0 8px;
+}
+[data-page='sequence'] .songPanel {
+  margin: 8px auto;
+  padding: clamp(14px, 4vw, 22px);
+  background:
+    linear-gradient(#1d112ac7, #160e29ba 45%, #100b22f7 88%),
+    url(../el-camino.webp) center / cover;
+}
+[data-page='sequence'] .songGrid {
+  max-width: min(340px, 43svh);
+  margin: clamp(10px, 2vh, 20px) auto;
+  gap: 12px;
+}
+[data-page='sequence'] .songGrid button {
+  min-width: 0;
+  font-size: clamp(14px, 3.8vw, 17px);
+}
+[data-page='sequence'] .songGrid button:not(.lit):not(:active) {
+  background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--glow) 14%, #170e26), #120e24eb 82%);
+  box-shadow: inset 0 0 0 4px #171028, inset 0 0 0 5px color-mix(in srgb, var(--glow) 26%, transparent);
+}
+[data-page='sequence'] .songGrid button.lit .ico {
+  stroke-width: 2.4;
+}
+[data-page='sequence'] .songDots {
+  margin: 16px auto;
+}
+[data-page='sequence'] #echo {
+  display: grid;
+  place-items: center;
+  text-wrap: balance;
+  line-height: 1.32;
+}
+[data-page='sequence'] #sing:disabled {
+  opacity: .66;
+}
+[data-page='sequence'] .sequenceStats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 14px;
+}
+.sequenceStats span + span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+}
+.sequenceWin img {
+  width: min(46%, 175px);
+  filter: drop-shadow(0 0 22px #ff993988);
+}
+.sequenceWin p {
+  margin: 12px auto 22px;
+}

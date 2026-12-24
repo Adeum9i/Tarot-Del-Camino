@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-profile-17';
+const CACHE = 'camino-arcana-sequence-18';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -7,10 +7,12 @@ const ASSETS = [
   './icon-512.png',
   './icon.svg',
   './cards/art.js?v=15',
-  './camino.css?v=17',
-  './camino.js?v=17',
-  './progress.js?v=17',
-  './games/core.js?v=17',
+  './camino.css?v=18',
+  './camino.js?v=18',
+  './progress.js?v=18',
+  './games/core.js?v=18',
+  './games/stages.js?v=18',
+  './games/lantern.svg',
   './meanings.js',
   './games.html',
   './media/card-back.webp',
@@ -21,10 +23,10 @@ const ASSETS = [
   './media/amethyst.webp',
   './el-camino.webp',
   './realms.webp',
-  './games/style.css?v=17',
+  './games/style.css?v=18',
   './games/fonts/cormorant-garamond.woff2',
   './games/fonts/dm-sans.woff2',
-  ...['deck', 'tarot', 'treasures', 'crystal', 'path', 'stages', 'puzzle', 'quests', 'encounters'].map(
+  ...['deck', 'tarot', 'treasures', 'crystal', 'path', 'puzzle', 'quests', 'encounters'].map(
     (name) => './games/' + name + '.js?v=2',
   ),
   ...Array.from({ length: 22 }, (_, i) => './' + art(i)),

@@ -183,21 +183,66 @@ function pairCaption(m, i) {
 }
 const lanternNotes = [392, 494, 587, 784];
 const lanternSymbols = ['sun', 'moon', 'star', 'gem'];
+const sequenceKey = 'caminoSequenceV1';
+const sequenceTitle = () => t('Lantern Sequence', 'Secuencia de faroles');
+// The trail and standalone game share the board, but never each other's save.
+let sequenceRun = read(sequenceKey, null);
+function newLights(size) {
+  const sequence = [];
+  while (sequence.length < size) sequence.push(shuffle(range(4).filter((n) => n !== sequence.at(-1)))[0]);
+  return { sequence, length: 3 };
+}
+function startSequence() {
+  sequenceRun = { ...newLights(8), best: sequenceRun?.best || 0, complete: false };
+  save(sequenceKey, sequenceRun);
+}
+function sequenceCaption() {
+  if (sequenceRun?.complete) return t('All six rounds complete', 'Seis rondas superadas');
+  if (sequenceRun?.length > 3)
+    return t('Resume round ', 'Continuar ronda ') + (sequenceRun.length - 2) + ' / 6';
+  return t('Watch the lights and repeat the pattern', 'Mira las luces y repite el patrón');
+}
+function sequenceHelp() {
+  if ($('#sing')?.disabled) showLanterns();
+  dialog(
+    sequenceTitle(),
+    `<p>${t('Tap Show sequence. Watch the four lanterns and wait for “Your turn”. Then tap the symbols in the order they lit up.', 'Toca Mostrar secuencia. Observa los cuatro faroles y espera a que aparezca «Tu turno». Toca los símbolos en el orden en que se encendieron.')}</p>
+    <p>${t('Each round adds one light. Replay the pattern as often as you like. If you miss a light, you can retry the same round.', 'Cada ronda añade una luz. Puedes volver a ver la secuencia cuando quieras. Si fallas, puedes repetir la misma ronda.')}</p>
+    <p>${t('Finish all six rounds for the first time to earn a bonus card for Crystal Match.', 'Completa las seis rondas por primera vez para ganar una carta extra para Crystal Match.')}</p>
+    <p>${t('Your round saves separately from El Camino.', 'Tu ronda se guarda por separado de El Camino.')}</p>`,
+  );
+}
+function sequenceWin(firstWin = false) {
+  root.innerHTML = `<div class="intro">${eyebrow(t('6 of 6 rounds', '6 de 6 rondas'))}<h1>${sequenceTitle()}</h1></div>
+    <div class="songPanel sequenceWin"><img src="games/lantern.svg" alt="">
+    <h2>${t('All eight lights!', '¡Las ocho luces!')}</h2>
+    <p>${firstWin ? t('First win! +1 bonus card for Crystal Match.', '¡Primera victoria! +1 carta extra para Crystal Match.') : t('You repeated the whole sequence.', 'Has repetido toda la secuencia.')}</p>
+    <button class="gold wide" id="playAgain">${ico('replay')} ${t('Play again', 'Jugar de nuevo')}</button>
+    <button class="wide" onclick="go('games')">${t('Back to games', 'Volver a juegos')}</button></div>`;
+  $('#playAgain').onclick = () => {
+    startSequence();
+    showLanterns();
+  };
+}
 let showToken = 0,
   echoIndex = 0;
 function showLanterns() {
   showToken++;
   echoIndex = 0;
-  if (!trail.song) {
-    const sequence = [];
-    while (sequence.length < 6) sequence.push(shuffle(range(4).filter((n) => n !== sequence.at(-1)))[0]);
-    trail.song = { sequence, length: 3 };
+  const standalone = view === 'sequence';
+  if (standalone) {
+    if (!sequenceRun) startSequence();
+    if (sequenceRun.complete) return sequenceWin();
+  } else if (!trail.song) {
+    trail.song = newLights(6);
     save(trailKey, trail);
   }
-  const len = trail.song.length;
-  root.innerHTML = `<div class="intro">${eyebrow(stageLabel() + ' · El Camino Místico')}<h1>${stageName()}</h1></div>
+  const song = standalone ? sequenceRun : trail.song;
+  const len = song.length;
+  const rounds = standalone ? 6 : trail.dark ? 4 : 3;
+  root.innerHTML = `<div class="intro">${eyebrow(standalone ? t('Mystic Games', 'Juegos Místicos') : stageLabel() + ' · El Camino Místico')}<h1>${standalone ? sequenceTitle() : stageName()}</h1></div>
  <div class="songPanel">
- <p>${t('Round', 'Ronda')} ${len - 2} / ${trail.dark ? 4 : 3}</p>
+ <p class="sequenceStats"><span>${t('Round', 'Ronda')} ${len - 2} / ${rounds}</span>${standalone ? `<span>${ico('crown')} ${t('Best', 'Récord')} ${song.best} / 6</span>` : ''}</p>
  <div class="songGrid">${lanternSymbols.map((icon, i) => `<button disabled onclick="echoNote(${i})" style="--glow:${['#ffbc58', '#9cdfff', '#eb98fb', '#52f2d7'][i]}">${ico(icon)}${[t('Sun', 'Sol'), t('Moon', 'Luna'), t('Star', 'Estrella'), t('Gem', 'Gema')][i]}</button>`).join('')}</div>
  <div class="songDots">${range(len)
    .map(() => '<i></i>')
@@ -206,15 +251,16 @@ function showLanterns() {
  <button class="gold wide" id="sing" onclick="sing()">${ico('replay')} ${t('Show sequence', 'Mostrar secuencia')}</button></div>`;
 }
 async function sing() {
+  const board = view;
   const token = ++showToken,
-    seq = trail.song;
+    seq = board === 'sequence' ? sequenceRun : trail.song;
   const buttons = [...root.querySelectorAll('.songGrid button')];
   echoIndex = 0;
   buttons.forEach((b) => (b.disabled = true));
   $('#sing').disabled = true;
   root.querySelectorAll('.songDots i').forEach((n) => n.classList.remove('lit'));
   for (const i of seq.sequence.slice(0, seq.length)) {
-    if (token !== showToken || view !== 'lanterns') return;
+    if (token !== showToken || view !== board) return;
     buttons[i].classList.add('lit');
     notes([lanternNotes[i]]);
     $('#echo').textContent = buttons[i].textContent;
@@ -222,18 +268,20 @@ async function sing() {
     buttons[i].classList.remove('lit');
     await new Promise((done) => setTimeout(done, 140));
   }
-  if (token !== showToken || view !== 'lanterns') return;
+  if (token !== showToken || view !== board) return;
   buttons.forEach((b) => (b.disabled = false));
   $('#sing').disabled = false;
   $('#echo').textContent = t('Your turn', 'Tu turno');
 }
 function echoNote(i) {
-  const song = trail.song;
+  const standalone = view === 'sequence';
+  const song = standalone ? sequenceRun : trail.song;
+  if (!root.querySelector('.songGrid button:enabled')) return;
   if (i !== song.sequence[echoIndex]) {
     showLanterns();
     $('#echo').textContent = t(
-      'Listen again. You keep this round.',
-      'Vuelve a escuchar. Conservas esta ronda.',
+      'Try again. You keep this round.',
+      'Inténtalo de nuevo. Conservas esta ronda.',
     );
     notes([262, 220]);
     return;
@@ -241,16 +289,25 @@ function echoNote(i) {
   notes([lanternNotes[i]]);
   root.querySelectorAll('.songDots i')[echoIndex++].classList.add('lit');
   if (echoIndex !== song.length) return;
-  if (song.length < (trail.dark ? 6 : 5)) {
+  if (standalone) {
+    const firstWin = song.best < 6 && song.length === song.sequence.length;
+    song.best = Math.max(song.best, song.length - 2);
+    song.complete = song.length === song.sequence.length;
+    if (!song.complete) song.length++;
+    save(sequenceKey, song);
+    if (firstWin) save('caminoPower', read('caminoPower', 0) + 1);
+    if (song.complete) return sequenceWin(firstWin);
+  } else if (song.length < (trail.dark ? 6 : 5)) {
     song.length++;
     save(trailKey, trail);
-    showLanterns();
-    $('#echo').textContent = t('Perfect! One more light.', '¡Perfecto! Una luz más.');
+  } else {
+    trail.songDone = true;
+    save(trailKey, trail);
+    go('path');
+    notes([523, 659, 784, 1046]);
+    notify(t('Sanctuary unlocked', 'Santuario abierto'));
     return;
   }
-  trail.songDone = true;
-  save(trailKey, trail);
-  go('path');
-  notes([523, 659, 784, 1046]);
-  notify(t('Sanctuary unlocked', 'Santuario abierto'));
+  showLanterns();
+  $('#echo').textContent = t('Perfect! One more light.', '¡Perfecto! Una luz más.');
 }

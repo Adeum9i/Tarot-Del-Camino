@@ -168,6 +168,7 @@
     lamps: opt(list(card, 3, 3)),
   });
   const games = {
+    caminoSequenceV1: shape({ sequence: list(int(3), 8, 8), length: int(8, 3), best: int(6), complete: bool }),
     caminoPower: count,
     caminoWorldReady: bool,
     caminoMatchBest: count,
@@ -372,7 +373,7 @@
     try {
       sessionStorage.setItem(noticeKey, 'done');
     } catch {}
-    location.replace('./index.html?view=backup&v=17');
+    location.replace('./index.html?view=backup&v=18');
   }
 
   const title = () => tr('Back up & restore', 'Copia y restauración');

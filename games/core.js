@@ -203,7 +203,8 @@ function showGames() {
  <button class="poster adventure" onclick="go('path')"><span>${eyebrow(t('Adventure', 'Aventura'))}<strong>El Camino Místico</strong><small>${route}</small></span>${ico('next')}</button>
  <button class="poster" onclick="go('quiz')"><span>${eyebrow(t('Learn', 'Aprende'))}<strong>Tarot Master</strong><small>${round}</small></span>${fan()}</button>
  <button class="poster jigsawPoster" onclick="go('puzzle')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>${puzzleTitle()}</strong><small>${painting}</small></span><div>${tarot(17)}${ico('puzzle')}</div></button>
- <button class="poster crystal" onclick="go('match')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>Crystal Match</strong><small>${board}</small></span><div class="cluster">${gem(1)}${gem(0)}${gem(4)}</div></button>`;
+ <button class="poster crystal" onclick="go('match')"><span>${eyebrow(t('Puzzle', 'Rompecabezas'))}<strong>Crystal Match</strong><small>${board}</small></span><div class="cluster">${gem(1)}${gem(0)}${gem(4)}</div></button>
+ <button class="poster sequencePoster" onclick="go('sequence')"><span>${eyebrow(t('Memory', 'Memoria'))}<strong>${sequenceTitle()}</strong><small>${sequenceCaption()}</small></span><img src="games/lantern.svg" alt=""></button>`;
 }
 function render() {
   document.documentElement.lang = lang;
@@ -235,13 +236,15 @@ function render() {
   $('#help').innerHTML = ico('help');
   $('#help').setAttribute('aria-label', t('How to play', 'Cómo jugar'));
   $('#help').onclick = () =>
-    ['match', 'pass'].includes(view)
-      ? crystalHelp()
-      : ['puzzle', 'jigsaw', 'restore'].includes(view)
-        ? puzzleHelp()
-        : ['path', 'pairs', 'lanterns'].includes(view)
-          ? pathHelp()
-          : tarotHelp();
+    view === 'sequence'
+      ? sequenceHelp()
+      : ['match', 'pass'].includes(view)
+        ? crystalHelp()
+        : ['puzzle', 'jigsaw', 'restore'].includes(view)
+          ? puzzleHelp()
+          : ['path', 'pairs', 'lanterns'].includes(view)
+            ? pathHelp()
+            : tarotHelp();
   $('#language').textContent = t('ES', 'EN');
   $('#language').setAttribute('aria-label', t('Español', 'English'));
   soundLabel();
@@ -256,6 +259,7 @@ function render() {
     jigsaw: showPuzzle,
     restore: showPuzzle,
     lanterns: showLanterns,
+    sequence: showLanterns,
     match: drawBoard,
     pass: drawBoard,
     pairs: showPairs,
@@ -269,6 +273,7 @@ function render() {
       jigsaw: puzzleTitle(),
       restore: puzzleTitle(),
       lanterns: stageName(),
+      sequence: sequenceTitle(),
       pass: 'Crystal Match',
       match: 'Crystal Match',
     }[view] || 'Tarot Master') + ' · Tarot del Camino';
@@ -326,7 +331,7 @@ function route() {
     }
     return startQuiz(1);
   }
-  go(['match', 'quiz', 'path', 'puzzle'].includes(loc) ? loc : 'games');
+  go(['match', 'quiz', 'path', 'puzzle', 'sequence'].includes(loc) ? loc : 'games');
 }
 window.addEventListener('hashchange', route);
 document.addEventListener('DOMContentLoaded', () => {

@@ -33,6 +33,7 @@ home=function(){
  ${row('matchGame','Crystal Match','<i class="path-crystal"></i>')}
  ${row('quizGame','Tarot Master',cardArt())}
  ${row('puzzleGame',tr('Tarot Jigsaw','Rompecabezas'),'<i class="path-puzzle"></i>')}
+ ${row('sequenceGame',tr('Lantern Sequence','Secuencia de faroles'),'<i class="path-sequence"></i>')}
  <h3>${tr('Personal','Personal')}</h3>
  ${row('showJournal',tr('Your journal','Tu diario'),'✎')}
  ${row('settings',tr('Voice & settings','Voz y ajustes'),'♫')}`);
@@ -191,7 +192,8 @@ function achievements(){
   ['pathGame','El Camino Místico',load('caminoKeepsakes',[]).length,11,tr('treasures','tesoros')],
   ['matchGame','Crystal Match',countIds('caminoQuestStars'),18,tr('levels won','niveles ganados')],
   ['quizGame','Tarot Master',learned,78,tr('cards learned','cartas aprendidas')],
-  ['puzzleGame',tr('Tarot Jigsaw','Rompecabezas'),countIds('caminoRestored'),66,tr('puzzles solved','puzles resueltos')]
+  ['puzzleGame',tr('Tarot Jigsaw','Rompecabezas'),countIds('caminoRestored'),66,tr('puzzles solved','puzles resueltos')],
+  ['sequenceGame',tr('Lantern Sequence','Secuencia de faroles'),load('caminoSequenceV1',{}).best||0,6,tr('rounds cleared','rondas superadas')]
  ];
  return entries.map(([fn,title,n,total,unit])=>`<button class="stat-link" onclick="${fn}()"><span>${title}<small>${n} / ${total} ${unit}</small><progress value="${n}" max="${total}" aria-label="${title}"></progress></span>${ico('arrow')}</button>`).join('');
 }
@@ -328,6 +330,7 @@ window.pathGame=()=>gameLink('path');
 window.matchGame=()=>gameLink('match');
 window.quizGame=()=>gameLink('quiz');
 window.puzzleGame=()=>gameLink('puzzle');
+window.sequenceGame=()=>gameLink('sequence');
 window.dailyFlip=()=>start(0);
 modes[6]=['Quick Flip','Carta rápida'];contexts[6]=contexts[0];
 modes[7]=['Celtic Cross','Cruz celta'];
