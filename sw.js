@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=15');
-const CACHE = 'camino-arcana-guidance-22';
+const CACHE = 'camino-arcana-guidance-22a';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -7,7 +7,7 @@ const ASSETS = [
   './icon-512.png',
   './icon.svg',
   './cards/art.js?v=15',
-  './camino.css?v=18',
+  './camino.css?v=22',
   './camino.js?v=22',
   './guidance.js?v=22',
   './guidance.css?v=22',

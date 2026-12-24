@@ -120,7 +120,7 @@ body[data-room=home]{
  color:#fff3d2;
  padding:9cqw 3% 0;
  text-shadow:0 1px 5px #000;
- margin:auto -4%;
+ margin:auto max(-4%, -18px);
  position:relative;
  font:15px/1.5 system-ui,sans-serif;
 }
