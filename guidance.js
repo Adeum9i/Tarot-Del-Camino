@@ -314,14 +314,14 @@ const caminoGuide = (() => {
   }
 
   // Use the existing date and sign so the reading stays the same offline.
-  function horoscopeTiles(day, z, number, color, intention) {
+  function horoscopeTiles(chart, z, number, color, intention) {
     const rows = scopes
       .map(([label, labelEs, , options], i) => {
-        const t = options[hashText(day + '|' + z + '|' + i) % options.length];
+        const t = options[(chart.sector + z + i) % options.length];
         const [light, , edge, ink] = palettes[i];
         return `<button type="button" class="charmTile" style="--tone:${light};--edge:${edge};--base:${ink};--shift:${-i * 1.7}s" onclick="caminoGuide.bloom(this)">
     ${jewel(i)}
-    <span class="charmText"><strong>${tr(label, labelEs)}</strong><span>${tr(...t)}</span></span>
+    <span class="charmText"><strong>${tr(label, labelEs)}</strong>${skyChart.topic(chart,i)}<span>${tr(...t)}</span></span>
    </button>`;
       })
       .join('');

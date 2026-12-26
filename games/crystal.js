@@ -113,6 +113,7 @@ function persistMatch() {
     save(trailKey, trail);
     return;
   }
+  if (match.stage) return save(endlessKey, match);
   if (match.goals) return save(questKey, match);
   save('caminoMatchV1', match);
   save('caminoMatchBest', Math.max(match.score, read('caminoMatchBest', 0)));
@@ -140,7 +141,7 @@ function drawBoard() {
  ${
    match.journey
      ? ''
-     : `<div class="switchMode"><button onclick="playMode('quest')" aria-pressed="${!!match.goals}">${ico('crown')} ${t('Quests', 'Retos')}</button><button onclick="playMode('classic')" aria-pressed="${!match.goals}">${t('Classic', 'Clásico')}</button></div>`
+     : `<div class="switchMode"><button onclick="playMode('quest')" aria-pressed="${!!match.goals && !match.stage}">${t('Quests', 'Retos')}</button><button onclick="playMode('endless')" aria-pressed="${!!match.stage}">${t('Endless','Infinito')}</button><button onclick="playMode('classic')" aria-pressed="${!match.goals}">${t('Classic', 'Clásico')}</button></div>`
  }
  ${
    match.goals
@@ -544,12 +545,13 @@ function crystalHelp() {
     `<p>${t('Swipe a card onto a neighbor to aim, or onto another card to unleash an Eclipse. Two cards together clear the entire board.', 'Desliza una carta a la casilla vecina para apuntar o sobre otra carta para activar un Eclipse que despeja todo el tablero.')}</p>
  ${
    match.goals
-     ? `<p>${match.journey ? '' : waveLabel(match) + ' · '}${questSummary(match)}</p>
+     ? `<p>${match.journey || match.stage ? '' : waveLabel(match) + ' · '}${questSummary(match)}</p>
  ${match.checkpoint ? `<p>${finaleRules(match)}</p>` : ''}
  <p>${t('Match on or beside seals, or hit them with a card blast. Double seals take two hits. Cards count when activated.', 'Combina sobre un sello o a su lado, o golpéalo con una explosión. Los dobles necesitan dos golpes. Las cartas cuentan.')}</p>
  ${
    match.journey
      ? ''
+     : match.stage ? `<p>${t('Clear every goal to advance. Two free shuffles per stage. Retries add up to six extra moves.', 'Cumple todas las metas para avanzar. Dos mezclas gratis por etapa. Los reintentos añaden hasta seis jugadas.')}</p>`
      : `<p>${t('Win both waves to advance. Your cards and up to 2 spare moves carry over. Wave 2 has a checkpoint and fresh moves. Finish with 2 or 5 moves left for extra stars.', 'Supera ambas fases para avanzar. Conservas las cartas y hasta 2 jugadas sobrantes. La fase 2 añade jugadas y un punto de guardado. Termina con 2 o 5 jugadas para ganar estrellas extra.')}</p>
  <p>${t('Each swap that makes a match or triggers a card costs one move. You have two free shuffles per wave.', 'Cada intercambio válido o activación de carta cuesta una jugada. Puedes mezclar dos veces por fase.')}</p>`
  }`

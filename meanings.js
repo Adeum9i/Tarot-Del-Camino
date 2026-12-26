@@ -81,3 +81,144 @@ function cardMessage({id,rev}){
  const [en,es,re,rs]=readings[id];
  return rev?tr(re,rs):tr(en,es)
 }
+
+const minorThemes = `A first idea|Primera idea
+Planning ahead|Hacer planes
+Expansion|Expansión
+Homecoming|Bienvenida
+Rivalry|Rivalidad
+Recognition|Reconocimiento
+Standing firm|Defenderse
+Swift news|Noticias rápidas
+Resilience|Resistencia
+Heavy duties|Sobrecarga
+Exploration|Exploración
+Bold pursuit|Audacia
+Warm confidence|Confianza
+Visionary leadership|Liderazgo
+Opening the heart|Abrir el corazón
+Mutual affection|Afecto mutuo
+Friendship|Amistad
+Indifference|Apatía
+Grief|Duelo
+Childhood memories|Recuerdos
+Tempting options|Fantasías
+Walking away|Alejarse
+Wish fulfilled|Deseo cumplido
+Family harmony|Armonía familiar
+Tender surprise|Sorpresa tierna
+Romantic offer|Invitación
+Empathy|Empatía
+Emotional balance|Calma emocional
+Clarity|Claridad
+Stalemate|Indecisión
+Heartbreak|Corazón roto
+Rest|Descanso
+Hollow victory|Victoria amarga
+Transition|Travesía
+Stealth|Sigilo
+Feeling trapped|Sentirse atrapada
+Night worries|Ansiedad
+Painful ending|Final doloroso
+Investigation|Investigación
+Decisive action|Decisión veloz
+Clear boundaries|Límites claros
+Sound judgment|Buen juicio
+A tangible start|Oportunidad real
+Juggling tasks|Malabares
+Teamwork|Trabajo en equipo
+Holding tightly|Aferrarse
+Hardship|Escasez
+Generosity|Generosidad
+Patience|Paciencia
+Practice|Práctica
+Independence|Independencia
+Legacy|Legado
+Practical study|Aprendizaje
+Steady progress|Constancia
+Practical care|Cuidado práctico
+Stewardship|Administración`.split('\n').map(row => row.split('|'));
+const reversedThemes = `Recklessness|Imprudencia
+Manipulation|Manipulación
+Ignoring intuition|Ignorar la intuición
+Neglect|Descuido
+Rigidity|Rigidez
+Questioning tradition|Cuestionar la tradición
+Disharmony|Desarmonía
+Lack of direction|Falta de dirección
+Self-doubt|Duda personal
+Isolation|Aislamiento
+Resistance to change|Resistencia al cambio
+Unfairness|Injusticia
+Stalling|Estancamiento
+Resistance to transformation|Resistencia a la transformación
+Imbalance|Desequilibrio
+Release|Liberación
+Avoiding change|Evitar el cambio
+Discouragement|Desánimo
+Clarity emerging|Claridad emergente
+Temporary sadness|Tristeza temporal
+Self-criticism|Autocrítica
+Unfinished business|Asuntos pendientes
+Creative block|Bloqueo creativo
+Fear of change|Miedo al cambio
+Delays|Demoras
+Uneasy celebration|Celebración incompleta
+Avoided conflict|Conflicto evitado
+Dependence on praise|Dependencia del reconocimiento
+Exhaustion|Agotamiento
+Mixed signals|Señales confusas
+Hypervigilance|Alerta excesiva
+Sharing the load|Delegar responsabilidades
+Hesitation|Vacilación
+Impulsiveness|Impulsividad
+Insecurity|Inseguridad
+Impatience|Impaciencia
+Bottled emotions|Emociones contenidas
+Unequal affection|Afecto desigual
+Exclusion|Exclusión
+Renewed interest|Interés renovado
+Acceptance|Aceptación
+Idealizing the past|Idealización del pasado
+Clarity of choice|Claridad al elegir
+Fear of leaving|Miedo a partir
+Dissatisfaction|Insatisfacción
+Hidden discord|Discordia oculta
+Emotional shyness|Timidez emocional
+Empty promises|Promesas vacías
+Emotional overload|Sobrecarga emocional
+Suppressed feelings|Sentimientos reprimidos
+Clouded judgment|Juicio confuso
+Avoidance|Evasión
+Healing|Sanación
+Restlessness|Inquietud
+Reconciliation|Reconciliación
+Unfinished transition|Transición inconclusa
+Exposure|Engaño descubierto
+Freedom|Liberación
+Seeking support|Buscar apoyo
+Recovery|Recuperación
+Rumors|Rumores
+Haste|Precipitación
+Bitterness|Amargura
+Misuse of authority|Abuso de autoridad
+Hidden costs|Costes ocultos
+Overcommitment|Exceso de compromisos
+Poor coordination|Descoordinación
+Letting go|Soltar el control
+Improving circumstances|Mejora económica
+Strings attached|Ayuda condicionada
+Reassessment|Reevaluación
+Perfectionism|Perfeccionismo
+Keeping up appearances|Guardar las apariencias
+Family pressures|Presiones familiares
+Procrastination|Postergación
+Stagnation|Estancamiento
+Self-neglect|Descuido personal
+Materialism|Materialismo`.split('\n').map(row => row.split('|'));
+function readingTheme(d) {
+  return d.rev ? tr(...reversedThemes[d.id]) : tr(cards[d.id][2], cards[d.id][3]);
+}
+if (typeof cards !== 'undefined') {
+  minorThemes.forEach(([en,es],i) => cards[22+i].splice(2,2,en,es));
+}

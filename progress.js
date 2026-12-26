@@ -72,12 +72,11 @@
       plain(x) && Object.keys(x).length <= 7 &&
       Object.entries(x).every(([key, r]) => reading(r) && r.date === key && r.drawn.length === 1),
     caminoJournal: list((x) => reading(x) && int(7)(x.mode)),
-    caminoGems: dict(date, int(29)),
+    caminoGems: dict(date, int(59)),
     caminoSound: bool,
     caminoMotion: bool,
     caminoVoice: bool,
     caminoDeviceReading: bool,
-    caminoMusic: bool,
     caminoMusicVolume: int(100),
     'reader-en': one('Charlotte', 'Connor'),
     'reader-es': one('Violeta', 'Diego'),
@@ -128,7 +127,7 @@
       loose: unique(int([5, 11, 19][x.size]), 20),
     })(x);
   const questionData = shape({
-    mode: int(4),
+    mode: int(6),
     id: card,
     offset: one(0, 2, 4),
     options: unique(card, 4),
@@ -141,7 +140,7 @@
     q.options.length >= 2 &&
     (q.offset !== 4 || q.message === true || q.options.every(int(21)));
   const lesson = shape({
-    mode: int(4, -1),
+    mode: int(6, -1),
     questions: list(question, 10, 1),
     index: count,
     points: count,
@@ -178,6 +177,7 @@
     lamps: opt(list(card, 3, 3)),
   });
   const games = {
+    caminoMusic: bool,
     caminoSequenceV1: shape({
       sequence: list(int(3), 8, 8),
       length: int(8, 3),
@@ -188,7 +188,14 @@
     caminoWorldReady: bool,
     caminoMatchBest: count,
     caminoMatchV1: shape(board),
-    caminoCrystalMode: one('classic', 'quest'),
+    caminoCrystalMode: one('classic', 'quest', 'endless'),
+    caminoEndlessV1: shape({
+      ...board, stage: int(Number.MAX_SAFE_INTEGER, 1), assist: int(6),
+      charge: int(3), next: int(9, 6), moves: int(23), shuffles: int(2),
+      goals: goalCounts, tally: goalCounts,
+      seals: dict((k) => /^(?:[0-9]|[1-5][0-9]|6[0-3])$/.test(k), int(2)),
+      finished: opt(bool), stars: opt(int(3, 1)),
+    }),
     caminoCrystalQuest: (x) => matchData(x) && !x.journey,
     caminoGuardians: unique(one(17, 16, 18), 3),
     caminoQuestStars: dict((k) => /^([0-9]|1[0-7])$/.test(k), int(3, 1)),
@@ -200,16 +207,18 @@
     caminoKeepsakes: unique(one(...stopNames, 'butterfly', 'coin', 'key', 'crescent', 'owl', 'vial'), 11),
     caminoLessonV2: (x) => lesson(x) && x.index < x.questions.length,
     caminoQuizJournalV1: list(
-      shape({ id: card, choice: card, mode: opt(int(4)), offset: one(0, 2, 4), ok: bool, date: count }),
+      shape({ id: card, choice: card, mode: opt(int(6)), offset: one(0, 2, 4), ok: bool, date: count }),
     ),
   };
-  for (let n = 0; n < 5; n++) games['caminoQuizBest' + n] = count;
+  for (let n = 0; n < 7; n++) games['caminoQuizBest' + n] = count;
   for (const name of [
     'tarot0',
     'tarot1',
     'tarot2',
     'tarot3',
     'tarot4',
+    'tarot5',
+    'tarot6',
     'visitors',
     'shadow',
     'memory',

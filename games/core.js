@@ -90,11 +90,9 @@ const gem = (n) =>
   `<i class="gem" style="background-position:${(n % 3) * 50}% ${Math.floor(n / 3) * 50}%"></i>`;
 const eyebrow = (s) => `<div class="eyebrow">${s}</div>`;
 let view = 'games',
-  timer,
   noticeTimer,
   context,
-  music = false,
-  beat = 0;
+  music = soundtrack.enabled;
 function notify(s) {
   const el = $('#notice');
   el.textContent = s;
@@ -113,7 +111,7 @@ function notes(list, long = false) {
     a.connect(g);
     g.connect(context.destination);
     g.gain.setValueAtTime(0.0001, at);
-    g.gain.exponentialRampToValueAtTime(long ? 0.022 : 0.062, at + 0.02);
+    g.gain.exponentialRampToValueAtTime(long ? 0.012 : 0.022, at + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, at + (long ? 2 : 0.58));
     a.start(at);
     a.stop(at + (long ? 2.05 : 0.6));
@@ -124,49 +122,17 @@ function soundLabel() {
   $('#music').setAttribute('aria-label', t('Music and sound', 'Música y sonido'));
   $('#music').setAttribute('aria-pressed', music);
 }
-$('#music').onclick = async () => {
-  try {
-    if (!context) context = new (window.AudioContext || window.webkitAudioContext)();
-    if (music) {
-      music = false;
-      clearInterval(timer);
-      await context.suspend();
-    } else {
-      await context.resume();
-      music = true;
-      const tune = () =>
-        notes(
-          [
-            [196, 392],
-            [294],
-            [330],
-            [247],
-            [165, 330],
-            [294],
-            [392],
-            [440],
-            [130.8, 262],
-            [330],
-            [392],
-            [294],
-            [146.8, 294],
-            [370],
-            [440],
-            [294],
-          ][beat++ % 16],
-          true,
-        );
-      tune();
-      timer = setInterval(tune, 610);
-    }
-    soundLabel();
-  } catch {
-    notify(t('Sound unavailable', 'Sonido no disponible'));
-  }
+function syncAudio() {
+  music = soundtrack.enabled;
+  context = soundtrack.context;
+  soundLabel();
+}
+window.addEventListener('camino-audio', syncAudio);
+$('#music').onclick = () => {
+  save('caminoMusic', !music);
+  soundtrack.set(!music);
+  syncAudio();
 };
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden && music) $('#music').click();
-});
 function dialog(title, body, css = '') {
   pop.className = css;
   pop.innerHTML = `<button class="close" aria-label="${t('Close', 'Cerrar')}" onclick="pop.close()">${ico('close')}</button><h2 id="popTitle">${title}</h2>${body}`;
@@ -182,7 +148,9 @@ pop.onclick = (e) => {
 function showGames() {
   const quest = read('caminoCrystalQuest', null);
   const classic = read('caminoCrystalMode', 'quest') === 'classic';
-  const board = classic
+  const endless = read('caminoEndlessV1', null);
+  const board = read('caminoCrystalMode', 'quest') === 'endless' && endless
+    ? endlessLabel(endless) : classic
     ? t('Classic', 'Clásico') + ' · ' + read('caminoMatchBest', 0).toLocaleString(lang)
     : quest
       ? t('Level ', 'Nivel ') + (quest.level + 1) + ' · ' + quests[quest.level][l()]
@@ -194,7 +162,7 @@ function showGames() {
   const round =
     lesson && !lesson.finished
       ? t('Resume', 'Continuar') + ' · ' + (lesson.index + 1) + ' / ' + lesson.questions.length
-      : t('Five ways to read the cards', 'Cinco formas de leer las cartas');
+      : t('Seven ways to read the cards', 'Siete formas de leer las cartas');
   const pieces = read(puzzleKey, null);
   const painting = pieces?.loose.length
     ? t('Pieces left', 'Piezas restantes') + ' · ' + pieces.loose.length

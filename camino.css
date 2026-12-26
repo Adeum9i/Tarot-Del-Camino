@@ -264,7 +264,7 @@ input[type=range]{appearance:auto;border:0;background:transparent;padding:0;acce
 .theme-tile .mini-icon{width:27px;height:27px;background:var(--base);padding:4px;border-radius:50%;opacity:1}
 .specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .specimens button{padding:12px;display:flex;gap:4px;flex-direction:column;align-items:center}
-.specimens img{width:90%;max-height:120px;object-fit:contain}
+.specimens svg.crystal-pic{width:min(90%,120px);aspect-ratio:1;display:block}.specimens img{width:90%;max-height:120px;object-fit:contain}
 .specimens strong{font-size:22px}
 .specimens small{font-size:12px}
 [data-room=geode] #screen>.center{padding-top:34px}

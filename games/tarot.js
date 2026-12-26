@@ -12,6 +12,8 @@ const modes = [
   ['gem', 'Mystic', 'Mística', 'Suits and numbers', 'Palos y números', 1],
   ['moon', 'Oracle', 'Oráculo', 'Reversed meanings', 'Cartas invertidas', 2],
   ['crown', 'Tarot Master', 'Maestría', '78 visitor stories', '78 historias', 4],
+  ['star','Read the message','Lee el mensaje','78 upright clues','78 pistas al derecho',5],
+  ['moon','Shadow readings','Lecturas de sombras','78 reversed clues','78 pistas invertidas',6],
 ];
 // A visitor asks for a particular quality. The feedback connects that quality to the card.
 const stories = {
@@ -87,7 +89,7 @@ function mastered() {
 function revision() {
   const misses = new Map();
   for (const e of entries()) {
-    const mode = e.mode ?? (e.offset === 4 ? 3 : e.id >= 22 ? 2 : 1);
+    const mode = e.mode ?? ((e.offset === 4 || e.mode === 6) ? 3 : e.id >= 22 ? 2 : 1);
     const key = mode + '-' + e.id;
     if (e.ok) misses.delete(key);
     else misses.set(key, { mode, id: e.id });
@@ -101,7 +103,7 @@ function tarotHome() {
  <div class="study"><div><strong>${n} / 78</strong> ${t('cards learned', 'cartas aprendidas')}<div class="track"><i style="width:${(n / 78) * 100}%"></i></div></div><button onclick="go('journal')">${ico('book')}${t('Journal', 'Diario')}</button></div>
  ${lesson && !lesson.finished ? `<button class="gold wide" onclick="go('round')">${t('Resume', 'Continuar')} · ${lesson.index + 1} / ${lesson.questions.length} ${ico('next')}</button>` : ''}
  <div class="caption">${t('Choose a challenge', 'Elige un desafío')}</div>
- <div class="lessons">${[1, 0, 2, 3, 4]
+ <div class="lessons">${[1, 0, 2, 3, 5, 6, 4]
    .map((i) => {
      const m = modes[i];
      return `<button onclick="startQuiz(${i})"><i class="seal">${ico(m[0])}</i><span><strong>${m[l() + 1]}</strong><small>${m[l() + 3]}</small></span><em>${read(bestKey(i), 0) ? read(bestKey(i), 0) + '/10' : ''}</em>${ico('next')}</button>`;
@@ -110,10 +112,11 @@ function tarotHome() {
  <p class="hint">${ico('gem')} ${t('Score 7/10 to earn a bonus card in Crystal Match.', 'Logra 7/10 y gana una carta extra en Crystal Match.')}</p>`;
 }
 function poolFor(m) {
+  if (m >= 5) return range(78);
   return m === 4 ? Object.keys(stories).map(Number) : m === 2 ? range(56).map((i) => i + 22) : range(22);
 }
 function question({ mode, id }) {
-  const offset = [0, 2, 2, 4, 0][mode];
+  const offset = [0, 2, 2, 4, 0, 0, 0][mode];
   const options = shuffle([
     id,
     ...shuffle(poolFor(mode).filter((n) => n !== id)).slice(0, mode === 4 ? 2 : 3),
@@ -122,7 +125,7 @@ function question({ mode, id }) {
     mode,
     id,
     offset,
-    options: mode === 4 ? alternatives(id, poolFor(mode), 3) : options,
+    options: mode >= 4 ? alternatives(id, poolFor(mode), mode === 4 ? 3 : 4) : options,
     choice: null,
   };
 }
@@ -144,6 +147,7 @@ function startQuiz(mode, confirm = false) {
   go('round');
 }
 function summary(q) {
+  if (q.mode === 6) return `<strong>${cardName(q.id)} · ${t('Reversed','Invertida')}</strong><p>${readings[q.id][2+l()]}</p>`;
   const id = q.id;
   return `<strong>${cardName(id)} · ${q.offset === 4 ? deck[id][4 + l()] : insight(id)}</strong><p>${readings[id][(q.offset === 4 ? 2 : 0) + l()]}</p>`;
 }
@@ -158,13 +162,15 @@ function showRound() {
     t('Which meaning fits this card?', '¿Qué significa esta carta?'),
     t('What does this reversal suggest?', '¿Qué sugiere esta carta invertida?'),
     stories[q.id]?.[l()] + (q.id >= 22 ? t(' Which card fits?', ' ¿Qué carta encaja?') : ''),
+    readings[q.id][l()],
+    readings[q.id][2 + l()],
   ][q.mode];
   root.innerHTML = `<section class="round">
  <div class="between">${eyebrow(modes[q.mode][1 + l()])}<b>${index + 1} / ${questions.length}</b><span class="score">${ico('star')} ${points}</span></div>
  <div class="steps">${questions.map((x, i) => `<i class="${x.choice === null ? (i === index ? 'now' : '') : x.id === x.choice ? 'yes' : 'no'}"></i>`).join('')}</div>
  ${
-   q.mode === 4
-     ? `<div class="story">${ico('lantern')}<h2>${prompt}</h2></div>`
+   q.mode >= 4
+     ? `<div class="story">${ico('lantern')}<h2>${prompt}</h2>${q.mode >= 5 ? t('Which card fits?', '¿Qué carta encaja?') : ''}</div>`
      : `<div class="focusCard">${halo()}<button onclick="inspectQuestion()" aria-label="${t('Enlarge illustration', 'Ampliar ilustración')}">${tarot(q.id, q.mode === 0 && !done, q.offset === 4)}</button></div>
  ${q.mode === 0 && !done ? '' : `<h2>${cardName(q.id)}</h2>`}<p class="question">${prompt}</p>`
  }
@@ -249,8 +255,8 @@ function showJournal() {
    .map(
      (
        e,
-     ) => `<article class="entry"><button onclick="dialog(cardName(${e.id}),tarot(${e.id},false,${e.offset === 4}),'enlarge')" aria-label="${t('Enlarge', 'Ampliar')} ${cardName(e.id)}">${tarot(e.id, false, e.offset === 4)}</button>
- <div><small class="${e.ok ? 'good' : 'miss'}">${e.ok ? t('Correct', 'Correcto') : t('Review', 'Repasar')} · ${e.offset === 4 ? t('Reversed', 'Invertida') : t('Upright', 'Derecha')} · ${new Date(e.date).toLocaleDateString(lang)}</small>
+     ) => `<article class="entry"><button onclick="dialog(cardName(${e.id}),tarot(${e.id},false,${(e.offset === 4 || e.mode === 6)}),'enlarge')" aria-label="${t('Enlarge', 'Ampliar')} ${cardName(e.id)}">${tarot(e.id, false, (e.offset === 4 || e.mode === 6))}</button>
+ <div><small class="${e.ok ? 'good' : 'miss'}">${e.ok ? t('Correct', 'Correcto') : t('Review', 'Repasar')} · ${(e.offset === 4 || e.mode === 6) ? t('Reversed', 'Invertida') : t('Upright', 'Derecha')} · ${new Date(e.date).toLocaleDateString(lang)}</small>
  ${summary(e)}${e.ok ? '' : `<small>${t('You chose', 'Elegiste')} · ${e.mode === 2 ? insight(e.choice) : deck[e.choice][e.offset + l()]}</small>`}</div></article>`,
    )
    .join('')}

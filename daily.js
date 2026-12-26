@@ -1,5 +1,5 @@
 'use strict';
-// Deck order matches meanings.js. Each practice works alongside either
+// Deck order matches meanings.js?v=27. Each practice works alongside either
 // orientation's interpretation and question. No personal data leaves this page.
 const dailyPractices =
   `I can be a beginner and still trust my judgment.|Puedo empezar de cero y confiar en mi criterio.|Try the smallest version of something new for five minutes.|Prueba durante cinco minutos algo nuevo en su forma más sencilla.
@@ -191,7 +191,7 @@ function createDailyView({ photo, cardName, signName, readingControl, animate })
       <div id="listenHere"></div>
       ${item.question ? `<p class="dayQuestion">${esc(item.question)}</p>` : ''}
       <div class="dayInsight">
-        <h4 data-say>${tr(c[2], c[3])}</h4>
+        <h4 data-say>${readingTheme(d)}</h4>
         <p data-say>${cardMessage(d)}</p>
       </div>
       <div class="dayMantra">

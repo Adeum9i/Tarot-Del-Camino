@@ -78,6 +78,11 @@ function createQuest(level, journey = false) {
   return q;
 }
 function openMatch() {
+  if (read('caminoCrystalMode', 'quest') === 'endless') {
+    const run = read(endlessKey, null) || createEndless(1);
+    save(endlessKey, run);
+    return run;
+  }
   if (read('caminoCrystalMode', 'quest') === 'classic') return restoreMatch();
   return read(questKey, null) || createQuest(0);
 }
@@ -137,13 +142,13 @@ function goalMeter(q, k, n) {
 }
 function questStats() {
   const q = match;
-  const heading = q.journey
+  const heading = q.stage ? `<strong>${endlessLabel(q)}</strong>` : q.journey
     ? `<strong>${quests[q.level][l()]}</strong>`
     : `<button onclick="levels()">${ico('crown')} ${q.level + 1} · ${quests[q.level][l()]} ▾</button>`;
   const moves = q.journey
     ? t('Trail', 'Ruta')
     : q.moves + ' ' + (q.moves === 1 ? t('move', 'jugada') : t('moves', 'jugadas'));
-  const wave = q.journey ? '' : `<small class="waveLabel">${waveLabel(q)}</small>`;
+  const wave = q.journey || q.stage ? '' : `<small class="waveLabel">${waveLabel(q)}</small>`;
   let targets;
   if (q.checkpoint && guardianOf(q)) {
     targets = guardianStatus(q);
@@ -194,6 +199,17 @@ function checkQuest() {
     return false;
   }
   if (!win && q.moves > 0) return false;
+  if (q.stage) {
+    q.finished = true;
+    if (win) {
+      q.stars = 1 + Number(q.moves >= 2) + Number(q.moves >= 5);
+      notes([392, 494, 587, 784, 988]);
+    }
+    persistMatch();
+    drawBoard();
+    endlessResult(q);
+    return true;
+  }
   if (win && !q.checkpoint) {
     beginFinale();
     return true;
@@ -219,6 +235,7 @@ function checkQuest() {
   return true;
 }
 function questEnd() {
+  if (match.stage) return endlessResult(match);
   const q = match,
     more = q.level < quests.length - 1;
   const wonBoss = q.stars && q.checkpoint && guardianOf(q);
@@ -256,6 +273,9 @@ function questEnd() {
   );
 }
 function questTip(q) {
+  if (q.stage) return q.finished ? endlessLabel(q) : q.goals.seals
+    ? t('Match beside seals or blast them with a card.', 'Combina junto a los sellos o usa una carta.')
+    : t('Meet the targets before moves run out. Match four to summon a card.', 'Cumple las metas antes de agotar las jugadas. Une cuatro para invocar una carta.');
   if (q.finished)
     return q.stars
       ? t('Your stars are saved.', 'Tus estrellas se han guardado.')

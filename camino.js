@@ -14,7 +14,7 @@ const photo=(id,rev=false)=>`<span class="miniature ${rev?'inverted':''}" aria-h
 const bundle=arr=>`<span class="bundle" aria-hidden="true">${arr.slice(0,3).map(d=>photo(d.id,d.rev)).join('')}</span>`;
 const routeLink=(fn,image,title,sub)=>`<button class="routeLink" onclick="${fn}">${image}<span class="copy"><strong>${title}</strong><small>${sub}</small></span>${ico('arrow')}</button>`;
 const signName=()=>tr(signs[zodiac()],esSigns[zodiac()]);
-const crystalPic=i=>`<img class="crystal-pic" src="${isolated[i]}" alt="">`;
+const crystalPic=mineralImage;
 const line=(copy)=>`<div class="subline">${copy}</div>`;
 // December wraps to Capricorn, just like January.
 window.skyArt=(z,compact=false)=>signSky(z%12,animate(),compact);
@@ -23,6 +23,7 @@ home=function(){
  const z=zodiac();
  const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span>${title}<b aria-hidden="true">›</b></button>`;
  render('home',`<div class="valley"><h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${caminoGuide.pathInfoButton()}</div>
+ ${journeyStats.panel()}
  <h3>${tr('Daily rituals','Rituales diarios')}</h3>
  ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z,true))}
  ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
@@ -170,9 +171,10 @@ showJournal=function(query='',scroll=0){
 collection=function(){
  const dates=Object.keys(gems).sort().reverse();
  render('showJournal',`${vista(tr('Your treasures','Tus tesoros'),tr('Crystal collection','Colección de cristales'),line(new Set(Object.values(gems)).size+' / '+crystals.length+' '+tr('discovered','descubiertos')))}
+ <p class="muted">${tr('Discover all 60 before the next collection cycle begins.','Descubre los 60 antes de empezar otro ciclo.')}</p>
  ${dates.length?`<div class="specimens">${dates.map(date=>{
   const id=gems[date],c=crystals[id];
-  return `<button onclick="crystalDetail('${date}')">${crystalPic(id)}<strong>${tr(c[0],c[1])}</strong><small>${tr(c[2],c[3])}</small><small>${dateLabel(date)}</small></button>`
+  return `<button onclick="crystalDetail('${date}')">${crystalPic(id)}<strong>${tr(c[0],c[1])}</strong><small>${tr(c[2],c[3])}</small><small>${journeyStats.rarity(id)} · ${dateLabel(date)}</small></button>`
  }).join('')}</div>`:`<div class="panel blank center">${crystalPic(0)}<p>${tr('Open your first Daily Geode to begin your collection.','Abre tu primera geoda diaria para iniciar tu colección.')}</p></div>`}
  <button class="wide primary" onclick="geode()">${tr('Daily Geode','Geoda del día')}</button>`);
  document.body.dataset.room='gems'
@@ -222,9 +224,9 @@ function audioPreferences(){
  ${window.speechSynthesis && window.SpeechSynthesisUtterance ? toggleRow('deviceReading',tr('Device voice','Voz del dispositivo'),deviceReadingEnabled(),tr('Show a separate button to read the full tarot text aloud.','Mostrar un botón aparte para escuchar la lectura completa del tarot.')) : ''}
  </fieldset>
  ${toggleRow('geodeSound',tr('Geode sound','Sonido de geoda'),sound)}
- ${toggleRow('music',tr('Ambient music','Música ambiental'),musicEnabled)}
- <label for="volume">${tr('Music volume','Volumen de música')} · <output id="music-value">${musicVolume}%</output></label>
- <input id="volume" type="range" min="0" max="100" value="${musicVolume}">`
+ ${toggleRow('music',tr('Music throughout the app','Música en toda la app'),soundtrack.enabled)}
+ <label for="volume">${tr('Music volume','Volumen de música')} · <output id="music-value">${soundtrack.volume}%</output></label>
+ <input id="volume" type="range" min="0" max="100" value="${soundtrack.volume}">`
 }
 function profilePage(){
  const z=zodiac(),a=astro[z%12],total=life();
@@ -291,13 +293,14 @@ settings=function(section=''){
  };
  $('#motion').onchange=e=>{motionOn=e.target.checked;save('caminoMotion',motionOn);applyMotion()};
  $('#music').onchange=e=>{
-  musicEnabled=e.target.checked;save('caminoMusic',musicEnabled);
-  if(musicEnabled)ambientUnlock();else ambientStop()
+  save('caminoMusic',e.target.checked);
+  soundtrack.set(e.target.checked)
  };
  $('#volume').oninput=e=>{
-  musicVolume=Number(e.target.value);save('caminoMusicVolume',musicVolume);
-  $('#music-value').textContent=musicVolume+'%';
-  if(musicBus)musicBus.gain.setTargetAtTime(musicVolume/100,musicContext.currentTime,.1)
+  const value=Number(e.target.value);
+  save('caminoMusicVolume',value);
+  $('#music-value').textContent=value+'%';
+  soundtrack.level(value)
  };
  const test=screen.querySelector('.voice-test');
  $('#story-voices').onchange=e=>{
@@ -374,8 +377,7 @@ const spreads=[
 const roles=i=>tr(...spreads[i]).split('|');
 function synthesis(){
  const ideas=drawn.map(d=>{
-  const idea=tr(cards[d.id][2],cards[d.id][3]).toLowerCase();
-  return d.rev?tr('a new perspective on ','otra perspectiva sobre ')+idea:idea
+  return readingTheme(d).toLowerCase();
  });
  const [a,b,c,d,e,f,g,h,i,j]=ideas;
  const lines={
@@ -449,10 +451,12 @@ function showPlayback(button,playing){
  if(stop)stop.disabled=!playing
 }
 function setPlaying(button){
+ soundtrack.duck(true);
  activeControl=button;
  showPlayback(button,true)
 }
 function resetReadingControl(){
+ soundtrack.duck(false);
  if(!activeControl)return;
  const b=activeControl;
  activeControl=null;
@@ -504,7 +508,7 @@ function dailyPlayer(kind,clips,anchor,device=''){
  if(!voiceOn)return;
  const chosen=selectedVoice();
  const options=recordedVoices[lang].map(name=>`<option ${name===chosen?'selected':''}>${name}</option>`).join('');
- const caption=kind==='daily'?tr('Card summary','Resumen de la carta'):tr('Daily horoscope','Horóscopo diario');
+ const caption=kind==='daily'?tr('Card summary','Resumen de la carta'):tr('Horoscope summary','Resumen del horóscopo');
  anchor.insertAdjacentHTML('afterend',`<div class="read-tools dailyAudio" role="group" aria-label="${caption}">
    <div class="dailyBar">
     <span class="dailyVoice"><select aria-label="${tr('Narrator','Voz')}" id="dailyNarrator">${options}</select></span>
@@ -578,7 +582,7 @@ function readingControl(detail=false,dayPage=false,cardId){
 window.addEventListener('pagehide',()=>stopSpeech());
 const oldSky=horoscope;
 horoscope=function(){
- oldSky();document.body.dataset.room='sky';const z=zodiac()%12,i=hashText(dateKey()+'|'+z)%dailyThemes.length;
+ oldSky();document.body.dataset.room='sky';document.body.dataset.skyDay=dateKey();const z=zodiac()%12,i=skyChart.calculate(dateKey(),profile.dob).theme;
  const sky=screen.querySelector('.horoscope-hero');
  sky.classList.add('zodiacHero');
  if(z===2)sky.classList.add('pisces');
@@ -588,6 +592,11 @@ horoscope=function(){
  const listen=dailyPlayer('horoscope',[108+i,121+z],screen.querySelector('.date-line'));
  if(listen)listen.click()
 };
+function refreshSky(){
+ if(!document.hidden && document.body.dataset.room==='sky' && document.body.dataset.skyDay!==dateKey())horoscope()
+}
+document.addEventListener('visibilitychange',refreshSky);
+setInterval(refreshSky,60000);
 const questionFor=()=>tr('What stands out to you in this reading?','¿Qué te llama la atención de esta lectura?');
 const showResults=result;
 result=function(){
@@ -645,7 +654,7 @@ function displayGem(id){
  if(!texture.naturalWidth)return;
  ctx.save();ctx.setTransform(295*C,295*S*B,0,295*A,360,330);ctx.beginPath();
  for(let [x,y] of outline)ctx.lineTo(x,y);ctx.closePath();ctx.clip();
- if(id)ctx.drawImage(texture,-1,-.83,2,1.66);else ctx.drawImage(texture,153*911/255,249*911/255,70*911/255,58*911/255,-1,-.8285,2,1.657);
+ if(id)paintMineral(ctx,texture,id,-1,-.83,2,1.66);else ctx.drawImage(texture,153*911/255,249*911/255,70*911/255,58*911/255,-1,-.8285,2,1.657);
  ctx.restore()
  }
  function draw(){
@@ -678,7 +687,7 @@ function displayGem(id){
  texture.onload=()=>{
  if(id){
  const tmp=document.createElement('canvas');tmp.width=tmp.height=128;
- const t=tmp.getContext('2d');t.drawImage(texture,0,0,128,128);
+ const t=tmp.getContext('2d');paintMineral(t,texture,id,0,0,128,128);
  const pixels=t.getImageData(0,0,128,128).data;
  outline=Array.from({length:64},(_,i)=>{
  let x=Math.cos(i*tau/64),y=Math.sin(i*tau/64),r=63;
@@ -691,9 +700,21 @@ function displayGem(id){
 }
 function mount(id){
  displayGem(id);
- recordingRow('crystal',[78+id],screen.querySelector('.detail-actions'))
+ if(id<30) return recordingRow('crystal',[78+id],screen.querySelector('.detail-actions'));
+ if(voiceOn && deviceReadingEnabled() && window.speechSynthesis){
+   const button=recordingRow('crystal',[],screen.querySelector('.detail-actions'));
+   button.textContent=tr('Device voice','Voz del dispositivo');
+   button.onclick=()=>{
+     stopSpeech();
+     setPlaying(button);
+     speakText(crystalMessage(crystals[id]),resetReadingControl)
+   }
+ }
 }
 const dailyGem=gemScreen,detail=crystalDetail;
-gemScreen=function(a){dailyGem(a);document.body.dataset.room='geode';if(hits===3)mount(gems[dateKey()]??gemId())};
-crystalDetail=function(date){detail(date);if(gems[date]!==undefined){document.body.dataset.room='gemDetail';mount(gems[date])}};
+gemScreen=function(a){dailyGem(a);document.body.dataset.room='geode';if(hits===3){
+ screen.querySelector('.crystal-hero')?.insertAdjacentHTML('beforeend',journeyStats.reward(dateKey()));
+ mount(gems[dateKey()]??gemId())
+}};
+crystalDetail=function(date){detail(date);if(gems[date]!==undefined){document.body.dataset.room='gemDetail';screen.querySelector('.crystal-hero')?.insertAdjacentHTML('beforeend',journeyStats.reward(date));mount(gems[date])}};
 })();
