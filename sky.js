@@ -37,8 +37,7 @@ const skyChart = (() => {
     return { birth, natalPositions, positions, phase, closest, sector, theme:sector % 13 };
   }
   function describe(chart) {
-    const {birth,positions,closest,phase} = chart;
-    const names = tr(['Moon','Mercury','Venus','Mars','Jupiter','Saturn','Sun'],['Luna','Mercurio','Venus','Marte','Júpiter','Saturno','Sol']);
+    const {positions,closest} = chart;
     const prompts = tr([
       'Notice which feeling comes up before you put it into words.',
       'Try putting the key point of a conversation into one sentence.',
@@ -56,32 +55,19 @@ const skyChart = (() => {
       'Pon un límite realista a un compromiso.',
       'Reserva tiempo para una prioridad personal.'
     ]);
-    const aspects = tr(['Conjunction','Sextile','Square','Trine','Opposition'],['Conjunción','Sextil','Cuadratura','Trígono','Oposición']);
-    const phases = tr(['New Moon','Waxing crescent','First quarter','Waxing gibbous','Full Moon','Waning gibbous','Last quarter','Waning crescent'],['Luna nueva','Creciente','Cuarto creciente','Gibosa creciente','Luna llena','Gibosa menguante','Cuarto menguante','Menguante']);
     const focus = closest.orb <= 6 ? closest : positions[0];
-    const aspect = focus.orb <= 6 ? aspects[focus.aspect] + ' · ' + tr('orb','orbe') + ' ' + focus.orb.toFixed(1) + '°' : tr('Moon distance from natal Sun','Distancia de la Luna al Sol natal') + ' ' + focus.distance.toFixed(1) + '°';
-    return `<section class="panel" id="transits">
-      <div class="eyebrow">${tr('Your natal Sun','Tu Sol natal')} · ${label(birth)}</div>
-      <h3>${phases[Math.floor((phase+22.5)/45)%8]} · ${label(positions[0].lon)}</h3>
-      <p>${names[focus.i]} · ${label(focus.lon)}<br>${aspect}</p>
-      <p>${prompts[focus.i]}</p>
-      <details><summary>${tr('Planet positions','Posiciones planetarias')}</summary>
-      ${positions.map(p=>`<p>${names[p.i]} · ${label(p.lon)} · ${tr('Birth','Natal')} ${label(chart.natalPositions[p.i])}</p>`).join('')}</details>
-      </section>`;
+    return `<p>${prompts[focus.i]}</p>`;
   }
   // The Moon moves roughly 12–15 degrees per day. Compare it with the
   // birth planet for each topic, preserving waxing vs waning direction.
   function topic(chart, index) {
     const body = [2,3,1,4][index];
-    const planet = tr(['Venus','Mars','Mercury','Jupiter'],['Venus','Marte','Mercurio','Júpiter'])[index];
     const lon = chart.natalPositions[body];
     const angle = (chart.positions[0].lon - lon + 360) % 360;
     const arc = Math.min(angle,360-angle);
     const aspects = [0,60,90,120,180];
     const contact = aspects.findIndex(v => Math.abs(arc-v) <= 6);
     const phase = contact >= 0 ? contact : angle < 180 ? 5 : 6;
-    const aspect = tr(['Conjunction','Sextile','Square','Trine','Opposition','Opening arc','Closing arc'],
-      ['Conjunción','Sextil','Cuadratura','Trígono','Oposición','Arco creciente','Arco menguante'])[phase];
     const lines = [
       [
         ['Affection may feel easier to name today. Tell someone exactly what made you feel seen.','Hoy puede ser más fácil nombrar el cariño. Cuenta qué gesto te hizo sentir que te tenían en cuenta.'],
@@ -117,7 +103,7 @@ const skyChart = (() => {
         ['A lesson may need time to settle. Notice which insight still feels true in silence.','Una lección puede necesitar reposo. Observa qué idea sigue pareciendo cierta en silencio.']
       ]
     ];
-    return `<span>${tr('Moon','Luna')} · ${tr('natal '+planet, planet+' natal')} · ${aspect} · ${arc.toFixed(1)}°</span><span>${tr(...lines[index][phase])}</span>`;
+    return `<span>${tr(...lines[index][phase])}</span>`;
   }
   return {topic, calculate, describe, birthSign:dob=>sign(natal(dob))};
 })();

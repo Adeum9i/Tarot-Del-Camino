@@ -66,8 +66,8 @@ const journeyStats = (() => {
       [clears >= 10, tr('Trailblazer','Pionero')],
       [answers >= 100, tr('Arcana scholar','Erudito del tarot')],
     ];
-    return `<details class="panel"><summary>${tr(...ranks[rank])} · ${tr('Level','Nivel')} ${level} · ${xp} XP
-      <br><small>${tr('Geode streak','Racha de geodas')} · ${g.streak} ${tr('days','días')}</small></summary>
+    return `<details class="panel" style="background:#251d3c;color:#f8e6c1"><summary style="color:inherit">${tr(...ranks[rank])} · ${tr('Level','Nivel')} ${level} · ${xp} XP
+      <br><small>${tr('Geode streak','Racha de geodas')} · ${g.streak} ${g.streak===1?tr('day','día'):tr('days','días')}</small></summary>
       <p><progress max="100" value="${xp%100}"></progress> ${100-xp%100} XP ${tr('to level up','para subir')}</p>
       <p>${tr('Endless stages cleared','Etapas infinitas superadas')} · ${clears}</p>
       <p>${tr('Open a geode for 10 XP. Duplicates add 5 XP. Every seven consecutive days earn 50 extra XP.', 'Abre una geoda por 10 XP. Los repetidos suman 5 XP. Cada siete días seguidos ganas 50 XP extra.')}</p>

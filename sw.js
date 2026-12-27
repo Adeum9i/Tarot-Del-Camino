@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=17');
-const CACHE = 'camino-arcana-journey-28';
+const CACHE = 'camino-arcana-journey-29';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -17,12 +17,12 @@ const ASSETS = [
   './audio/sequence.mp3',
   './audio/moonpath.mp3',
   './vendor/astronomy.browser.min.js',
-  './sky.js?v=1',
+  './sky.js?v=2',
   './minerals.js?v=1',
   './media/minerals-0.webp',
   './media/minerals-1.webp',
-  './journey.js?v=1',
-  './camino.js?v=27',
+  './journey.js?v=2',
+  './camino.js?v=28',
   './games/tarot.js?v=3',
   './guidance.js?v=23',
   './guidance.css?v=22',
