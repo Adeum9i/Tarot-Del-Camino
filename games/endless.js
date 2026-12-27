@@ -28,6 +28,25 @@ function createEndless(stage, assist = 0) {
     const layouts = ['cross','square','stars','moon','heart','band','corners','crown'];
     setSeals(q, layouts[tier ? roll(layouts.length) : stage - 3], tier >= 4 && kind !== 1 ? 2 : 1);
   }
+  // Keep the original first 36 stages and saved attempts intact.
+  if (stage > 36) {
+    const chapter = Math.floor((stage - 37) / 10);
+    const pressure = Math.min(5, 1 + Math.floor(chapter / 2));
+    const side = (color + 1 + roll(5)) % 6;
+    if (stage % 10 === 0) {
+      q.goals = { all: 90 + 6*pressure, cards: 3, [side]: 10 + pressure };
+      q.seals = {};
+      setSeals(q, ['stars','moon','heart','crown'][chapter % 4], 2);
+    } else if (kind === 2) {
+      q.goals = { cards: 4, [side]: 12 + pressure + roll(4) };
+    } else if (kind === 0) {
+      q.goals = { [color]: 12 + pressure, [side]: 11 + roll(4), all: 84 + pressure*5 };
+    } else {
+      q.moves -= Math.min(2, Math.floor(pressure / 2));
+    }
+    // A lighter stage after each checkpoint.
+    if (stage % 10 === 1) q.goals = { all: 72 + roll(24) };
+  }
   return q;
 }
 function endlessLabel(q) {
