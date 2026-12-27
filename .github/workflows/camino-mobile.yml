@@ -1,0 +1,54 @@
+name: Camino mobile checks
+on:
+  push:
+    branches: ['feature/camino-expansion-c21f244']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test the app with local sample profiles in Chrome
+        run: |
+          npm install --ignore-scripts --no-save --no-audit playwright-core@1.55.0
+          python3 -m http.server 8123 --bind 127.0.0.1 >/dev/null 2>&1 &
+          node <<'JS'
+          const { chromium } = require('playwright-core');
+          const assert = require('node:assert/strict');
+          (async () => {
+            const browser = await chromium.launch({channel:'chrome'});
+            try {
+              for (const [width,language] of [[360,'en'],[390,'es'],[1024,'en']]) {
+                const page = await browser.newPage({viewport:{width,height:850},serviceWorkers:'block'});
+                const errors = [];
+                page.on('pageerror', e=>errors.push(e.message));
+                await page.addInitScript(lang=>localStorage.setItem('caminoProfile',JSON.stringify({
+                  name:'Demo',lang,dob:'1998-03-04',birthTime:'12:30',utcMinutes:60,theme:0
+                })),language);
+                await page.goto('http://127.0.0.1:8123/index.html');
+                console.log(width,errors);
+                await page.evaluate(()=>home());
+                await page.locator('[onclick="caminoPlus.academy()"]').click({timeout:4000});
+                await page.evaluate(()=>caminoPlus.study(23));
+                await page.evaluate(()=>{caminoPlus.test(23);caminoPlus.answer(23,23);caminoPlus.answer(23,23)});
+                await page.reload();
+                assert.deepEqual(await page.evaluate(()=>load('caminoAcademy',[])),[23]);
+                await page.evaluate(()=>settings());
+                await page.evaluate(()=>horoscope());
+                const label = await page.locator('.horoscope-hero .sky-copy p').innerText({timeout:4000});
+                assert.match(label,language==='en'?/Neptune · Water/:/Neptuno · Agua/i);
+                assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+                await page.evaluate(()=>{caminoPlus.info();openBackup()});
+                await page.goto('http://127.0.0.1:8123/games.html');
+                await page.evaluate(()=>{for(const i of [1,33,37,50,150,1000])createEndless(i)});
+                assert.deepEqual(errors,[]);
+                await page.close();
+              }
+            } finally {await browser.close()}
+          })().catch(e=>{console.error(e);process.exitCode=1});
+          JS
