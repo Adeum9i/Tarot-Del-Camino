@@ -1,5 +1,5 @@
 importScripts('cards/art.js?v=17');
-const CACHE = 'camino-arcana-journey-29';
+const CACHE = 'camino-arcana-journey-30';
 const ASSETS = [
   './index.html',
   './manifest.json',
@@ -17,12 +17,13 @@ const ASSETS = [
   './audio/sequence.mp3',
   './audio/moonpath.mp3',
   './vendor/astronomy.browser.min.js',
-  './sky.js?v=2',
+  './sky.js?v=3',
   './minerals.js?v=1',
   './media/minerals-0.webp',
   './media/minerals-1.webp',
-  './journey.js?v=2',
-  './camino.js?v=28',
+  './journey.js?v=3',
+  './academy.js?v=1',
+  './camino.js?v=29',
   './games/tarot.js?v=3',
   './guidance.js?v=23',
   './guidance.css?v=22',
@@ -31,12 +32,12 @@ const ASSETS = [
   './pisces.js?v=20',
   './zodiac.js?v=21',
   './elements.js?v=25',
-  './progress.js?v=26',
+  './progress.js?v=27',
   './games/core.js?v=20',
   './games/stages.js?v=21',
   './games/crystal.js?v=21',
   './games/quests.js?v=20',
-  './games/endless.js?v=1',
+  './games/endless.js?v=2',
   './games/waves.js?v=19',
   './games/lantern.svg',
   './meanings.js?v=27',

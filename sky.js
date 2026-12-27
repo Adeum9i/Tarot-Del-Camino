@@ -9,10 +9,19 @@ const skyChart = (() => {
     return tr(signs[i], esSigns[i]) + ' ' + (Math.floor(lon % 30 * 10) / 10).toFixed(1) + '°';
   };
   let savedDob, sun;
+  function birthInstant(dob) {
+    const p = typeof profile !== 'undefined' && profile?.dob === dob ? profile : null;
+    if (p && /^([01]\d|2[0-3]):[0-5]\d$/.test(p.birthTime) &&
+        Number.isInteger(p.utcMinutes) && p.utcMinutes >= -720 && p.utcMinutes <= 840) {
+      return new Date(Date.parse(dob+'T'+p.birthTime+':00Z') - p.utcMinutes*60000);
+    }
+    return new Date(dob+'T12:00:00Z');
+  }
   function natal(dob) {
-    if (dob !== savedDob) {
-      sun = longitude('Sun', new Date(dob + 'T12:00:00Z'));
-      savedDob = dob;
+    const instant = birthInstant(dob);
+    if (instant.getTime() !== savedDob) {
+      sun = longitude('Sun', instant);
+      savedDob = instant.getTime();
     }
     return sun;
   }
@@ -33,7 +42,7 @@ const skyChart = (() => {
     const phase = Astronomy.MoonPhase(date);
     const sector = Math.floor(((moon-birth+360)%360)/10);
     const closest = [...positions].sort((a,b)=>a.orb-b.orb)[0];
-    const natalPositions = bodies.map(body => longitude(body, new Date(dob+'T12:00:00Z')));
+    const natalPositions = bodies.map(body => longitude(body, birthInstant(dob)));
     return { birth, natalPositions, positions, phase, closest, sector, theme:sector % 13 };
   }
   function describe(chart) {

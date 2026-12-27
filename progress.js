@@ -57,6 +57,7 @@
     lang: one('en', 'es'),
     birthTime: opt(str),
     birthPlace: opt(str),
+    utcMinutes: opt(int(840,-720)),
   });
   const reading = shape({
     date,
@@ -67,6 +68,7 @@
   });
   const preferences = {
     caminoProfile: profileData,
+    caminoAcademy: unique(card, 78),
     caminoDaily: (x) => reading(x) && x.drawn.length === 1,
     caminoDailyWeek: (x) =>
       plain(x) && Object.keys(x).length <= 7 &&
