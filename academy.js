@@ -7,6 +7,27 @@ window.caminoPlus=(function caminoPlus(){
  const academyTitle=()=>t('Tarot Academy','Academia del tarot');
  const day=()=>Date.parse(dateKey())/86400000;
  const week=()=>Math.floor((day()+3)/7);
+function eventPanel(){
+ const d=new Date(dateKey()+'T12:00:00Z'),month=d.getUTCMonth(),q=Math.floor(month/3);
+ const titles=t(['Lantern festival','Garden of cups','Sunlit path','Crystal nights'],['Festival de faroles','Jardín de copas','Camino del sol','Noches de cristal']);
+ const start=week()*7-3;
+ const quiz=new Set(load('caminoQuizJournalV1',[]).filter(e=>{
+   const x=new Date(e.date);
+   const stamp=Date.UTC(x.getFullYear(),x.getMonth(),x.getDate())/86400000;
+   return e.ok && stamp>=start && stamp<=day()
+ }).map(e=>e.id)).size;
+ const opened=Object.keys(gems).filter(k=>Date.parse(k)/86400000>=start && Date.parse(k)/86400000<=day()).length;
+ const selected=(week()*13+q)%22;
+ const tasks=[
+  [t('Open geodes','Abre geodas'),opened,3,'geode'],
+  [t('Different correct cards','Cartas distintas acertadas'),quiz,5,'quizGame'],
+  [name(selected),done().has(selected)?1:0,1,'caminoPlus.study.bind(null,'+selected+')']
+ ];
+ const won=tasks.every(([,n,k])=>n>=k);
+ return `<details class="panel"><summary>${won?'★':'☆'} ${titles[q]} · ${t('Weekly challenge','Reto semanal')}</summary>
+  ${tasks.map(([label,n,k,fn])=>`<button class="wide" onclick="${fn}()">${label} · ${Math.min(n,k)}/${k}</button>`).join('')}
+  ${won?`<div class="quote">${t('Festival reflection','Reflexión del festival')} · ${t(...readings[(week()+q)%78].slice(4))}</div>`:t('Complete all three to reveal the festival reflection. Resets on Monday.','Completa las tres metas para descubrir la reflexión del festival. Se reinicia el lunes.')}</details>`
+}
  function academy(){
   const learned=done(), start=week()*7;
   const ids=Array.from({length:7},(_,i)=>(start+i)%78);
@@ -16,7 +37,7 @@ window.caminoPlus=(function caminoPlus(){
    <p>${t('Read the image first. Name one detail that supports your interpretation, then compare both meanings.','Observa la imagen. Elige un detalle que apoye tu interpretación y compara los dos significados.')}</p>
    <progress value="${learned.size}" max="78"></progress> ${learned.size}/78
    <p>${t('Study milestones','Metas de estudio')} · ${ranks.map(n=>(learned.size>=n?'★':'☆')+n).join(' ')}</p>
-   <a rel="noopener noreferrer" target="_blank" href="https://www.youtube.com/@TarotDelCamino">Tarot del Camino · YouTube ↗</a></div>
+   <a rel="noopener noreferrer" target="_blank" href="https://www.youtube.com/@TarotDelCamino">Tarot del Camino · YouTube ↗</a></div>${eventPanel()}
    <details class="panel" open><summary>${t('This week','Esta semana')} · ${ids.filter(i=>learned.has(i)).length}/7</summary>${lessons(ids)}</details>
    ${[0,22,36,50,64].map((n,j)=>`<details class="panel"><summary>${j?name(n):t('Major Arcana','Arcanos mayores')}</summary>${lessons(Array.from({length:j?14:22},(_,i)=>n+i))}</details>`).join('')}
    ${learned.size>=2?button('pair()',t('Practice a pair','Practica con dos cartas')):t('Pass two lessons to unlock pair practice.','Supera dos lecciones para practicar combinaciones.')}`)
