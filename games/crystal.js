@@ -354,7 +354,7 @@ function impact(fused) {
   gain.gain.exponentialRampToValueAtTime(fused ? 0.34 : 0.19, at + 0.015);
   gain.gain.exponentialRampToValueAtTime(0.001, at + (fused ? 0.66 : 0.38));
   osc.connect(gain);
-  gain.connect(context.destination);
+  gain.connect(soundtrack.effects);
   osc.start(at);
   osc.stop(at + 0.68);
 }
@@ -459,7 +459,11 @@ async function move(a, b, aim) {
           label = document.createElement('strong');
         label.textContent = '+' + points + (combo > 1 ? '  ×' + combo : '');
         stage.append(label);
-        notes([392, 494, 587].map((f) => f * (1 + Math.min(combo, 6) * 0.09)));
+        // Short glass transients climb as the cascade builds.
+        const pitch = 2 ** (Math.min(combo - 1, 6) / 12);
+        const chimes = run.longest >= 4 || card && combo === 1
+          ? [660, 990, 1320, 1980] : [880, 1320];
+        notes(chimes.map(f => f * pitch));
         for (const i of run.hit) {
           const delay = card && combo === 1 ? Math.hypot(col(a) - col(i), row(a) - row(i)) * 18 : 0;
           animateTile(

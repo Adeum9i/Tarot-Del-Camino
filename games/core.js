@@ -109,7 +109,7 @@ function notes(list, long = false) {
     a.type = 'sine';
     a.frequency.value = n;
     a.connect(g);
-    g.connect(context.destination);
+    g.connect(soundtrack.effects);
     g.gain.setValueAtTime(0.0001, at);
     g.gain.exponentialRampToValueAtTime(long ? 0.012 : 0.022, at + 0.02);
     g.gain.exponentialRampToValueAtTime(0.0001, at + (long ? 2 : 0.58));
@@ -280,6 +280,12 @@ function go(next) {
   if (pop.open) pop.close();
   $('#notice').classList.remove('on');
   view = next;
+  const themes = {
+    quiz: 'quiz', round: 'quiz', result: 'quiz', journal: 'quiz',
+    path: 'path', pairs: 'path', pass: 'path', restore: 'path', lanterns: 'path',
+    match: 'match', sequence: 'sequence', puzzle: 'puzzle', jigsaw: 'puzzle',
+  };
+  soundtrack.select(themes[next] || 'moonpath');
   updateLocation();
   render();
   window.scrollTo(0, 0);

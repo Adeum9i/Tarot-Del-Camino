@@ -226,7 +226,9 @@ function audioPreferences(){
  ${toggleRow('geodeSound',tr('Geode sound','Sonido de geoda'),sound)}
  ${toggleRow('music',tr('Music throughout the app','Música en toda la app'),soundtrack.enabled)}
  <label for="volume">${tr('Music volume','Volumen de música')} · <output id="music-value">${soundtrack.volume}%</output></label>
- <input id="volume" type="range" min="0" max="100" value="${soundtrack.volume}">`
+ <input id="volume" type="range" min="0" max="100" value="${soundtrack.volume}">
+ <label for="effects-volume">${tr('Game effects volume','Volumen de efectos de juego')} · <output id="effects-value">${load('caminoEffectsVolume',65)}%</output></label>
+ <input id="effects-volume" type="range" min="0" max="100" value="${load('caminoEffectsVolume',65)}">`
 }
 function profilePage(){
  const z=zodiac(),a=astro[z%12],total=life();
@@ -295,6 +297,12 @@ settings=function(section=''){
  $('#music').onchange=e=>{
   save('caminoMusic',e.target.checked);
   soundtrack.set(e.target.checked)
+ };
+ $('#effects-volume').oninput=e=>{
+  const value=Number(e.target.value);
+  save('caminoEffectsVolume',value);
+  $('#effects-value').textContent=value+'%';
+  soundtrack.effectLevel(value)
  };
  $('#volume').oninput=e=>{
   const value=Number(e.target.value);
