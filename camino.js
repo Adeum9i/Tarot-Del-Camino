@@ -28,6 +28,7 @@ home=function(){
  ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
  ${row('geode',tr('Daily Geode','Geoda diaria'),gemArt(crystals[0][4]))}
  <h3>${tr('Explore your path','Explora tu camino')}</h3>
+ ${row('caminoPlus.academy',tr('Tarot Academy','Academia del tarot'),'✦')}
  ${row('readMenu',tr('Begin a reading','Iniciar lectura'),'✧')}
  ${row('collection',tr('Crystal collection','Colección de cristales'),'◇')}
  <h3 id="games">${tr('Mystic Games','Juegos Místicos')}</h3>
@@ -38,6 +39,7 @@ home=function(){
  ${row('sequenceGame',tr('Lantern Sequence','Secuencia de faroles'),'<i class="path-sequence"></i>')}
  <h3>${tr('Personal','Personal')}</h3>
  ${row('showJournal',tr('Your journal','Tu diario'),'✎')}
+ ${row('caminoPlus.info',tr('Privacy & use','Privacidad y uso'),'ⓘ')}
  ${row('settings',tr('Voice & settings','Voz y ajustes'),'♫')}`);
 };
 welcome=function(){
@@ -245,7 +247,7 @@ function profilePage(){
  return `<div class="vista identity">${zodiacArt(z)}<div>${eyebrow(tr('Spiritual profile','Perfil espiritual'))}
  <h2>${esc(profile.name)}</h2>${line(signName()+' · '+dateLabel(profile.dob))}</div></div>
  <div class="lucky profile-facts" style="grid-template-columns:1fr 1fr">${facts.map(([k,v])=>`<div><small>${k}</small><h3>${v}</h3></div>`).join('')}<div class="pathCell">${caminoGuide.pathInfoButton(true)}</div></div>
- <div class="preferences">
+ ${caminoPlus.chart()}<div class="preferences">
  ${prefLink('editProfile()','settings',tr('My information','Mis datos'))}
  ${pref('birth','library',tr('My birth cards','Mis cartas natales'),birthCards)}
  ${pref('games','award',tr('Achievements & treasures','Logros y tesoros'),journeyStats.panel()+achievements())}
