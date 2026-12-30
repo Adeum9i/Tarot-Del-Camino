@@ -18,11 +18,31 @@ const crystalPic=mineralImage;
 const line=(copy)=>`<div class="subline">${copy}</div>`;
 // December wraps to Capricorn, just like January.
 window.skyArt=(z,compact=false)=>signSky(z%12,animate(),compact);
+const ornaments=()=>[
+ ['','',true],
+ ['✦ ☽ ✦',tr('Moon','Luna'),new Set(Object.values(gems)).size>=3],
+ ['✧ ◇ ✧',tr('Crystal','Cristal'),new Set(Object.values(gems)).size>=15],
+ ['☼ ✶ ☼',tr('Solar','Solar'),load('caminoAcademy',[]).length>=7],
+ ['♛',tr('Crown','Corona'),new Set(Object.values(gems)).size>=60],
+];
+function crest(){
+ const item=ornaments()[profile.crest||0];
+ return item?.[0]&&item[2]?`<div aria-hidden="true" style="color:#ffe6ae;font-size:1.6rem;letter-spacing:.18em;text-shadow:0 0 12px #ffbc49">${item[0]}</div>`:'';
+}
+window.chooseCrest=i=>{
+ if(!ornaments()[i]?.[2])return;
+ profile.crest=i;save('caminoProfile',profile);settings('look')
+};
+function crestButtons(){
+ const goal=['',tr('3 crystals','3 cristales'),tr('15 crystals','15 cristales'),tr('7 lessons','7 lecciones'),tr('60 crystals','60 cristales')];
+ return `<h3>${tr('Home ornaments','Adornos de inicio')}</h3>`+ornaments().map(([icon,label,ok],i)=>
+ `<button class="wide" ${ok?'':'disabled'} aria-pressed="${i===(profile.crest||0)}" onclick="chooseCrest(${i})">${i===(profile.crest||0)?'✓ ':''}${icon} ${label||tr('None','Ninguno')}${ok?'':' · '+goal[i]}</button>`).join('')
+}
 home=function(){
  window.rememberJourney?.();
  const z=zodiac();
  const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span>${title}<b aria-hidden="true">›</b></button>`;
- render('home',`<div class="valley"><h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${caminoGuide.pathInfoButton()}</div>
+ render('home',`<div class="valley">${crest()}<h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${caminoGuide.pathInfoButton()}</div>
  <h3>${tr('Daily rituals','Rituales diarios')}</h3>
  ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z,true))}
  ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
@@ -172,7 +192,7 @@ showJournal=function(query='',scroll=0){
 collection=function(){
  const dates=Object.keys(gems).sort().reverse();
  render('showJournal',`${vista(tr('Your treasures','Tus tesoros'),tr('Crystal collection','Colección de cristales'),line(new Set(Object.values(gems)).size+' / '+crystals.length+' '+tr('discovered','descubiertos')))}
- <p class="muted">${tr('Discover all 60 before the next collection cycle begins.','Descubre los 60 antes de empezar otro ciclo.')}</p>
+ <p class="muted">${tr('Discover all '+crystals.length+' before the next collection cycle begins.','Descubre los '+crystals.length+' antes de empezar otro ciclo.')}</p>
  ${dates.length?`<div class="specimens">${dates.map(date=>{
   const id=gems[date],c=crystals[id];
   return `<button onclick="crystalDetail('${date}')">${crystalPic(id)}<strong>${tr(c[0],c[1])}</strong><small>${tr(c[2],c[3])}</small><small>${journeyStats.rarity(id)} · ${dateLabel(date)}</small></button>`
@@ -238,7 +258,7 @@ function profilePage(){
  const facts=[[tr('Element','Elemento'),tr(a[0],a[1])]];
  const birthCards=`<div class="birth-list">${ids.map(id=>`<button onclick="cardDetail(${id},settings)">${photo(id)}<span><strong>${cardName(id)}</strong><small>${tr(cards[id][2],cards[id][3])}</small></span>${ico('arrow')}</button>`).join('')}</div>
  <p class="muted">${tr('These cards come from your life path number. Other tarot traditions may use a different method.','Estas cartas se basan en tu número de camino de vida. Otras tradiciones pueden usar otro método.')}</p>`;
- const appearance=`<button class="stat-link" onclick="draft={...profile};chooseTheme()"><span>${tr('Change theme','Cambiar tema')}<small>${tr(...themes[profile.theme||0].slice(0,2))}</small></span>${ico('arrow')}</button>
+ const appearance=`${crestButtons()}<button class="stat-link" onclick="draft={...profile};chooseTheme()"><span>${tr('Change theme','Cambiar tema')}<small>${tr(...themes[profile.theme||0].slice(0,2))}</small></span>${ico('arrow')}</button>
  ${toggleRow('motion',tr('Living motion','Movimiento vivo'),motionOn,tr('Cards, horoscopes and geodes','Cartas, horóscopos y geodas'))}`;
  const language=`<div id="languages">${[['en','English'],['es','Español']].map(([key,label])=>`<button lang="${key}" aria-pressed="${key===lang}">${label}</button>`).join('')}</div>`;
  const help=`<p>${tr('Your journal and games are saved on this device. Anyone using this browser or app can switch between its journeys.','Tu diario y tus juegos se guardan en este dispositivo. Quien use este navegador o app puede cambiar entre los caminos guardados.')}</p>

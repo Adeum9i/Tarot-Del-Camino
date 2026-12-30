@@ -114,5 +114,25 @@ const skyChart = (() => {
     ];
     return `<span>${tr(...lines[index][phase])}</span>`;
   }
-  return {topic, calculate, describe, birthSign:dob=>sign(natal(dob))};
+  function natalChart(p) {
+    const date=birthInstant(p.dob), A=Astronomy;
+    const positions=['Sun','Moon','Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune','Pluto'].map(body=>longitude(body,date));
+    const exact=/^([01]\d|2[0-3]):[0-5]\d$/.test(p.birthTime)&&Number.isInteger(p.utcMinutes);
+    const result={positions,exact};
+    if(!exact || !Number.isFinite(p.latitude)||!Number.isFinite(p.longitude)||Math.abs(p.latitude)>=90||Math.abs(p.longitude)>180)return result;
+    const observer=new A.Observer(p.latitude,p.longitude,0);
+    const rot=A.CombineRotation(A.Rotation_ECT_EQD(date),A.Rotation_EQD_HOR(date,observer));
+    // Intersect the ecliptic with the horizon and meridian. HOR axes point north, west and up.
+    const [x,y]=rot.rot;
+    function crossing(axis,side,positive){
+      const angle=Math.atan2(-x[axis],y[axis]);
+      const value=x[side]*Math.cos(angle)+y[side]*Math.sin(angle);
+      if(Math.abs(value)<1e-9)return null;
+      return (angle*180/Math.PI+((value>0)===positive?360:540))%360;
+    }
+    result.asc=crossing(2,1,false);
+    result.mc=crossing(1,2,true);
+    return result;
+  }
+  return {natalChart,label,topic, calculate, describe, birthSign:dob=>sign(natal(dob))};
 })();

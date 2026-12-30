@@ -54,10 +54,13 @@
     name: (x) => str(x) && !!x.trim(),
     dob: date,
     theme: opt(int(5)),
+    crest: opt(int(4)),
     lang: one('en', 'es'),
     birthTime: opt(str),
     birthPlace: opt(str),
     utcMinutes: opt(int(840,-720)),
+    latitude: opt(v=>Number.isFinite(v)&&Math.abs(v)<90),
+    longitude: opt(v=>Number.isFinite(v)&&Math.abs(v)<=180),
   });
   const reading = shape({
     date,
@@ -74,7 +77,7 @@
       plain(x) && Object.keys(x).length <= 7 &&
       Object.entries(x).every(([key, r]) => reading(r) && r.date === key && r.drawn.length === 1),
     caminoJournal: list((x) => reading(x) && int(7)(x.mode)),
-    caminoGems: dict(date, int(59)),
+    caminoGems: dict(date, int(149)),
     caminoSound: bool,
     caminoMotion: bool,
     caminoVoice: bool,

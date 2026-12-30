@@ -294,10 +294,12 @@ function completeStop(id) {
   notes([392, 494, 587, 784]);
 }
 function ending() {
+  const scene=afterglow[routeId()+(trail.dark?4:0)];
   const e = routeEndings()[routeId()];
   dialog(
     e[l()],
     `<div class="award">${ico('crown')}</div><p>${e[2 + l()]}</p>
+ <p>${scene[l()]}</p><button class="wide" onclick="epilogue(0)">${scene[2+l()]}</button><button class="wide" onclick="epilogue(1)">${scene[6+l()]}</button>
  <p>${t('Each new ending earns a bonus card in Crystal Match.', 'Cada final nuevo te da una carta extra en Crystal Match.')}</p>
  <button class="gold wide" onclick="newTrail()">${ico('replay')}${t('Walk another path', 'Recorrer otra ruta')}</button><button class="wide" onclick="go('match')">Crystal Match</button>`,
   );
@@ -349,4 +351,34 @@ function walkTrail() {
   });
   token.animate(points, { duration: 1200, easing: 'ease-in-out', fill: 'both' }).onfinish = () =>
     token.remove();
+}
+const afterglow = [
+ ['A little spark stays behind. Where will it sleep?', 'Una chispa se queda atrás. ¿Dónde dormirá?',
+ 'In the lighthouse','En el faro','At sunrise a paper boat arrives with a map of the coast drawn in pink ink.','Al amanecer llega un barco de papel con un mapa de la costa en tinta rosa.',
+ 'In a pocket','En un bolsillo','Years later, a child borrows your coat. The lining lights up with a hundred trails.','Años después, una niña se pone tu abrigo. El forro se ilumina con cien senderos.'],
+ ['The tide leaves a letter on your pillow.','La marea deja una carta en tu almohada.',
+ 'Open it','Abrirla','Inside is a pressed sea fern. Its fronds point to a spring under your floor.','Dentro hay un helecho marino prensado. Sus hojas señalan un manantial bajo tu suelo.',
+ 'Send it onward','Reenviarla','Every sleeper adds a line. By winter the letter has become a song.','Cada soñador añade un verso. En invierno la carta se ha convertido en canción.'],
+ ['Two seeds wait beneath the garden gate.','Dos semillas esperan bajo la puerta del jardín.',
+ 'Plant by the bridge','Plantar junto al puente','Vines weave a second crossing low enough for the hedgehogs.','Las enredaderas tejen otro paso a la altura de los erizos.',
+ 'Give them away','Regalarlas','Two strangers return next spring. Their roses bloom only when the gardens touch.','Dos desconocidos vuelven en primavera. Sus rosas florecen solo cuando los jardines se tocan.'],
+ ['The last well holds a single star.','El último pozo guarda una sola estrella.',
+ 'Lower a cup','Bajar una taza','The cup comes up full of night. A farmer pours it over a field and the first fireflies hatch.','La taza sube llena de noche. Un campesino la vierte en el campo y nacen las primeras luciérnagas.',
+ 'Watch in silence','Mirar en silencio','The star rises with the water. It becomes the first light of a new constellation.','La estrella asciende con el agua. Es la primera luz de una nueva constelación.'],
+ ['A firefly taps twice on the empty jar.','Una luciérnaga golpea dos veces el frasco vacío.',
+ 'Tap back','Responder','The tapping carries across the marsh. A hidden band of frogs begins its concert.','El eco recorre la ciénaga. Un coro oculto de ranas comienza su concierto.',
+ 'Catch the rain','Recoger lluvia','At dawn the jar holds a small rainbow. It follows you from window to window.','Al alba el frasco guarda un arcoíris que te sigue de ventana en ventana.'],
+ ['The bell needs a new keeper.','La campana necesita un nuevo guardián.',
+ 'Choose the wind','Elegir el viento','The village learns to hear the approach of a storm a day early.','El pueblo aprende a oír las tormentas un día antes.',
+ 'Choose the river','Elegir el río','Each bend takes a note downstream. A second village answers in harmony.','Cada curva lleva una nota río abajo. Otro pueblo responde en armonía.'],
+ ['A silver key shines inside the rose.','Una llave de plata brilla en la rosa.',
+ 'Turn it in the gate','Girar la llave','A staircase opens under the roots. The orchard below bears tiny moons.','Se abre una escalera entre las raíces. En el huerto de abajo crecen lunas diminutas.',
+ 'Wear it','Llevarla','Each night a different locked dream opens, then folds itself into a petal.','Cada noche se abre un sueño distinto y se pliega en un pétalo.'],
+ ['The ferryman offers one last crossing.','El barquero ofrece un último viaje.',
+ 'Sail east','Ir al este','You catch the dawn in a net. The ferryman hangs it above the pier for foggy days.','Atrapas el alba en una red. El barquero la cuelga en el muelle para los días de niebla.',
+ 'Stay ashore','Quedarte','You light a lantern for his return. The village keeps it burning for every traveler.','Enciendes un farol para su regreso. El pueblo guarda la llama para cada viajero.']
+];
+function epilogue(choice) {
+ const scene=afterglow[routeId()+(trail.dark?4:0)],i=2+choice*4+l();
+ dialog(scene[i],'<div class="award">'+ico('lantern')+'</div><p>'+scene[i+2]+'</p><button class="wide" onclick="ending()">'+t('Return to ending','Volver al final')+'</button>');
 }

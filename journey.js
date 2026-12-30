@@ -4,6 +4,8 @@ const journeyStats = (() => {
   const rarity = value => { const id = rarityIndex(value); return id < 15 ? tr('Common','Común') : id < 24 ? tr('Rare','Raro')
     : id < 28 ? tr('Epic','Épico') : tr('Legendary','Legendario'); };
   function rarityIndex(id) {
+    if(id>=75)return ((id-75)*13+8)%30;
+    if(id>=60)return [18,2,3,28,17,4,25,6,24,7,20,8,23,11,29][id-60];
     return id<30 ? id : [28,27,26,29,25,24,23,22,21,20,19,18,0,17,1,2,3,16,4,15,5,6,7,8,9,10,11,12,13,14][id-30];
   }
   const dayNumber = key => Date.parse(key) / 86400000;
@@ -63,14 +65,14 @@ const journeyStats = (() => {
     const rank = [1,5,10,20,35,50].filter(n => n <= level).length - 1;
     const badges = [
       [g.best >= 7, tr('Seven suns','Siete soles')],
-      [g.seen.size === crystals.length, tr('Crystal keeper','Guardián de cristales')],
+      [g.seen.size >= 60, tr('Crystal keeper','Guardián de cristales')],
       [clears >= 10, tr('Trailblazer','Pionero')],
       [answers >= 100, tr('Arcana scholar','Erudito del tarot')],
     ];
     const tracks = [
       [tr('Academy','Academia'), lessons, [1,7,14,22,36,50,64,78]],
       [tr('Geode streak','Racha de geodas'),g.best,[3,14,30,60,90,180,365]],
-      [tr('Crystals','Cristales'),g.seen.size,[5,10,15,20,30,40,50]],
+      [tr('Crystals','Cristales'),g.seen.size,[5,10,15,20,30,40,50,60,75,90,105,120,135,150]],
       [tr('Endless','Infinito'),clears,[1,5,20,35,50,75,100,150,250,500,1000]],
       [tr('Quiz','Preguntas'),answers,[10,25,50,150,250,500,1000,2000]],
       [tr('Puzzles','Puzles'),puzzles,[1,5,10,22,44,66]],
@@ -83,7 +85,7 @@ const journeyStats = (() => {
       <p>${tr('Endless stages cleared','Etapas infinitas superadas')} · ${clears}</p>
       <p>${tr('Open a geode for 10 XP. Duplicates add 5 XP. Every seven consecutive days earn 50 extra XP.', 'Abre una geoda por 10 XP. Los repetidos suman 5 XP. Cada siete días seguidos ganas 50 XP extra.')}</p>
       <p>${tr('Earn 25 XP per Endless stage, 2 per correct answer, 20 per treasure and 10 per quest star, puzzle or lantern round.', 'Gana 25 XP por etapa infinita, 2 por acierto, 20 por tesoro y 10 por estrella, puzle o ronda de faroles.')}</p>
-      ${badges.map(([ok,name],i)=>`<p>${ok?'★':'☆'} ${name} · ${[Math.min(g.best,7)+'/7 '+tr('days','días'),g.seen.size+'/'+crystals.length+' '+tr('crystals','cristales'),Math.min(clears,10)+'/10 '+tr('stages','etapas'),Math.min(answers,100)+'/100 '+tr('correct','aciertos')][i]}</p>`).join('')}
+      ${badges.map(([ok,name],i)=>`<p>${ok?'★':'☆'} ${name} · ${[Math.min(g.best,7)+'/7 '+tr('days','días'),Math.min(g.seen.size,60)+'/60 '+' '+tr('crystals','cristales'),Math.min(clears,10)+'/10 '+tr('stages','etapas'),Math.min(answers,100)+'/100 '+tr('correct','aciertos')][i]}</p>`).join('')}
       <p>${tr('Each new Academy card earns 10 XP once.','Cada nueva carta en la Academia da 10 XP una vez.')}</p>
       <details><summary>${tr('Milestones','Metas')}</summary>
       ${tracks.map(([label,n,levels])=>`<p>${label} · ${levels.filter(k=>n>=k).length}/${levels.length}<br>${levels.map(k=>(n>=k?'★':'☆')+k).join(' ')}</p>`).join('')}
