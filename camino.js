@@ -41,17 +41,17 @@ function crestButtons(){
 home=function(){
  window.rememberJourney?.();
  const z=zodiac();
- const row=(fn,title,symbol)=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span>${title}<b aria-hidden="true">›</b></button>`;
+ const row=(fn,title,symbol,status="")=>`<button class="pathRow" onclick="${fn}()"><span aria-hidden="true">${symbol}</span><div>${title}${status?`<small class="pathStatus">${status}</small>`:""}</div><b aria-hidden="true">›</b></button>`;
  render('home',`<div class="valley">${crest()}<h1>TAROT DEL CAMINO</h1><h2>${tr('Welcome','Hola')}, ${esc(profile.name)}</h2>${tr(signs[z],esSigns[z])} · ${caminoGuide.pathInfoButton()}</div>
  <h3>${tr('Daily rituals','Rituales diarios')}</h3>
  ${row('horoscope',tr('Daily Horoscope','Horóscopo diario'),skyArt(z,true))}
- ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt())}
- ${row('geode',tr('Daily Geode','Geoda diaria'),gemArt(crystals[0][4]))}
+ ${row('dailyFlip',tr('Daily Tarot','Tarot diario'),cardArt(),daily?.date===dateKey()?tr('✓ Drawn today','✓ Carta revelada'):tr('Reveal your card','Revela tu carta'))}
+ ${row('geode',tr('Daily Geode','Geoda diaria'),gemArt(crystals[0][4]),gems[dateKey()]!==undefined?tr('✓ Opened today','✓ Abierta hoy'):tr('Ready to open','Lista para abrir'))}
  <h3>${tr('Explore your path','Explora tu camino')}</h3>
- ${row('caminoPlus.academy',tr('Tarot Academy','Academia del tarot'),'✦')}
+ ${row('caminoPlus.academy',tr('Tarot Academy','Academia del tarot'),'✦',load('caminoAcademy',[]).length+' / '+cards.length)}
  ${row('readMenu',tr('Begin a reading','Iniciar lectura'),'✧')}
- ${row('collection',tr('Crystal collection','Colección de cristales'),'◇')}
- <h3 id="games">${tr('Mystic Games','Juegos Místicos')}</h3>
+ ${row('collection',tr('Crystal collection','Colección de cristales'),'◇',new Set(Object.values(gems)).size+' / '+crystals.length)}
+ <h3 id="games"><a class="gamesAll" href="games.html?lang=${lang}">${tr("View all","Ver todos")} ›</a>${tr('Mystic Games','Juegos Místicos')}</h3>
  ${row('pathGame','El Camino Místico','<i class="path-landscape"></i>')}
  ${row('matchGame','Crystal Match','<i class="path-crystal"></i>')}
  ${row('quizGame','Tarot Master',cardArt())}
@@ -66,7 +66,7 @@ welcome=function(){
  render('welcome',`<div class="arrival center">
  ${eyebrow(tr('Your sacred space','Tu espacio sagrado'))}
  <h2>${tr('Every soul has a path.','Cada alma tiene un camino.')}</h2>
- <p>${tr('Discover yours through tarot, the stars and the magic of crystals.','Descubre el tuyo con el tarot, las estrellas y la magia de los cristales.')}</p>
+ <p>${tr('Draw a daily card, explore your horoscope and collect 150 crystals as you learn tarot.','Saca tu carta del día, explora tu horóscopo y reúne 150 cristales mientras aprendes tarot.')}</p>
  <button class="wide primary" onclick="editProfile()">${tr('Begin your journey','Comienza tu camino')}</button>
  <button class="wide welcomeBackup" onclick="openBackup()">${ico('restore')} ${tr('Back up & restore','Copia y restauración')}</button>
  <button class="wide lang" onclick="lang=lang==='en'?'es':'en';welcome()">English / Español</button>
@@ -158,29 +158,26 @@ cardDetail=function(id,back=library){
  $('#deckBack').onclick=()=>back===settings?settings('birth'):back();
  readingControl(true,false,id)
 };
-showJournal=function(query='',scroll=0){
+showJournal=function(query='',scroll=0,archive=false){
  openedJournal=-1;
- const last=latestCrystalDate();
- const total=journal.length;
+ const visible=journal.map((j,i)=>({j,i})).filter(({j})=>archive?j.mode!==0:j.mode===0||j.note?.trim());
+ const total=visible.length;
  const count=total===1?tr('1 saved reading','1 lectura guardada'):total+tr(' saved readings',' lecturas guardadas');
  const prompt=tr('Search cards, questions or notes','Busca cartas, preguntas o notas');
- render('showJournal',`${vista(tr('Your reflections','Tus reflexiones'),tr('My journal','Mi diario'),line(count))}
+ render(archive?'readMenu':'showJournal',`${archive?`<button class="backlink" onclick="readMenu()">‹ ${tr('Readings','Lecturas')}</button>`+vista(tr('Readings','Lecturas'),tr('Saved spreads','Tiradas guardadas'),line(count)):vista(tr('Your reflections','Tus reflexiones'),tr('My journal','Mi diario'),line(count))}
  ${total?`<div class="search-field">${ico('search')}<input type="search" id="journalSearch" aria-label="${prompt}" placeholder="${prompt}" autocomplete="off"></div>
- <div id="entries">${journal.map((j,i)=>`<button class="routeLink journal-open" onclick="journalDetail(${i})">
+ <div id="entries">${visible.map(({j,i})=>`<button class="routeLink journal-open" onclick="journalDetail(${i})">
  ${bundle(j.drawn)}<span class="copy"><small class="stamp">${dateLabel(j.date)}</small><strong>${tr(...modes[j.mode])}</strong>
  <span class="names">${j.drawn.map(d=>cardName(d.id)).join(' · ')}</span>
  ${j.question?`<span class="intention">${esc(j.question)}</span>`:''}
  ${j.note?`<span class="note-label">${ico('quill')}${tr('Reflection saved','Reflexión guardada')}</span>`:''}</span>${ico('arrow')}</button>`).join('')}</div>
  <p id="noEntries" role="status" hidden>${tr('No readings match your search.','No hay lecturas que coincidan con tu búsqueda.')}</p>`:
  `<div class="panel blank center">${ico('quill')}<h3>${tr('Your first entry','Tu primera entrada')}</h3>
- <p>${tr('Save a reading to keep the cards, your question and your notes together.','Guarda una lectura para reunir tus cartas, tu pregunta y tus notas.')}</p>
- <button class="wide primary" onclick="readMenu()">${tr('Begin a reading','Iniciar lectura')}</button></div>`}
- ${chapter(tr('Your crystals','Tus cristales'))}
- ${last?routeLink("crystalDetail('"+last+"')",crystalPic(gems[last]),tr(crystals[gems[last]][0],crystals[gems[last]][1]),dateLabel(last)):''}
- ${rowAction('collection()','collection',tr('Crystal collection','Colección de cristales'),tr('See your discoveries','Ver tus descubrimientos'))}`);
+ <p>${tr('Save your daily card or write a note on a spread to see it here.','Guarda tu carta diaria o escribe una nota en una tirada para verla aquí.')}</p>
+ <button class="wide primary" onclick="dailyFlip()">${tr('Daily Tarot','Tarot diario')}</button></div>`}`);
  if(!total)return;
  const search=$('#journalSearch'),entries=[...$('#entries').children];
- const terms=journal.map(j=>fold([j.date,dateLabel(j.date),...modes[j.mode],j.question,j.note,...j.drawn.map(d=>cards[d.id].slice(0,2).join(' '))].join(' ')));
+ const terms=visible.map(({j})=>fold([j.date,dateLabel(j.date),...modes[j.mode],j.question,j.note,...j.drawn.map(d=>cards[d.id].slice(0,2).join(' '))].join(' ')));
  search.value=query;
  search.oninput=()=>{
   const term=fold(search.value.trim());
@@ -191,7 +188,7 @@ showJournal=function(query='',scroll=0){
 };
 collection=function(){
  const dates=Object.keys(gems).sort().reverse();
- render('showJournal',`${vista(tr('Your treasures','Tus tesoros'),tr('Crystal collection','Colección de cristales'),line(new Set(Object.values(gems)).size+' / '+crystals.length+' '+tr('discovered','descubiertos')))}
+ render('collection',`${vista(tr('Your treasures','Tus tesoros'),tr('Crystal collection','Colección de cristales'),line(new Set(Object.values(gems)).size+' / '+crystals.length+' '+tr('discovered','descubiertos')))}
  <p class="muted">${tr('Discover all '+crystals.length+' before the next collection cycle begins.','Descubre los '+crystals.length+' antes de empezar otro ciclo.')}</p>
  ${dates.length?`<div class="specimens">${dates.map(date=>{
   const id=gems[date],c=crystals[id];
@@ -345,6 +342,60 @@ settings=function(section=''){
   if(player)player.playbackRate=narrationRate()/.9
  };
 };
+// Resolve local civil time on the birth date. Ambiguous or skipped hours stay approximate.
+function localOffset(day,clock,zone) {
+ if(!clock||!zone)return;
+ try {
+  const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+  const instant=Date.parse(day+'T'+clock+':00Z');
+  function wall(ms){
+   const x=Object.fromEntries(fmt.formatToParts(ms).map(p=>[p.type,p.value]));
+   return Date.UTC(+x.year,+x.month-1,+x.day,+x.hour,+x.minute);
+  }
+  const options=new Set([-1,0,1].map(n=>{
+   const probe=instant+n*86400000;
+   return (wall(probe)-probe)/60000;
+  }));
+  const matches=[...options].filter(v=>v>=-720&&v<=840&&wall(instant-v*60000)===instant);
+  if(matches.length===1)return matches[0];
+ }catch{}
+}
+let cityList;
+function cityPicker(form,prior){
+ const input=form.elements.birthPlace,box=$('#cityMatches'),hint=$('#cityHint');
+ const norm=s=>fold(s.trim());
+ const find=()=>cityList?.find(c=>c[0]===input.value.trim());
+ form.birthData=f=>{
+  const same=prior&&prior.birthPlace===input.value.trim();
+  const unchanged=same&&prior.birthTime===f.get('birthTime')&&prior.dob===f.get('dob');
+  if(unchanged&&(prior.utcMinutes!=null||prior.latitude!=null))
+   return Object.fromEntries(['utcMinutes','latitude','longitude'].filter(k=>prior[k]!=null).map(k=>[k,prior[k]]));
+  const match=find();
+  if(!match)return {};
+  const utcMinutes=localOffset(f.get('dob'),f.get('birthTime'),match[3]);
+  return {latitude:match[1],longitude:match[2],...(utcMinutes==null?{}:{utcMinutes})};
+ };
+ function suggest(){
+  box.replaceChildren();hint.textContent='';
+  const q=norm(input.value);
+  if(q.length<2||!cityList)return;
+  if(find()){hint.textContent=tr('✓ City selected','✓ Ciudad seleccionada');return}
+  for(const city of cityList){
+   if(!city[5].startsWith(q)&&!city[4].startsWith(q))continue;
+   const b=document.createElement('button');
+   b.className='wide';b.type='button';b.textContent=city[0];
+   b.onclick=()=>{input.value=city[0];suggest();input.focus()};
+   box.append(b);
+   if(box.childElementCount===5)break;
+  }
+  hint.textContent=box.childElementCount?tr('Select a match above.','Elige una coincidencia arriba.'):tr('No match. Your city can still be saved as a note.','Sin coincidencias. Puedes guardar tu ciudad como nota.');
+ }
+ input.oninput=suggest;
+ if(!cityList)fetch('cities.json?v=1').then(r=>r.json()).then(rows=>{
+  cityList=rows.map(c=>[...c.slice(0,4),norm(c[4]),norm(c[0])]);
+  if(form.isConnected&&input.value!==input.defaultValue)suggest();
+ }).catch(()=>{hint.textContent=tr('City search unavailable. Your birthday still works.','Búsqueda de ciudades no disponible. Tu fecha de nacimiento sigue funcionando.')});
+}
 const oldEdit=editProfile;
 editProfile=function(fresh=false){
  stopSpeech();
@@ -355,14 +406,17 @@ editProfile=function(fresh=false){
  document.body.dataset.room='edit';
  screen.querySelector('h2').outerHTML=vista(tr('About you','Sobre ti'),tr('Your profile','Tu perfil'));
  const form=$('#pf');
+ cityPicker(form,fresh?null:current);
  if(fresh)form.dataset.fresh='true';
  form.classList.add('panel');
+ form.elements.dob.insertAdjacentHTML('afterend',`<p id="birthHint" style="font-size:14px;line-height:1.5;color:var(--soft);margin:8px 0 16px">${tr('Your birthday sets your sign. Add birth details for a more precise chart, now or later. Your profile stays in this browser.','Tu fecha de nacimiento determina tu signo. Añade más datos ahora o después para precisar tu carta natal. Tu perfil se guarda en este navegador.')}</p>`);
+ form.elements.dob.setAttribute('aria-describedby','birthHint');
  for (const el of form.querySelectorAll('[name]')){
    if(el.name==='dob')continue;
    el.id='profile-'+el.name;
    el.previousElementSibling.htmlFor=el.id
  }
- const submit=form.querySelector('button');submit.classList.add('wide');
+ const submit=form.querySelector('button:not([type=button])');submit.classList.add('wide');
  if(profile&&!fresh)submit.textContent=tr('Save changes','Guardar cambios');
  form.insertAdjacentHTML('afterend',`<button class="wide" onclick="${fresh?'chooseJourney':profile?'settings':'welcome'}()">${tr('Back','Volver')}</button>`)
 };
@@ -431,6 +485,7 @@ readMenu=function(){
  [7,[4,5,19],tr('A deeper look at your situation','Una mirada profunda a tu situación')]
  ];
  render('readMenu',`${vista(tr('Your tarot table','Tu mesa de tarot'),tr('Readings','Lecturas'))}
+ ${journal.some(j=>j.mode!==0)?`<button class="wide" onclick="showJournal('',0,true)">${tr('Saved spreads','Tiradas guardadas')} ›</button>`:''}
  ${spreadsList.map(([id,art,description])=>{
  const n=roles(id).length;
  return `<button class="routeLink spreadChoice" onclick="start(${id})">
@@ -630,11 +685,13 @@ const questionFor=()=>tr('What stands out to you in this reading?','¿Qué te ll
 const showResults=result;
 result=function(){
  showResults();document.body.dataset.room='reading';screen.querySelectorAll('article.panel').forEach((a,i)=>{
+ a.querySelector('.quote')?.insertAdjacentHTML('beforebegin',`<p>${exploreCard(drawn[i])}</p>`);
  if(drawn.length>1)a.querySelector('.eyebrow').textContent=(i+1)+' · '+roles(mode)[i];
  });
  if(drawn.length>1)screen.querySelector('article:last-of-type').insertAdjacentHTML('afterend',`<section class="panel woven"><h3>${tr('Your cards together','Tus cartas en conjunto')}</h3><p>${esc(synthesis())}</p></section>`);
  readingControl();
  const saveButton=screen.querySelector('button[onclick="storeReading()"]');
+ if(saveButton)saveButton.textContent=tr('Save spread','Guardar tirada');
  if(saveButton)saveButton.insertAdjacentHTML('beforebegin',`<div id="reflection" class="panel"><label for="entry">${questionFor()}</label><textarea rows="4" maxlength="2000" id="entry"></textarea></div>`)
 };
 const journalView=journalDetail;
@@ -646,14 +703,17 @@ journalDetail=function(i){
   screen.querySelectorAll('button[onclick="showJournal()"]').forEach(button=>button.onclick=()=>showJournal(journalPlace.query,journalPlace.y));
   return
  }
+ const archived=page==='readMenu';
  journalView(i);
- const back=()=>showJournal(journalPlace.query,journalPlace.y);
+ const back=()=>showJournal(journalPlace.query,journalPlace.y,archived);
  const link=document.createElement('button');
- link.className='backlink';link.textContent='‹ '+tr('Journal','Diario');
+ link.className='backlink';link.textContent='‹ '+(archived?tr('Saved spreads','Tiradas guardadas'):tr('Journal','Diario'));
  screen.prepend(link);
  link.onclick=back;
  const bottom=screen.querySelector('button[onclick="showJournal()"]');
- if(bottom)bottom.onclick=back;
+ if(bottom){bottom.onclick=back;if(archived)bottom.textContent=tr('Saved spreads','Tiradas guardadas')}
+ const update=screen.querySelector('button[onclick^="saveNote"]');
+ if(update)update.onclick=()=>{const empty=!$('#note').value.trim();saveNote(i);if(empty)showJournal('',0,true)};
  document.body.dataset.room='memory';$('#reflection')?.remove();const label=screen.querySelector('label[for=note]');if(label)label.textContent=questionFor()};
 const saveResult=storeReading;
 storeReading=function(){
@@ -661,6 +721,7 @@ storeReading=function(){
  if(mode===0&&document.body.dataset.room==='day')return dailyView.store();
  const note=$('#entry')?.value||'';saveResult();
  const j=journal.find(x=>x.date===dateKey()&&x.mode===mode&&x.question===question&&JSON.stringify(x.drawn)===JSON.stringify(drawn));
+ if(j&&!note.trim())return showJournal('',0,true);
  if(j&&note.trim()){j.note=j.note&&j.note!==note?j.note+'\n'+note:note;save('caminoJournal',journal);showJournal()}
 };
 function displayGem(id){

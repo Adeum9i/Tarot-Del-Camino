@@ -166,7 +166,7 @@ function showGames() {
   const pieces = read(puzzleKey, null);
   const painting = pieces?.loose.length
     ? t('Pieces left', 'Piezas restantes') + ' · ' + pieces.loose.length
-    : t('Restore all 22 paintings', 'Restaura las 22 ilustraciones');
+    : t('Restore the 22 Major Arcana', 'Restaura los 22 arcanos mayores');
   root.innerHTML = `<div class="intro">${eyebrow('Tarot del Camino')}<h1>${t('Mystic Games', 'Juegos Místicos')}</h1></div>
  <button class="poster adventure" onclick="go('path')"><span>${eyebrow(t('Adventure', 'Aventura'))}<strong>El Camino Místico</strong><small>${route}</small></span>${ico('next')}</button>
  <button class="poster" onclick="go('quiz')"><span>${eyebrow(t('Learn', 'Aprende'))}<strong>Tarot Master</strong><small>${round}</small></span>${fan()}</button>
@@ -177,6 +177,8 @@ function showGames() {
 function render() {
   document.documentElement.lang = lang;
   document.body.dataset.page = view;
+  document.body.dataset.realm = Number(read('caminoProfile', {})?.theme) || 0;
+  document.body.classList.toggle('still',reduced());
   const hub = view === 'games',
     sub = ['journal', 'round', 'result'].includes(view),
     inPath = ['pairs', 'pass', 'restore', 'lanterns'].includes(view),

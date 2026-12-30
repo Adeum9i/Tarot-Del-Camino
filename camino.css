@@ -367,3 +367,8 @@ input[type=range]{appearance:auto;border:0;background:transparent;padding:0;acce
 #entries .journal-open:first-child{margin-top:14px}
 #entries .journal-open{content-visibility:auto;contain-intrinsic-size:auto 126px}
 [data-room=memory] .backlink{margin:0}
+.pathStatus,.gamesAll {font:600 13px/1.5 system-ui;color:#774722;letter-spacing:normal;text-transform:none}
+.pathStatus {display:block;margin-top:2px}
+.gamesAll {float:right;padding:10px 4px;margin:-12px 0;text-decoration:none}
+[data-room=home] .pathRow {border-bottom-color:#77472244;font-family:inherit;font-size:17px;border-radius:14px;padding:10px 7px;background:#fff9eb4a;margin:5px 0}
+[data-room=home] .pathRow:active {background:#fff9eb99}

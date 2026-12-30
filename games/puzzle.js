@@ -33,7 +33,7 @@ function showAlbum() {
   const done = range(22).filter((id) => cuts.some((_, i) => records[id + '-' + i])).length;
   root.innerHTML = `<div class="intro">${eyebrow(done + ' / 22 · ' + t('Restored', 'Restauradas'))}<h1>${puzzleTitle()}</h1></div>
  ${puzzle?.loose.length ? `<button class="gold wide" onclick="go('jigsaw')">${t('Resume', 'Continuar')} · ${cardName(puzzle.id)}</button>` : ''}
- <p class="hint">${t('Choose a card, then choose 6, 12 or 20 pieces.', 'Elige una carta y luego 6, 12 o 20 piezas.')}</p>
+ <p class="hint">${t('Choose a Major Arcana card and solve it in 6, 12 or 20 pieces.', 'Elige un arcano mayor y arma 6, 12 o 20 piezas.')}</p>
  <div class="album">${[17, 19, 18, ...range(22).filter((i) => ![17, 19, 18].includes(i))].map((id) => `<button onclick="openPuzzle(${id})">${tarot(id)}<span>${cardName(id)}</span><small>${cuts.map((_, i) => (records[id + '-' + i] ? '★' : '☆')).join(' ')}</small></button>`).join('')}</div>`;
 }
 function piecePath(i, w, h) {

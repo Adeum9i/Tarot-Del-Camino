@@ -83,6 +83,59 @@ I can use what I have to care for the future.|Puedo usar lo que tengo para cuida
     .split('\n')
     .map((row) => row.split('|'));
 
+// Interpret the card independently from the solar chart. A draw remains random.
+function exploreCard(d,stamp) {
+ const pick = (rows,i)=>tr(...rows.trim().split('\n')[i].split('|'));
+ const major=`
+The Fool stands at the edge of experience. There is a difference between the risk of being new at something and the risk of ignoring a warning.|El Loco se asoma a lo desconocido. Distingue el riesgo de ser principiante del riesgo de ignorar una advertencia.
+The Magician brings intention and practical skill together. Look for a gap between the result you describe and the tools you actually reach for.|El Mago une intención y habilidad. Observa la distancia entre el resultado que describes y las herramientas que utilizas.
+The High Priestess guards what is still taking shape. Give a quiet impression time to develop, then compare it with what you can verify.|La Sacerdotisa protege lo que aún se está formando. Dale tiempo a una intuición y luego compárala con lo que puedes verificar.
+The Empress asks what sustains growth after the first burst of enthusiasm. Care can mean changing the conditions around something fragile.|La Emperatriz pregunta qué sostiene el crecimiento tras el entusiasmo inicial. Cuidar puede significar cambiar el entorno de algo frágil.
+The Emperor gives a plan a structure others can rely on. A useful rule should still make sense when the person who wrote it is away.|El Emperador da estructura a un plan. Una regla útil sigue teniendo sentido en ausencia de quien la escribió.
+The Hierophant carries a teaching from one generation to another. Look at the purpose behind a tradition before deciding which parts to keep.|El Hierofante transmite enseñanzas entre generaciones. Examina el propósito de una tradición antes de elegir qué conservar.
+The Lovers brings values into a decision. Imagine explaining your choice honestly to everyone affected, including yourself.|Los Enamorados ponen tus valores en juego. Imagina explicar tu decisión con honestidad a cada persona afectada, incluso a ti.
+The Chariot requires direction when two impulses pull apart. Decide what deserves the reins when speed and precision compete.|El Carro pide rumbo cuando dos impulsos tiran en sentidos opuestos. Decide quién lleva las riendas cuando compiten rapidez y precisión.
+Strength is the patience it takes to stay present with a powerful impulse. The pause before you respond is part of that strength.|La Fuerza expresa la paciencia de acompañar un impulso intenso. La pausa antes de responder forma parte de esa fuerza.
+The Hermit carries just enough light for the next few steps. A little solitude can help you hear which part of a decision is truly yours.|El Ermitaño ilumina solo unos pasos. Un rato de soledad puede ayudarte a reconocer qué parte de una decisión te pertenece.
+The Wheel turns independently of your plans. Separate the change in circumstances from the choice you still have about your response.|La Rueda gira al margen de tus planes. Distingue el cambio de circunstancias de la respuesta que aún puedes elegir.
+Justice weighs impact alongside intention. Consider what a fair account would include if the other person were telling the story.|La Justicia sopesa el impacto junto a la intención. Piensa qué incluiría un relato justo si lo contara la otra persona.
+The Hanged Man trades momentum for perspective. Try looking at a delay from the position of the person who asked for more time.|El Colgado cambia impulso por perspectiva. Observa la espera desde el lugar de quien pidió más tiempo.
+Death symbolizes the end of a chapter. A role can have mattered deeply and still be ready to end. Decide what deserves a goodbye.|La Muerte simboliza el final de una etapa. Un papel puede haber sido importante y llegar a su fin. Decide qué merece una despedida.
+Temperance works by adjusting the mixture a little at a time. Try changing the proportion of work and rest before abandoning a routine.|La Templanza ajusta la mezcla poco a poco. Prueba otra proporción de trabajo y descanso antes de abandonar una rutina.
+The Devil draws attention to attachment. What immediate comfort makes a habit attractive, and what does it cost you later?|El Diablo dirige la mirada al apego. ¿Qué alivio inmediato hace atractivo un hábito y qué te cuesta después?
+The Tower questions the assumption holding a plan together. Check its foundation before you invest more energy in protecting the plan.|La Torre cuestiona la idea que sostiene un plan. Revisa sus cimientos antes de gastar más energía en defenderlo.
+The Star represents renewal after disruption. Look for an everyday sign of recovery, like the return of curiosity about something you once loved.|La Estrella representa la renovación tras un cambio. Busca una señal cotidiana, como sentir de nuevo curiosidad por algo que amabas.
+The Moon makes familiar shapes look different. Separate what you observed from the explanation your mind supplied in the dark.|La Luna altera las formas conocidas. Separa lo que observaste de la explicación que imaginaste en la oscuridad.
+The Sun makes things visible. Notice where a plain expression of delight might give someone else permission to share theirs.|El Sol vuelve visibles las cosas. Observa cuándo expresar tu alegría puede ayudar a alguien a compartir la suya.
+Judgement asks what you can hear now that you have some distance. An honest review can lead to a different choice the next time around.|El Juicio pregunta qué puedes escuchar ahora con cierta distancia. Una revisión honesta puede cambiar tu próxima decisión.
+The World brings a cycle to completion. Name a skill you can carry forward and one responsibility that can end here.|El Mundo completa un ciclo. Nombra una habilidad que te llevas y una responsabilidad que puede terminar aquí.`;
+ const suit=`
+Wands follow the life of an idea from the first spark to the effort of sustaining it.|Los Bastos siguen una idea desde la primera chispa hasta el esfuerzo de sostenerla.
+Cups explore how feelings move between people and what happens when they go unspoken.|Las Copas exploran cómo circulan los sentimientos y qué ocurre cuando se callan.
+Swords examine the stories we tell ourselves and the consequences of the words we choose.|Las Espadas examinan lo que nos contamos y las consecuencias de las palabras elegidas.
+Pentacles bring the reading down to the time, money and care you can actually offer.|Los Oros llevan la lectura al tiempo, dinero y cuidado que puedes ofrecer.`;
+ const rank=`
+The Ace offers a beginning. What would give this opening room to develop?|El As ofrece un comienzo. ¿Qué le daría espacio para crecer?
+The Two holds two possibilities in view. Consider what each asks of you.|El Dos mantiene dos posibilidades a la vista. Considera qué te pide cada una.
+The Three reveals the effect of other people on your experience. Whose contribution stands out?|El Tres revela el efecto de otras personas en tu experiencia. ¿Qué aporte destaca?
+The Four pauses the action. Notice whether staying here feels reassuring or restrictive.|El Cuatro detiene la acción. Observa si quedarte aquí te da seguridad o te limita.
+The Five unsettles an arrangement. Name what has changed before trying to recover it.|El Cinco altera un equilibrio. Nombra lo que cambió antes de intentar recuperarlo.
+The Six invites a look at what helps restore balance. Consider who offers support and who receives it.|El Seis invita a mirar cómo recuperas el equilibrio. Observa quién ofrece apoyo y quién lo recibe.
+The Seven calls for discernment. Check which option still makes sense once you count its cost.|El Siete pide discernimiento. ¿Qué opción sigue teniendo sentido al calcular su coste?
+The Eight asks where repeated effort is taking you. Look at the direction as well as the pace.|El Ocho pregunta hacia dónde te lleva el esfuerzo repetido. Observa el rumbo y el ritmo.
+The Nine invites a private reckoning. How does this situation feel when nobody else is judging the outcome?|El Nueve invita a una evaluación íntima. ¿Cómo te sientes cuando nadie juzga el resultado?
+The Ten shows a pattern fully developed. Decide what belongs in the next chapter and what can stay behind.|El Diez muestra un patrón completo. Decide qué llevar a la siguiente etapa y qué dejar atrás.
+The Page approaches this situation as a student. Which question have you been reluctant to ask?|La Sota aprende de la situación. ¿Qué pregunta te ha costado hacer?
+The Knight acts on a conviction. Consider whether the pace of pursuit suits the goal.|El Caballero actúa con convicción. Piensa si el ritmo de la marcha se ajusta a la meta.
+The Queen shows how to tend this quality in yourself before offering it to others.|La Reina muestra cómo cultivar esta cualidad en ti antes de ofrecerla a otras personas.
+The King considers the effects of leadership. Who else will live with this decision?|El Rey contempla los efectos del liderazgo. ¿Quién más vivirá con esta decisión?`;
+ const k=d.id-22;
+ const detail=k<0?pick(major,d.id):pick(suit,Math.floor(k/14))+' '+pick(rank,k%14);
+ const reversal=d.rev?tr('Read this reversal as a question about “'+readingTheme(d).toLowerCase()+'”. Where might the usual pattern be blocked, exaggerated or turning inward?','Explora esta inversión desde «'+readingTheme(d).toLowerCase()+'». ¿Dónde podría bloquearse, exagerarse o volverse hacia dentro este patrón?'):'';
+ if(!stamp)return detail+' '+reversal;
+ const s=skyChart.solar(skyChart.calculate(stamp,profile.dob));
+ return detail+' '+reversal+' '+tr(`With the Moon in ${s.moon}, consider ${s.area}. How would “${readingTheme(d).toLowerCase()}” show up in one choice you make there?`,`Con la Luna en ${s.moon}, piensa en este tema: ${s.area}. ¿Cómo se reflejaría «${readingTheme(d).toLowerCase()}» en una decisión concreta?`);
+}
 function createDailyView({ photo, cardName, signName, readingControl, animate }) {
   const weekKey = 'caminoDailyWeek';
   const drafts = new Map();
@@ -193,6 +246,7 @@ function createDailyView({ photo, cardName, signName, readingControl, animate })
       <div class="dayInsight">
         <h4 data-say>${readingTheme(d)}</h4>
         <p data-say>${cardMessage(d)}</p>
+        <p data-say>${exploreCard(d,item.date)}</p>
       </div>
       <div class="dayMantra">
         <div class="eyebrow" data-say>${tr('An affirmation for ' + name, 'Una afirmación para ' + name)}</div>
@@ -202,6 +256,8 @@ function createDailyView({ photo, cardName, signName, readingControl, animate })
         <div class="eyebrow" data-say>${tr('One thing to try', 'Algo que puedes probar')}</div>
         <p data-say>${tr(copy[2], copy[3])}</p>
       </div>
+      <div class="center"><button id="poster" type="button" class="wide">${tr('Preview a shareable card','Ver tarjeta para compartir')}</button>
+      <small>${tr('Only card artwork and details. Your notes stay private.','Solo la carta y sus detalles. Tus notas siguen siendo privadas.')}</small></div>
       <div id="reflection" class="dayNote">
         <div class="eyebrow">${ico('quill')}${tr('Your reflection', 'Tu reflexión')}</div>
         <label for="${label}" data-say>${prompt}</label>
@@ -209,6 +265,87 @@ function createDailyView({ photo, cardName, signName, readingControl, animate })
         <button class="wide primary" onclick="${index >= 0 ? 'saveNote(' + index + ')' : 'storeReading()'}">${saved ? tr('Save reflection', 'Guardar reflexión') : tr('Save to journal', 'Guardar en diario')}</button>
       </div>
     </article>`;
+  }
+  // Only public deck data goes into the exported image. Never capture the page.
+  async function cardPoster(d) {
+    const svg = document.createElement('div');
+    svg.innerHTML = cardArt(d.id);
+    const face = svg.querySelector('svg');
+    face.setAttribute('xmlns','http://www.w3.org/2000/svg');
+    face.setAttribute('width','720');
+    face.setAttribute('height','1080');
+    face.querySelectorAll('animate,animateTransform,style').forEach(node=>node.remove());
+    await Promise.all([...face.querySelectorAll('image')].map(async node=>{
+      const resource = await fetch(node.href.baseVal);
+      if (!resource.ok) throw Error('Artwork unavailable');
+      const blob = await resource.blob();
+      const data = await new Promise((resolve,reject)=>{
+        const reader = new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=reject;
+        reader.readAsDataURL(blob);
+      });
+      node.setAttribute('href', data);
+    }));
+    const image = new Image(), path = new Image();
+    image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(face));
+    path.src='el-camino.webp';
+    await Promise.all([image.decode(),path.decode(),document.fonts.ready]);
+    const canvas=document.createElement('canvas');
+    canvas.width=1080; canvas.height=1920;
+    const c=canvas.getContext('2d');
+    const scale=Math.max(1080/path.width,1920/path.height);
+    c.drawImage(path,(1080-path.width*scale)/2,(1920-path.height*scale)/2,path.width*scale,path.height*scale);
+    const mist=c.createLinearGradient(0,0,0,1920);
+    mist.addColorStop(0,'#100d2bee');mist.addColorStop(.48,'#160f3244');mist.addColorStop(.84,'#0d0a26ed');mist.addColorStop(1,'#0b0921');
+    c.fillStyle=mist;c.fillRect(0,0,1080,1920);
+    c.textAlign='center';
+    const line=(text,y,font,color='#ffdfa3')=>{
+      c.font=font;c.fillStyle=color;c.fillText(text,540,y,950);
+    };
+    line('Tarot del Camino',255,'bold 78px Georgia');
+    line(tr('✦   MY DAILY CARD   ✦','✦   MI CARTA DEL DÍA   ✦'),333,'bold 32px sans-serif','#fff6e8');
+    c.save();c.translate(540,912);if(d.rev)c.rotate(Math.PI);
+    c.shadowColor='#090416ea';c.shadowBlur=54;
+    c.drawImage(image,-322,-483,644,966);c.restore();
+    line(cardName(d.id),1510,'bold 80px Georgia','#fff6e8');
+    line((d.rev?tr('Reversed','Invertida'):tr('Upright','Derecha'))+'  ·  '+readingTheme(d),1590,'44px Georgia');
+    line('@TarotDelCamino',1700,'34px sans-serif','#f6e9f9');
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    if(!blob)throw Error('Image unavailable');
+    return new File([blob],'Tarot-del-Camino.png',{type:'image/png'});
+  }
+  function preparePoster(button,d) {
+    button.onclick=async()=>{
+      button.disabled=true;
+      const box=button.parentElement;
+      try {
+        const file=await cardPoster(d);
+        if(!box.isConnected)return;
+        const url=URL.createObjectURL(file);
+        const share={files:[file]};
+        box.innerHTML=`<img alt="${cardName(d.id)}" style="display:block;width:54%;border-radius:18px;margin:16px auto">
+          <a class="wide primary" style="display:block;text-align:center;text-decoration:none;padding:14px;border-radius:22px" download="${file.name}">${tr('Save image','Guardar imagen')}</a>
+          <button class="wide" type="button">${tr('Share image','Compartir imagen')}</button>
+          <small role="status"></small>`;
+        const img=box.querySelector('img');
+        img.src=box.querySelector('a').href=url;
+        const cleanup=new MutationObserver(()=>{
+          if(!img.isConnected){URL.revokeObjectURL(url);cleanup.disconnect()}
+        });
+        cleanup.observe(screen,{childList:true,subtree:true});
+        const send=box.querySelector('button');
+        send.hidden=!(navigator.share && navigator.canShare?.(share));
+        if(send.hidden)send.remove();
+        send.onclick=async()=>{
+          try {await navigator.share(share)}
+          catch(e){if(e.name!=='AbortError')box.querySelector('small').textContent=tr('Save the image to share it from your photos.','Guarda la imagen para compartirla desde tus fotos.')}
+        };
+      } catch(e) {
+        button.disabled=false;
+        button.textContent=tr('Image unavailable · Try again','Imagen no disponible · Reintentar');
+      }
+    };
   }
   function syncRoute(view) {
     const url = new URL(location.href);
@@ -274,6 +411,7 @@ function createDailyView({ photo, cardName, signName, readingControl, animate })
     }
     if (reading) {
       readingControl(false, true);
+      preparePoster($("#poster"),reading.drawn[0]);
       const field = $(past ? '#note' : '#entry');
       field.oninput = () => drafts.set(key, field.value);
       if (past)

@@ -2386,3 +2386,71 @@ dialog.finale {
   font-weight: 700;
   color: #ffdf93;
 }
+
+/* Echo each profile palette while keeping a dark playing surface for the artwork. */
+body { --deep:#180f1c; --panel:#3b2036; --halo:#893957; --gold:#ffda99; --glow:#f597a7; }
+body[data-realm="1"] { --deep:#090f28; --panel:#202f5b; --halo:#394f99; --gold:#d4e5ff; --glow:#84c8ff }
+body[data-realm="2"] { --deep:#081c18; --panel:#153e31; --halo:#27654e; --gold:#e5e9ad; --glow:#83e7c3 }
+body[data-realm="3"] { --deep:#35222c; --panel:#644334; --halo:#a3673b; --gold:#ffe4b0; --glow:#ffd699 }
+body[data-realm="4"] { --deep:#21130f; --panel:#472a20; --halo:#86451d; --gold:#ffd59a; --glow:#f69764 }
+body[data-realm="5"] { --deep:#160f29; --panel:#33204a; --halo:#65418a; --gold:#ebcaff; --glow:#c68afd }
+body[data-realm] #sky {
+ background:radial-gradient(ellipse 80% 58% at 78% 0%,color-mix(in srgb,var(--halo) 76%,transparent),transparent),
+ radial-gradient(ellipse 90% 50% at 0 68%,var(--panel),transparent),var(--deep);
+}
+body[data-realm="3"] #sky {
+ background:radial-gradient(ellipse at top right,#fff8de,transparent 65%),linear-gradient(#f6dfc4,#d9af92);
+}
+body[data-realm="3"] :is(header,.intro) {color:#4b2a20;--gold:#6e391a;--ink:#462411;--muted:#572f1b}
+body[data-realm="3"] #game:not(:has(.poster)) {background:var(--deep);border-radius:22px;padding:10px}
+body[data-realm="3"] #game:not(:has(.poster)) .intro {color:var(--ink);--gold:#ffe4b0;--ink:#fff2d8;--muted:#edd8ce}
+header :is(#music,#language,#help) {border:1px solid #ffffff32;border-radius:50%;background:#ffffff0d;backdrop-filter:blur(14px)}
+.poster {border-color:#ffffff2e;box-shadow:inset 0 1px #ffffff19,0 10px 24px #09051433;transition:transform .22s,border-color .22s}
+.poster:not(.adventure) {
+ background:radial-gradient(ellipse 52% 116% at 88% 48%,color-mix(in srgb,var(--light,var(--glow)) 52%,transparent),transparent),
+ linear-gradient(115deg,var(--deep),var(--panel));
+ min-height:144px;
+}
+.poster.crystal {--light:#5bcaff}
+.poster.sequencePoster {--light:#ffa15f}
+.poster.jigsawPoster {--light:#a99aff}
+.poster small {color:#f2e8eb}
+.poster .eyebrow {color:var(--gold)}
+.poster.adventure {background-image:linear-gradient(15deg,#090516 4%,#170f25a8 41%,transparent 80%),url(../el-camino.webp)}
+.poster:not(.adventure) > span {width:59%}
+.poster strong {text-wrap:balance}
+.stats,dialog,.levelGrid button:not(:disabled,.guardianLevel) {
+ background:linear-gradient(130deg,var(--panel),var(--deep));border:1px solid #ffffff24;
+ box-shadow:inset 0 1px #ffffff12,0 6px 20px #0002
+}
+.stats {border-radius:18px}
+.stats div {color:#f4e7ef}
+.boardFrame {background:linear-gradient(135deg,var(--gold),var(--halo) 40%,var(--glow));box-shadow:0 14px 35px #0004}
+.boardFrame:before {background:var(--deep)}
+.board button:not(.selected,.hinted,.special,:focus-visible) {
+ background:linear-gradient(145deg,#ffffff12,transparent),var(--panel);border-color:#ffffff14;
+}
+.levelGrid button.here {box-shadow:0 0 0 2px var(--gold),0 0 18px var(--halo)}
+@media(hover:hover) {
+ body:not(.still) .poster:hover {transform:translateY(-3px);border-color:var(--gold)}
+}
+body:not(.still) .poster:active {transform:scale(.985)}
+body.still .poster {transition:none}
+.lessons button {
+ background:linear-gradient(108deg,color-mix(in srgb,var(--tint) 15%,var(--panel)),var(--deep));
+ border-color:color-mix(in srgb,var(--tint) 25%,transparent);
+ border-radius:20px;box-shadow:inset 0 1px #ffffff10;
+}
+.lessons small {color:#e2dce9}
+.wide:not(.gold,:disabled),.tools button:not(:disabled) {background:linear-gradient(140deg,var(--panel),var(--deep))}
+.wide.gold {background:linear-gradient(118deg,#fff4dc,var(--gold));border-color:var(--gold);box-shadow:0 5px 22px #10042536}
+.songGrid button {position:relative;gap:2px;isolation:isolate}
+.lanternLight {width:62%;height:62%;flex:none;pointer-events:none;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--glow) 70%,transparent))}
+.songGrid button:is(.lit,.pressed,:active) .lanternLight {filter:drop-shadow(0 2px 6px #160f42aa) saturate(1.35)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .lanternLight .motes {animation:lanternGlints 2.8s ease-in-out infinite alternate}
+ body:not(.still) .songGrid button:nth-child(even) .motes {animation-delay:-2s}
+ body:not(.still) .songGrid button:is(.pressed,.lit) .lanternLight {animation:lanternFlash .32s ease-out}
+}
+@keyframes lanternFlash {0%{transform:scale(.9)}45%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes lanternGlints {from{opacity:.25;transform:scale(.9)}to{opacity:1;transform:scale(1.06)}}

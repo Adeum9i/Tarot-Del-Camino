@@ -95,8 +95,8 @@ function eventPanel(){
   const house=x=>1+(Math.floor(x/30)-Math.floor(c.asc/30)+12)%12;
   const place=(n,x,show=false)=>`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;padding:.6em 0;border-bottom:1px solid currentColor"><strong>${n}</strong><span>${skyChart.label(x)}${show&&houses?' · '+t('House ','Casa ')+house(x):''}</span></div>`;
   return `<details class="panel"><summary>${t('Birth chart','Carta natal')}</summary>
-  <p>${c.exact?t('Birth time with UTC offset','Hora natal con diferencia UTC'):t('Approximate · noon UTC','Aproximada · mediodía UTC')}</p>
-  ${houses?place(t('Rising','Ascendente'),c.asc)+(Number.isFinite(c.mc)?place(t('Midheaven','Medio cielo'),c.mc):'')+'<p>'+t('Whole sign houses','Casas de signo entero')+'</p>':'<p>'+t('For your rising sign and houses, enter your birth time, UTC offset and birthplace coordinates in My information.','Para ver tu ascendente y las casas, añade hora, diferencia UTC y coordenadas del lugar de nacimiento en Mis datos.')+'</p>'}
+  <p>${c.exact?t('Based on your birth time','Según tu hora de nacimiento'):t('Approximate positions','Posiciones aproximadas')}</p>
+  ${houses?place(t('Rising','Ascendente'),c.asc)+(Number.isFinite(c.mc)?place(t('Midheaven','Medio cielo'),c.mc):'')+'<p>'+t('Whole sign houses','Casas de signo entero')+'</p>':'<p>'+t('For your rising sign and houses, select a matching birth city and enter your birth time in My information.','Para ver tu ascendente y las casas, elige una ciudad e indica la hora de nacimiento en Mis datos.')+'</p>'}
   ${c.positions.map((x,i)=>place(names[i],x,true)).join('')}
   <button class="wide" onclick="editProfile()">${t('My information','Mis datos')}</button></details>`
  }

@@ -182,6 +182,35 @@ function pairCaption(m, i) {
   return trail.dark && m.ids.indexOf(id) !== i ? insight(id) : cardName(id);
 }
 const lanternNotes = [392, 494, 587, 784];
+function lanternLight(icon){
+ const colors={sun:['#fff994','#ff8d14','#c53b05'],moon:['#c3f6ff','#7fa7ff','#394cc3'],star:['#ffdcff','#ed75ff','#6e22bf'],gem:['#93ffea','#16e0ca','#006977']};
+ const [pale,mid,deep]=colors[icon],id='light-'+icon;
+ const shine=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" fill="white" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10"/>`;
+ let art;
+ if(icon==='sun'){
+  art=range(16).map(i=>`<path transform="rotate(${i*22.5})" d="M-3-26 Q-1-32 0-${i%2?38:46} Q2-34 3-26Z" fill="${i%2?mid:pale}"/>`).join('')+
+  `<circle r="25" stroke="#fff6ae" stroke-width="1.5"/><circle r="20" stroke="white" opacity=".35" fill="none"/><path d="M-18-6 Q-13-20 2-19" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>`;
+ }else if(icon==='moon'){
+  art=`<path d="M9-38A39 39 0 1 0 38 13A32 32 0 0 1 9-38" stroke="#edffff" stroke-width="1.6"/>
+   <path d="M-22-24Q-50 15-5 36Q-38 12-22-24" fill="#3672ce" opacity=".45"/>
+   <g fill="#5277ca" opacity=".3"><circle cx="-19" cy="4" r="6"/><circle cx="-9" cy="20" r="4"/><circle cx="-26" cy="-8" r="3"/></g>
+   ${shine(23,-19,1.2)}${shine(33,-6,.48)}${shine(9,-7,.55)}`;
+ }else if(icon==='star'){
+  art=range(8).map(i=>`<g transform="rotate(${i*45}) scale(${i%2?.64:1})"><path d="M0 0L-12-12 0-47 12-12Z" stroke="${pale}" stroke-width=".8"/><path d="M0 0V-47L-12-12Z" fill="white" opacity=".68"/></g>`).join('')+shine(0,0,1.7);
+ }else{
+  art=`<g stroke="#cafff8" stroke-width="1.2" stroke-linejoin="round">
+   <path d="M-42-10L-23-32H23L42-10 0 39Z"/>
+   <path d="M-42-10H42L18-10 0 39-18-10Z" fill="${deep}"/>
+   <path d="M-18-10L0-32 18-10 0 39Z" fill="${mid}"/>
+   <path d="M-42-10L-23-32-18-10 0-32 18-10 23-32 42-10Z" fill="${pale}"/>
+   <path d="M-18-10H0V39Z" fill="#fff" opacity=".55"/>
+   <path d="M-42-10L0 39-18-10Z" fill="#07949a"/>
+   </g>${shine(-22,-25,1.23)}`;
+ }
+ return `<svg class="lanternLight" viewBox="-54 -54 108 108" aria-hidden="true">
+  <defs><radialGradient id="${id}" cx=".34" cy=".26" r=".8"><stop stop-color="#fff"/><stop offset=".31" stop-color="${pale}"/><stop offset=".75" stop-color="${mid}"/><stop offset="1" stop-color="${deep}"/></radialGradient></defs>
+  <g fill="url(#${id})">${art}</g><g class="motes">${shine(-36,-31,.62)}${shine(39,28,.8)}${shine(34,-36,.37)}${shine(-38,25,.45)}</g></svg>`;
+}
 const lanternSymbols = ['sun', 'moon', 'star', 'gem'];
 const sequenceKey = 'caminoSequenceV1';
 const sequenceTitle = () => t('Lantern Sequence', 'Secuencia de faroles');
@@ -253,7 +282,7 @@ function showLanterns() {
   root.innerHTML = `<div class="intro">${eyebrow(standalone ? t('Mystic Games', 'Juegos Místicos') : stageLabel() + ' · El Camino Místico')}<h1>${standalone ? sequenceTitle() : stageName()}</h1></div>
  <div class="songPanel">
  <p class="sequenceStats"><span>${t('Round', 'Ronda')} ${len - 2} / ${rounds}</span>${standalone ? `<span>${ico('crown')} ${t('Best', 'Récord')} ${song.best} / 6</span>` : ''}</p>
- <div class="songGrid">${lanternSymbols.map((icon, i) => `<button disabled onclick="echoNote(${i})" style="--glow:${['#ffbc58', '#9cdfff', '#eb98fb', '#52f2d7'][i]}">${ico(icon)}${[t('Sun', 'Sol'), t('Moon', 'Luna'), t('Star', 'Estrella'), t('Gem', 'Gema')][i]}</button>`).join('')}</div>
+ <div class="songGrid">${lanternSymbols.map((icon, i) => `<button disabled onclick="echoNote(${i})" style="--glow:${['#ffbc58', '#9cdfff', '#eb98fb', '#52f2d7'][i]}">${lanternLight(icon)}${[t('Sun', 'Sol'), t('Moon', 'Luna'), t('Star', 'Estrella'), t('Gem', 'Gema')][i]}</button>`).join('')}</div>
  <div class="songDots">${range(len)
    .map(() => '<i></i>')
    .join('')}</div>
